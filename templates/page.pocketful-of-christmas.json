@@ -1,0 +1,70 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "tending-studio-series",
+      "settings": {
+        "series_title": "Pocketful of Christmas — Set of 9 Crochet Bag Charms",
+        "products": [
+          "pocketful-of-christmas-set-of-9-crochet-bag-charms"
+        ],
+        "glance_format_line": "THREE WAYS TO CHOOSE",
+        "glance_format_sub": "Digital Tutorial · Kit + Tutorial · Finished Pieces",
+        "glance_collection": "9 FESTIVE CHARMS",
+        "glance_collection_sub": "The complete charm collection",
+        "glance_skill": "2 / 5",
+        "glance_skill_sub": "Beginner-friendly projects",
+        "glance_finished_size": "Approx. 8–13 cm each",
+        "glance_finished_size_sub": "3.1–5.1 in each",
+        "glance_delivery": "BASED ON SELECTED FORMAT",
+        "glance_delivery_sub": "Digital access or physical shipment",
+        "glance_note": "This complete collection includes all nine charm designs. Measurements refer to the crochet design and may exclude the clasp or hanging hardware. Final size may vary slightly depending on yarn choice, crochet tension, and measuring method.",
+        "set_collection_note": "This price is for the complete collection.",
+        "story_title": "A Whole Christmas World, Made Small",
+        "story_cap_1_title": "Nine Icons of the Season",
+        "story_cap_1_text": "From snowflakes and stockings to gingerbread, evergreen trees, and cheerful Christmas characters, the collection gathers nine little pieces of the season in one place.",
+        "story_cap_2_title": "Small Enough to Travel",
+        "story_cap_2_text": "Each charm has its own shape and personality, but together they form a playful Christmas world designed to be carried, shared, hung, and kept.",
+        "inuse_title": "Nine Little Ways to Carry Christmas",
+        "inuse_cap_1_title": "One for Every Bag",
+        "inuse_cap_1_text": "Move the charms between totes, handbags, backpacks, keys, and project pouches, choosing a different companion whenever the mood changes.",
+        "inuse_cap_2_title": "Across Gifts and Decorations",
+        "inuse_cap_2_text": "Use them as reusable gift toppers, stocking markers, tree ornaments, or small festive accents placed throughout the home.",
+        "inuse_cap_3_title": "Made to Share",
+        "inuse_cap_3_text": "Keep the complete collection together, or give individual charms to friends and family so everyone carries a small piece of the same Christmas story.",
+        "related_title_1": "Seasonal Crochet Coaster Patterns",
+        "related_url_1": "/pages/studio?view=seasonal-crochet-coaster-patterns",
+        "related_title_2": "Christmas Crochet Charm Patterns",
+        "related_url_2": "/pages/studio?view=christmas-crochet-charm-patterns",
+        "related_title_3": "Evergreen Floral Coaster Patterns",
+        "related_url_3": "/pages/studio?view=evergreen-floral-coaster-patterns",
+        "related_title_4": "Christmas Table Stories",
+        "related_url_4": "/pages/studio?view=christmas-table-stories",
+        "related_title_5": "A Garden for the Table",
+        "related_url_5": "/pages/studio?view=a-garden-for-the-table",
+        "related_image_1": "shopify://shop_images/seasonal-coaster-series-overview.jpg",
+        "related_image_2": "shopify://shop_images/christmas-charm-series-overview.png",
+        "related_image_3": "shopify://shop_images/evergreen-floral-series-overview.png",
+        "related_image_4": "shopify://shop_images/christmas-table-stories-card.jpg",
+        "related_image_5": "shopify://shop_images/garden-for-the-table-card.jpg",
+        "story_image_1": "shopify://shop_images/tending-charm-story-1.png",
+        "story_image_2": "shopify://shop_images/tending-charm-story-2.png",
+        "inuse_image_1": "shopify://shop_images/tending-charm-inuse-1.png",
+        "inuse_image_2": "shopify://shop_images/tending-charm-inuse-2.png",
+        "inuse_image_3": "shopify://shop_images/tending-charm-inuse-3.png",
+        "gallery_image": "shopify://shop_images/tending-charm-gallery.png"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

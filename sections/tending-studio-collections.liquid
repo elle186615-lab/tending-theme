@@ -1,0 +1,1123 @@
+{% comment %}
+  Tending Studio collections (r83) — Made for You band + Studio Projects.
+
+  Renders on the Studio landing page only (self-guarded by handle), between
+  the hero (router section above) and the lower bands (tending-studio-projects
+  below). Added to both templates/page.json (live) and templates/page.studio.json
+  (?view=studio / Theme Editor), so every setting is editor-maintainable.
+
+  Made for You band: full-bleed dusty-rose waistline, image left / copy right.
+  The store has NO custom-order product (verified: all 11 products are the four
+  studio projects plus the gift box), so the two prices are display copy per the
+  r83 spec — no fake product-price link is made. If a real custom product is
+  created later, these settings can simply read its price.
+
+  Studio Projects (r85 name): two categories (Seasonal / Evergreen), each
+  with three groups (Individual Patterns / Curated Sets / Complete
+  Collections) arranged as shared horizontal rows — one row per scope, so
+  paired groups always start and end together. Every
+  group renders the first two AVAILABLE products of its bound collection:
+  image, title, real price (money filter), optional "Includes X designs" and
+  the formats that actually exist for that product family.
+  Format tags come from real sibling products: titles follow the store's own
+  "Project — Format" convention, so a card lists exactly the formats whose
+  products exist (and are available) — no tags are invented.
+  "Includes X designs" reads a real field only: product metafield
+  custom.designs_count (or custom.design_count), falling back to a
+  "designs:N" product tag. Nothing renders when the field is absent.
+  Groups without products show structural placeholder cards while the
+  show_placeholder_cards setting is on (default), so the framework stays
+  verifiable before real collections are bound; empty groups only hide on
+  the storefront when that setting is off. The Theme Editor (design_mode)
+  always shows the full skeleton with hints.
+
+  Compatibility notes (r83 spec conflicts, resolved in favour of existing
+  structure): the old Studio Projects card list is replaced by this section;
+  the store currently has no collections beyond the default frontpage, so
+  placeholder cards fill the six groups until collections are created and
+  bound — no fake products, no duplicated real cards, no hardcoded prices.
+
+  r87: the custom character is now branded "Formi", so the band title/body
+  defaults changed; the two category title boxes got clearly readable
+  dusty-rose text (deep rose heading, dusty rose subtitle); a hairline
+  vertical divider now runs between the two columns from the title boxes
+  down through the product rows, and on mobile the zone regroups as two
+  complete sections (all Seasonal, then all Evergreen) with one horizontal
+  divider between them.
+{% endcomment %}
+
+{% if page.handle == 'studio' or page.handle == 'tending-studio' %}
+  {%- liquid
+    assign tsc_made_image = section.settings.made_image
+    assign tsc_made_alt = section.settings.made_image_alt | default: tsc_made_image.alt | default: 'Made for You'
+
+    # Count available products per bound collection so empty columns and the
+    # whole block can hide on the storefront (design mode always shows them).
+    assign tsc_any_products = 0
+    assign tsc_seasonal_products = 0
+    assign tsc_evergreen_products = 0
+    for tsc_p in section.settings.seasonal_patterns_collection.products
+      if tsc_p.available
+        assign tsc_any_products = tsc_any_products | plus: 1
+        assign tsc_seasonal_products = tsc_seasonal_products | plus: 1
+      endif
+    endfor
+    for tsc_p in section.settings.seasonal_sets_collection.products
+      if tsc_p.available
+        assign tsc_any_products = tsc_any_products | plus: 1
+        assign tsc_seasonal_products = tsc_seasonal_products | plus: 1
+      endif
+    endfor
+    for tsc_p in section.settings.seasonal_collections_collection.products
+      if tsc_p.available
+        assign tsc_any_products = tsc_any_products | plus: 1
+        assign tsc_seasonal_products = tsc_seasonal_products | plus: 1
+      endif
+    endfor
+    for tsc_p in section.settings.evergreen_patterns_collection.products
+      if tsc_p.available
+        assign tsc_any_products = tsc_any_products | plus: 1
+        assign tsc_evergreen_products = tsc_evergreen_products | plus: 1
+      endif
+    endfor
+    for tsc_p in section.settings.evergreen_sets_collection.products
+      if tsc_p.available
+        assign tsc_any_products = tsc_any_products | plus: 1
+        assign tsc_evergreen_products = tsc_evergreen_products | plus: 1
+      endif
+    endfor
+    for tsc_p in section.settings.evergreen_collections_collection.products
+      if tsc_p.available
+        assign tsc_any_products = tsc_any_products | plus: 1
+        assign tsc_evergreen_products = tsc_evergreen_products | plus: 1
+      endif
+    endfor
+  -%}
+
+  <div class="tending-studio-collections" style="--tsc-cta-color: {{ section.settings.made_cta_bg_color }};">
+    {% comment %} ---- Made for You: full-bleed dusty-rose waistline, image left /
+         copy right. Colors are section settings; the defaults mirror the
+         theme's existing brand variables (theme.liquid). ---- {% endcomment %}
+    <section
+      class="tsc-made"
+      aria-labelledby="tsc-made-title"
+      style="--tsc-made-bg: {{ section.settings.made_bg_color }}; --tsc-made-text: {{ section.settings.made_text_color }}; --tsc-made-accent: {{ section.settings.made_accent_color }}; --tsc-made-cta-bg: {{ section.settings.made_cta_bg_color }}; --tsc-made-cta-text: {{ section.settings.made_cta_text_color }}; --tsc-made-pos-y: {{ section.settings.made_image_position_y }}%;"
+    >
+      <div class="tsc-container tsc-made__inner">
+        <div class="tsc-made__media">
+          {% if tsc_made_image != blank %}
+            {{
+              tsc_made_image
+              | image_url: width: 1200
+              | image_tag:
+                widths: '480, 720, 960, 1200',
+                sizes: '(min-width: 821px) 46vw, 100vw',
+                loading: 'lazy',
+                width: tsc_made_image.width,
+                height: tsc_made_image.height,
+                alt: tsc_made_alt,
+                class: 'tsc-made__img'
+            }}
+          {% else %}
+            {% comment %} r84: the left image slot always holds its ~50% width,
+                 even before the real 团子 photo is uploaded — a neutral
+                 placeholder keeps the left-image / right-text layout stable. {% endcomment %}
+            <div class="tsc-made__media-placeholder" aria-hidden="true">Made for You Image</div>
+          {% endif %}
+        </div>
+        <div class="tsc-made__copy">
+          <p class="tsc-made__eyebrow">{{ section.settings.made_eyebrow }}</p>
+          <h2 class="tsc-made__title" id="tsc-made-title">{{ section.settings.made_title }}</h2>
+          <p class="tsc-made__body">{{ section.settings.made_body }}</p>
+          <p class="tsc-made__prices">
+            <span class="tsc-made__price">
+              <span class="tsc-made__price-label">{{ section.settings.made_essential_label }}</span><span class="tsc-made__price-dash" aria-hidden="true">—</span><span class="tsc-made__price-amount">{{ section.settings.made_essential_price }}</span>
+            </span>
+            <span class="tsc-made__price">
+              <span class="tsc-made__price-label">{{ section.settings.made_character_label }}</span><span class="tsc-made__price-dash" aria-hidden="true">—</span><span class="tsc-made__price-amount">{{ section.settings.made_character_price }}</span>
+            </span>
+          </p>
+          {% if section.settings.made_cta_link != blank %}
+            <a class="tsc-made__cta" href="{{ section.settings.made_cta_link }}">{{ section.settings.made_cta_label }} <span aria-hidden="true">→</span></a>
+          {% else %}
+            <span class="tsc-made__cta">{{ section.settings.made_cta_label }} <span aria-hidden="true">→</span></span>
+          {% endif %}
+          <p class="tsc-made__note">{{ section.settings.made_note }}</p>
+        </div>
+      </div>
+    </section>
+
+    {% comment %} ---- Studio Projects (r85): one shared grid. The two category
+         title boxes sit side by side in the first row; then each of the three
+         product scopes is one shared row holding the Seasonal group and the
+         Evergreen group, so paired groups always start on the same baseline
+         and the next row only begins after the taller group ends — no more
+         two independent stacking columns drifting apart.
+         r84/r85: the section always renders (never hidden by empty
+         collections); every empty group shows structural placeholder cards
+         while the show_placeholder_cards setting is on, so the framework is
+         verifiable before real collections are bound. Real products take
+         over as soon as a bound collection has available products. ---- {% endcomment %}
+    <section class="tsc-collections" aria-labelledby="tsc-collections-title">
+      <div class="tsc-container">
+        <header class="tsc-collections__head">
+          <h2 id="tsc-collections-title">{{ section.settings.collections_heading }}</h2>
+          <p>{{ section.settings.collections_intro }}</p>
+        </header>
+        {%- liquid
+          assign tsc_show_seasonal = false
+          assign tsc_show_evergreen = false
+          if tsc_seasonal_products > 0 or section.settings.show_placeholder_cards or request.design_mode
+            assign tsc_show_seasonal = true
+          endif
+          if tsc_evergreen_products > 0 or section.settings.show_placeholder_cards or request.design_mode
+            assign tsc_show_evergreen = true
+          endif
+        -%}
+        {% if tsc_show_seasonal or tsc_show_evergreen %}
+          <div class="tsc-zone{% if tsc_show_seasonal and tsc_show_evergreen %} tsc-zone--split{% endif %}">
+            {% if tsc_show_seasonal %}
+              <header class="tsc-cat tsc-cat--seasonal">
+                <h3>{{ section.settings.seasonal_heading }}</h3>
+                <p>{{ section.settings.seasonal_subtitle }}</p>
+              </header>
+            {% endif %}
+            {% if tsc_show_evergreen %}
+              <header class="tsc-cat tsc-cat--evergreen">
+                <h3>{{ section.settings.evergreen_heading }}</h3>
+                <p>{{ section.settings.evergreen_subtitle }}</p>
+              </header>
+            {% endif %}
+            {% if tsc_show_seasonal %}
+              <div class="tsc-slot tsc-slot--ip-s">{% render 'tending-studio-group', grp_collection: section.settings.seasonal_patterns_collection, grp_heading: section.settings.group_patterns_heading, grp_viewall: section.settings.viewall_patterns_label, grp_show_includes: 'no', grp_id: 'seasonal-patterns', grp_placeholder: section.settings.show_placeholder_cards, grp_entry_a_collection: section.settings.seasonal_ip_entry_a_collection, grp_entry_a_link: section.settings.seasonal_ip_entry_a_link, grp_entry_a_image: section.settings.seasonal_ip_entry_a_image, grp_entry_b_collection: section.settings.seasonal_ip_entry_b_collection, grp_entry_b_link: section.settings.seasonal_ip_entry_b_link, grp_entry_b_image: section.settings.seasonal_ip_entry_b_image, grp_entry_unit: 'designs' %}</div>
+              <div class="tsc-slot tsc-slot--cs-s">{% render 'tending-studio-group', grp_collection: section.settings.seasonal_sets_collection, grp_heading: section.settings.group_sets_heading, grp_viewall: section.settings.viewall_sets_label, grp_show_includes: 'yes', grp_id: 'seasonal-sets', grp_placeholder: section.settings.show_placeholder_cards, grp_entry_a_collection: section.settings.seasonal_cs_entry_a_collection, grp_entry_a_link: section.settings.seasonal_cs_entry_a_link, grp_entry_a_image: section.settings.seasonal_cs_entry_a_image, grp_entry_b_collection: section.settings.seasonal_cs_entry_b_collection, grp_entry_b_link: section.settings.seasonal_cs_entry_b_link, grp_entry_b_image: section.settings.seasonal_cs_entry_b_image, grp_entry_unit: 'sets' %}</div>
+              <div class="tsc-slot tsc-slot--cc-s">{% render 'tending-studio-group', grp_collection: section.settings.seasonal_collections_collection, grp_heading: section.settings.group_collections_heading, grp_viewall: section.settings.viewall_collections_label, grp_show_includes: 'yes', grp_id: 'seasonal-collections', grp_placeholder: section.settings.show_placeholder_cards, grp_entry_a_collection: section.settings.seasonal_cc_entry_a_collection, grp_entry_a_link: section.settings.seasonal_cc_entry_a_link, grp_entry_a_image: section.settings.seasonal_cc_entry_a_image, grp_entry_b_collection: section.settings.seasonal_cc_entry_b_collection, grp_entry_b_link: section.settings.seasonal_cc_entry_b_link, grp_entry_b_image: section.settings.seasonal_cc_entry_b_image, grp_entry_unit: 'designs' %}</div>
+            {% endif %}
+            {% if tsc_show_evergreen %}
+              <div class="tsc-slot tsc-slot--ip-e">{% render 'tending-studio-group', grp_collection: section.settings.evergreen_patterns_collection, grp_heading: section.settings.group_patterns_heading, grp_viewall: section.settings.viewall_patterns_label, grp_show_includes: 'no', grp_id: 'evergreen-patterns', grp_placeholder: section.settings.show_placeholder_cards, grp_entry_a_collection: section.settings.evergreen_ip_entry_a_collection, grp_entry_a_link: section.settings.evergreen_ip_entry_a_link, grp_entry_a_image: section.settings.evergreen_ip_entry_a_image, grp_entry_a_title: section.settings.evergreen_ip_entry_a_title, grp_entry_a_note: section.settings.evergreen_ip_entry_a_note, grp_entry_b_collection: section.settings.evergreen_ip_entry_b_collection, grp_entry_b_link: section.settings.evergreen_ip_entry_b_link, grp_entry_b_image: section.settings.evergreen_ip_entry_b_image, grp_entry_unit: 'designs' %}</div>
+              <div class="tsc-slot tsc-slot--cs-e">{% render 'tending-studio-group', grp_collection: section.settings.evergreen_sets_collection, grp_heading: section.settings.group_sets_heading, grp_viewall: section.settings.viewall_sets_label, grp_show_includes: 'yes', grp_id: 'evergreen-sets', grp_placeholder: section.settings.show_placeholder_cards, grp_entry_a_collection: section.settings.evergreen_cs_entry_a_collection, grp_entry_a_link: section.settings.evergreen_cs_entry_a_link, grp_entry_a_image: section.settings.evergreen_cs_entry_a_image, grp_entry_b_collection: section.settings.evergreen_cs_entry_b_collection, grp_entry_b_link: section.settings.evergreen_cs_entry_b_link, grp_entry_b_image: section.settings.evergreen_cs_entry_b_image, grp_entry_unit: 'sets' %}</div>
+              <div class="tsc-slot tsc-slot--cc-e">{% render 'tending-studio-group', grp_collection: section.settings.evergreen_collections_collection, grp_heading: section.settings.group_collections_heading, grp_viewall: section.settings.viewall_collections_label, grp_show_includes: 'yes', grp_id: 'evergreen-collections', grp_placeholder: section.settings.show_placeholder_cards, grp_entry_a_collection: section.settings.evergreen_cc_entry_a_collection, grp_entry_a_link: section.settings.evergreen_cc_entry_a_link, grp_entry_a_image: section.settings.evergreen_cc_entry_a_image, grp_entry_a_title: section.settings.evergreen_cc_entry_a_title, grp_entry_a_note: section.settings.evergreen_cc_entry_a_note, grp_entry_b_collection: section.settings.evergreen_cc_entry_b_collection, grp_entry_b_link: section.settings.evergreen_cc_entry_b_link, grp_entry_b_image: section.settings.evergreen_cc_entry_b_image, grp_entry_unit: 'designs' %}</div>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+{% endif %}
+
+<style>
+  .tending-studio-collections {
+    --tending-serif: 'Tending Serif', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    background: #f7f3ec;
+    color: #2b2a28;
+    font-family: var(--font-body--family);
+  }
+  .tending-studio-collections *, .tending-studio-collections *::before, .tending-studio-collections *::after { box-sizing: border-box; }
+  .tending-studio-collections :focus-visible { outline: 2px solid #2b2a28; outline-offset: 2px; }
+
+  /* same site container as every other Tending page */
+  .tsc-container { margin: 0 auto; max-width: 1240px; padding: 0 clamp(24px, 5vw, 60px); }
+
+  /* ---- Made for You band (r83/r84/r85): full-bleed background, flat — square
+       corners and no shadow are explicit, and nothing overlaps the hero above.
+       r85: desktop total height 240-280px with tight vertical padding, so the
+       whole band (image, title, prices, CTA) fits the first screen under the
+       narrowed hero. Left slot ~52% image / right copy. ---- */
+  .tsc-made { background: var(--tsc-made-bg); border-radius: 0; box-shadow: none; color: var(--tsc-made-text); }
+  .tsc-made__inner {
+    align-items: center;
+    column-gap: clamp(32px, 4vw, 56px);
+    display: grid;
+    grid-template-columns: minmax(0, 13fr) minmax(0, 12fr);
+    min-height: clamp(220px, 17vw, 240px);
+    padding-block: clamp(8px, 1.1vw, 13px);
+  }
+  /* the image sits directly on the band — no card, no border, no shadow.
+     Before the 团子 photo is uploaded a neutral placeholder keeps the slot. */
+  .tsc-made__media { height: clamp(180px, 17vw, 240px); overflow: hidden; width: 100%; }
+  .tsc-made__img { display: block; height: 100%; object-fit: cover; object-position: center var(--tsc-made-pos-y, 50%); width: 100%; }
+  .tsc-made__media-placeholder {
+    align-items: center;
+    background: rgba(247, 243, 236, 0.32);
+    border: 1px dashed rgba(43, 42, 40, 0.35);
+    color: rgba(43, 42, 40, 0.55);
+    display: flex;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    height: 100%;
+    justify-content: center;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    width: 100%;
+  }
+  /* every line shares the same left edge; nothing is centered */
+  .tsc-made__copy { max-width: 640px; text-align: left; }
+  .tsc-made__eyebrow {
+    color: var(--tsc-made-accent);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    line-height: 1.3;
+    margin: 0 0 4px;
+    text-transform: uppercase;
+  }
+  .tsc-made__title {
+    font-family: var(--tending-serif);
+    font-size: clamp(1.1875rem, 1.55vw, 1.375rem);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .tsc-made__body {
+    font-size: 0.7813rem;
+    line-height: 1.45;
+    margin: 5px 0 0;
+    max-width: 56ch;
+    opacity: 0.82;
+  }
+  .tsc-made__prices {
+    align-items: baseline;
+    border-top: 1px solid rgba(43, 42, 40, 0.22);
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(12px, 1.6vw, 20px);
+    margin: 8px 0 0;
+    padding-top: 6px;
+  }
+  .tsc-made__price { white-space: nowrap; }
+  .tsc-made__price + .tsc-made__price { border-left: 1px solid rgba(43, 42, 40, 0.22); padding-left: clamp(12px, 1.6vw, 20px); }
+  .tsc-made__price-label { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+  .tsc-made__price-dash { margin: 0 5px; opacity: 0.5; }
+  .tsc-made__price-amount { font-family: var(--tending-serif); font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.01em; }
+  .tsc-made__cta {
+    background: var(--tsc-made-cta-bg);
+    color: var(--tsc-made-cta-text);
+    display: inline-flex;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    margin-top: 8px;
+    min-height: 42px;
+    padding: 12px 20px;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  a.tsc-made__cta:hover, a.tsc-made__cta:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+  .tsc-made__note { font-size: 0.6875rem; letter-spacing: 0.04em; line-height: 1.4; margin: 6px 0 0; opacity: 0.72; }
+
+  /* ---- Studio Projects (r83/r84/r85): ivory block sitting between the two
+       pink bands — explicit background so they can never visually connect. ---- */
+  .tsc-collections { background-color: #f7f3ec; padding: clamp(36px, 4.5vw, 56px) 0 clamp(40px, 5vw, 64px); }
+  .tsc-collections__head { max-width: 720px; }
+  .tsc-collections__head h2 {
+    font-family: var(--tending-serif);
+    font-size: clamp(2rem, 3.2vw, 2.625rem);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.15;
+    margin: 0;
+    text-wrap: pretty;
+  }
+  .tsc-collections__head p {
+    color: #5b5955;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    margin: clamp(8px, 1vw, 12px) 0 0;
+    max-width: 56ch;
+  }
+  /* ---- Studio Projects zone (r85): one shared grid, four rows.
+       Row 1: the two category title boxes; rows 2-4: each product scope
+       (Individual Patterns / Curated Sets / Complete Collections) is ONE
+       row holding the Seasonal group and the Evergreen group. Grid rows
+       auto-size to the taller group, so paired groups share a baseline
+       and the next row only starts after the pair ends — the two sides
+       can never drift out of alignment. ---- */
+  .tsc-zone {
+    /* r119: shared card gap — the wide card's media height is derived from
+       the neighbouring square cards, so both must use the exact same gap. */
+    --tsc-card-gap: clamp(14px, 1.6vw, 20px);
+    column-gap: clamp(28px, 3.4vw, 48px);
+    display: grid;
+    grid-template-areas:
+      'catS catE'
+      'ipS ipE'
+      'csS csE'
+      'ccS ccE';
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    margin-top: clamp(24px, 3vw, 40px);
+    row-gap: clamp(28px, 3.4vw, 40px);
+  }
+  .tsc-cat--seasonal { grid-area: catS; }
+  .tsc-cat--evergreen { grid-area: catE; }
+  .tsc-slot--ip-s { grid-area: ipS; }
+  .tsc-slot--ip-e { grid-area: ipE; }
+  .tsc-slot--cs-s { grid-area: csS; }
+  .tsc-slot--cs-e { grid-area: csE; }
+  .tsc-slot--cc-s { grid-area: ccS; }
+  .tsc-slot--cc-e { grid-area: ccE; }
+  .tsc-slot { min-width: 0; }
+  /* group spacing now lives in the zone's row-gap, not inside the snippet */
+  .tsc-zone .tsc-group { margin-top: 0; }
+  /* r87: hairline vertical divider between the two columns — starts between
+     the two category title boxes and runs down through every product row.
+     Centered in the column gap, so it never touches content; hidden when
+     only one category is shown. */
+  .tsc-zone--split { position: relative; }
+  .tsc-zone--split::after {
+    background: #c7a3a0;
+    bottom: 0;
+    content: '';
+    left: 50%;
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    width: 1px;
+  }
+  /* ---- category title boxes (r85): light, symmetric, left-aligned — a
+       classification cue, not a banner. r85b: light-pink fill borrowed from
+       the page's own newsletter module (blush surface), soft radius, no
+       heavy shadow. r87: the heading is a deep readable dusty rose and the
+       subtitle a clearly readable dusty rose — no more near-invisible
+       pink-on-pink. r109d2 (2026-11-21): border removed and both the
+       heading and subtitle now take the Made for You "Customize yours" CTA
+       color (--tsc-cta-color, the made_cta_bg_color setting), so the
+       category text matches the banner button. Heading is ~25-30% smaller
+       than the module title so the hierarchy reads: Studio Projects > the
+       two categories > the three product scopes. ---- */
+  .tsc-cat {
+    background: var(--color-inner-blush-surface);
+    border-radius: 14px;
+    box-shadow: none;
+    min-height: 96px;
+    padding: clamp(14px, 1.6vw, 20px) clamp(16px, 2vw, 24px);
+    text-align: left;
+  }
+  .tsc-cat h3 {
+    color: var(--tsc-cta-color, #9e5a54);
+    font-family: var(--tending-serif);
+    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    margin: 0;
+    text-wrap: pretty;
+  }
+  .tsc-cat p { color: var(--tsc-cta-color, #9e5a54); font-size: 0.9375rem; line-height: 1.6; margin: 6px 0 0; }
+  .tsc-group { margin-top: clamp(24px, 3vw, 36px); }
+  .tsc-group__heading {
+    color: #2b2a28;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    line-height: 1.4;
+    margin: 0 0 12px;
+    text-transform: uppercase;
+  }
+  .tsc-group__cards {
+    column-gap: var(--tsc-card-gap);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: clamp(18px, 2vw, 24px);
+  }
+  .tsc-card { min-width: 0; }
+  .tsc-card__media { aspect-ratio: 1 / 1; background: #dedbd5; display: block; overflow: hidden; }
+  .tsc-card__img { display: block; height: 100%; object-fit: cover; object-position: center; width: 100%; }
+  /* r119 (2026-11-23, Elle): standard cards are square (1:1) and the wide
+     card's image area is edge-to-edge with the two square cards beside it —
+     its left edge sits on the left square's left line, its right edge on the
+     right square's right line, and its top/bottom are exactly level with the
+     squares. That height is the grid's own column width, so no fixed ratio
+     can express it — the rendered ratio floats ≈2.05–2.10:1. The media runs
+     a hidden two-column grid with the same card gap: an invisible 1:1
+     ::before in the first column sizes the row to the square height, and
+     the image absolutely fills the box (object-fit: cover, never
+     stretched). Supersedes r109d2's flat 11/4 crop. */
+  .tsc-card--wide { grid-column: 1 / -1; }
+  .tsc-card--wide .tsc-card__media {
+    aspect-ratio: auto;
+    column-gap: var(--tsc-card-gap);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    position: relative;
+  }
+  .tsc-card--wide .tsc-card__media::before {
+    aspect-ratio: 1 / 1;
+    content: '';
+    grid-column: 1;
+  }
+  .tsc-card--wide .tsc-card__img { position: absolute; inset: 0; }
+  /* r109f (2026-11-21, Elle): hover feedback on landing entry cards — the
+     product image zooms gently to 1.08 and the card gains a soft shadow
+     while the pointer is over the image. Pure CSS, 0.3s ease; touch devices
+     don't trigger hover, and the media frame already clips via
+     overflow:hidden. */
+  .tsc-card { transition: box-shadow 0.3s ease; }
+  .tsc-card__img { transition: transform 0.3s ease; }
+  .tsc-card:has(.tsc-card__media:hover) { box-shadow: 0 10px 26px rgba(105, 79, 66, 0.16); }
+  .tsc-card__media:hover .tsc-card__img,
+  .tsc-card__media:focus-visible .tsc-card__img { transform: scale(1.08); }
+  /* r84 preview badge on placeholder-fill cards — clearly structural, not a
+     real listing */
+  .tsc-card__preview {
+    border: 1px solid #9e5a54;
+    color: #9e5a54;
+    display: inline-block;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1;
+    margin: 0 0 8px;
+    padding: 3px 8px;
+    text-transform: uppercase;
+  }
+  /* r84 neutral structural card when no products exist to read at all */
+  .tsc-card__media--placeholder {
+    align-items: center;
+    background: #ece8e1;
+    border: 1px dashed #c9c3ba;
+    color: #9a948b;
+    display: flex;
+    font-size: 0.625rem;
+    font-weight: 700;
+    justify-content: center;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .tsc-card__name {
+    font-family: var(--tending-serif);
+    font-size: 1.0625rem;
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.3;
+    margin: 10px 0 0;
+  }
+  .tsc-card__name a { color: inherit; text-decoration: none; }
+  .tsc-card__name a:hover, .tsc-card__name a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+  .tsc-card__price { color: #5b5955; font-size: 0.875rem; line-height: 1.5; margin: 4px 0 0; }
+  .tsc-card__includes { color: #5b5955; font-size: 0.8125rem; line-height: 1.5; margin: 4px 0 0; }
+  /* r99 page-entry note ("9 designs" / "6 sets") — same quiet tone as the
+     includes line, so entry cards read like the product cards beside them */
+  .tsc-card__entry-note { color: #5b5955; font-size: 0.8125rem; line-height: 1.5; margin: 4px 0 0; }
+  /* r99 reserved slot: an entry slot that has no collection bound yet renders
+     a quiet structural card (no price, no preview badge) so a right-only
+     entry keeps the 2-up grid and the left slot visibly waits for its
+     future project. */
+  .tsc-card--reserved .tsc-card__name {
+    color: #9a948b;
+    font-style: normal;
+    font-weight: 500;
+  }
+  .tsc-card--reserved .tsc-card__media--placeholder { border-style: solid; background: #f1ede7; }
+  .tsc-card__tags { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 8px 0 0; padding: 0; }
+  .tsc-card__tags li {
+    border: 1px solid #e6e2db;
+    color: #5b5955;
+    font-size: 0.6875rem;
+    letter-spacing: 0.03em;
+    line-height: 1;
+    padding: 4px 8px;
+  }
+  /* the view-all line sits centered under its group's cards, as plain text */
+  .tsc-group__more { margin: clamp(10px, 1.4vw, 14px) 0 0; text-align: center; }
+  .tsc-group__more a {
+    color: #9e5a54;
+    display: inline-block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+  }
+  .tsc-group__more a:hover, .tsc-group__more a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* editor-only onboarding hint (design_mode), never shown to customers */
+  .tsc-group--empty .tsc-group__hint {
+    border: 1px dashed #c9c4ba;
+    color: #5b5955;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    margin: 0;
+    padding: 12px 14px;
+  }
+
+  /* ---- tablet/mobile: single column. r87: the zone regroups as two
+       COMPLETE sections — all Seasonal groups first, then all Evergreen —
+       with one horizontal hairline divider between them, so attribution
+       stays clear without the desktop vertical line. ---- */
+  @media (max-width: 960px) {
+    .tsc-zone {
+      grid-template-areas:
+        'catS'
+        'ipS'
+        'csS'
+        'ccS'
+        'catE'
+        'ipE'
+        'csE'
+        'ccE';
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .tsc-cat { min-height: 0; }
+    .tsc-zone--split::after { display: none; }
+    .tsc-zone--split .tsc-cat--evergreen { position: relative; }
+    .tsc-zone--split .tsc-cat--evergreen::before {
+      background: #c7a3a0;
+      content: '';
+      height: 1px;
+      left: 0;
+      position: absolute;
+      right: 0;
+      top: calc(clamp(28px, 3.4vw, 40px) / -2);
+    }
+  }
+
+  /* ---- mobile: image above text, everything still left-aligned ---- */
+  @media (max-width: 820px) {
+    .tsc-made__inner { grid-template-columns: minmax(0, 1fr); min-height: 0; row-gap: 16px; padding-block: clamp(24px, 5vw, 32px); }
+    .tsc-made__media { height: clamp(160px, 38vw, 240px); }
+    .tsc-made__copy { max-width: none; }
+    .tsc-made__cta { min-height: 44px; }
+  }
+
+  /* ---- small phones: cards go single-column only when text would crowd ---- */
+  @media (max-width: 430px) {
+    .tsc-group__cards { grid-template-columns: minmax(0, 1fr); }
+    .tsc-made__prices { row-gap: 8px; }
+    .tsc-made__price + .tsc-made__price { border-left: 0; padding-left: 0; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Studio projects",
+  "class": "section-wrapper",
+  "disabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Made for You band"
+    },
+    {
+      "type": "image_picker",
+      "id": "made_image",
+      "label": "Image",
+      "info": "Left of the copy on desktop, above it on mobile. Leave empty for a text-only band."
+    },
+    {
+      "type": "text",
+      "id": "made_image_alt",
+      "label": "Image alt text",
+      "info": "Describes the image for screen readers. Falls back to the image's own alt text."
+    },
+    {
+      "type": "range",
+      "id": "made_image_position_y",
+      "label": "Image vertical position",
+      "info": "Shifts which part of the image stays visible inside the band. 0 = top-aligned, all crop falls to the bottom (Elle final, 2026-11-23).",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "type": "text",
+      "id": "made_eyebrow",
+      "label": "Eyebrow",
+      "default": "Made for You"
+    },
+    {
+      "type": "text",
+      "id": "made_title",
+      "label": "Title",
+      "default": "A Formi, Made Yours."
+    },
+    {
+      "type": "textarea",
+      "id": "made_body",
+      "label": "Body",
+      "default": "Choose your look, your palette and a little character. Each Formi is crocheted and finished by hand, just for you."
+    },
+    {
+      "type": "text",
+      "id": "made_essential_label",
+      "label": "Essential label",
+      "default": "Essential"
+    },
+    {
+      "type": "text",
+      "id": "made_essential_price",
+      "label": "Essential price",
+      "default": "$39",
+      "info": "Display copy for the custom-order entry — the store has no custom product yet, so no product price is linked."
+    },
+    {
+      "type": "text",
+      "id": "made_character_label",
+      "label": "With Character label",
+      "default": "With Character"
+    },
+    {
+      "type": "text",
+      "id": "made_character_price",
+      "label": "With Character price",
+      "default": "$49"
+    },
+    {
+      "type": "text",
+      "id": "made_cta_label",
+      "label": "Button label",
+      "default": "Customize yours"
+    },
+    {
+      "type": "url",
+      "id": "made_cta_link",
+      "label": "Button link",
+      "info": "Point this at the custom-order page once it exists. Empty renders the button as text without a link."
+    },
+    {
+      "type": "text",
+      "id": "made_note",
+      "label": "Fine print",
+      "default": "Finished piece only · No photo upload required"
+    },
+    {
+      "type": "color",
+      "id": "made_bg_color",
+      "label": "Background color",
+      "default": "#c7a3a0",
+      "info": "Defaults to the theme's dusty-rose brand variable."
+    },
+    {
+      "type": "color",
+      "id": "made_text_color",
+      "label": "Text color",
+      "default": "#2b2a28"
+    },
+    {
+      "type": "color",
+      "id": "made_accent_color",
+      "label": "Accent color",
+      "default": "#9e5a54",
+      "info": "Used for the eyebrow line."
+    },
+    {
+      "type": "color",
+      "id": "made_cta_bg_color",
+      "label": "Button background color",
+      "default": "#9e5a54"
+    },
+    {
+      "type": "color",
+      "id": "made_cta_text_color",
+      "label": "Button text color",
+      "default": "#f7f3ec"
+    },
+    {
+      "type": "header",
+      "content": "Studio Projects"
+    },
+    {
+      "type": "text",
+      "id": "collections_heading",
+      "label": "Heading",
+      "default": "Studio Projects"
+    },
+    {
+      "type": "textarea",
+      "id": "collections_intro",
+      "label": "Intro",
+      "default": "Choose a single pattern, a thoughtfully grouped set, or a complete collection."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_placeholder_cards",
+      "label": "Show placeholder cards",
+      "default": true,
+      "info": "r84: when on, groups without a bound collection (or with no available products) show structural placeholder cards so the layout is verifiable. Real products take over as soon as a collection is bound. Turn off to hide empty groups on the storefront."
+    },
+    {
+      "type": "header",
+      "content": "Columns"
+    },
+    {
+      "type": "text",
+      "id": "seasonal_heading",
+      "label": "Left column heading",
+      "default": "Seasonal Editions"
+    },
+    {
+      "type": "textarea",
+      "id": "seasonal_subtitle",
+      "label": "Left column subtitle",
+      "default": "Made for a particular moment in the year."
+    },
+    {
+      "type": "text",
+      "id": "evergreen_heading",
+      "label": "Right column heading",
+      "default": "Evergreen Collection"
+    },
+    {
+      "type": "textarea",
+      "id": "evergreen_subtitle",
+      "label": "Right column subtitle",
+      "default": "Projects to return to, season after season."
+    },
+    {
+      "type": "header",
+      "content": "Group labels"
+    },
+    {
+      "type": "text",
+      "id": "group_patterns_heading",
+      "label": "Individual Patterns label",
+      "default": "Individual Patterns"
+    },
+    {
+      "type": "text",
+      "id": "group_sets_heading",
+      "label": "Curated Sets label",
+      "default": "Curated Sets"
+    },
+    {
+      "type": "text",
+      "id": "group_collections_heading",
+      "label": "Complete Collections label",
+      "default": "Complete Collections"
+    },
+    {
+      "type": "text",
+      "id": "viewall_patterns_label",
+      "label": "View all patterns label",
+      "default": "View all patterns"
+    },
+    {
+      "type": "text",
+      "id": "viewall_sets_label",
+      "label": "View all sets label",
+      "default": "View all sets"
+    },
+    {
+      "type": "text",
+      "id": "viewall_collections_label",
+      "label": "View all collections label",
+      "default": "View all collections"
+    },
+    {
+      "type": "header",
+      "content": "Seasonal — Individual Patterns"
+    },
+    {
+      "type": "collection",
+      "id": "seasonal_patterns_collection",
+      "label": "Collection",
+      "info": "The first two available products render as cards; the View all link uses this collection's URL. Empty groups are hidden on the storefront."
+    },
+    {
+      "type": "collection",
+      "id": "seasonal_ip_entry_a_collection",
+      "label": "Left entry collection",
+      "info": "r99: when bound, this group renders page-entry cards instead of product cards. The entry card shows this collection's title, its available-product count and its first product's image."
+    },
+    {
+      "type": "url",
+      "id": "seasonal_ip_entry_a_link",
+      "label": "Left entry link",
+      "info": "Where the left entry card links. Empty falls back to the entry collection's URL."
+    },
+    {
+      "type": "image_picker",
+      "id": "seasonal_ip_entry_a_image",
+      "label": "Left entry image (optional)",
+      "info": "r100e: when set, the entry card shows this image instead of the bound collection's first product image."
+    },
+    {
+      "type": "collection",
+      "id": "seasonal_ip_entry_b_collection",
+      "label": "Right entry collection",
+      "info": "r99: when bound, this group renders page-entry cards instead of product cards. The entry card shows this collection's title, its available-product count and its first product's image."
+    },
+    {
+      "type": "url",
+      "id": "seasonal_ip_entry_b_link",
+      "label": "Right entry link",
+      "info": "Where the right entry card links. Empty falls back to the entry collection's URL."
+    },
+    {
+      "type": "image_picker",
+      "id": "seasonal_ip_entry_b_image",
+      "label": "Right entry image (optional)",
+      "info": "r100e: when set, the entry card shows this image instead of the bound collection's first product image."
+    },
+    {
+      "type": "header",
+      "content": "Seasonal — Curated Sets"
+    },
+    {
+      "type": "collection",
+      "id": "seasonal_sets_collection",
+      "label": "Collection",
+      "info": "The first two available products render as cards; the View all link uses this collection's URL. Empty groups are hidden on the storefront."
+    },
+    {
+      "type": "collection",
+      "id": "seasonal_cs_entry_a_collection",
+      "label": "Left entry collection",
+      "info": "r99: when bound, this group renders page-entry cards instead of product cards. The entry card shows this collection's title, its available-product count and its first product's image."
+    },
+    {
+      "type": "url",
+      "id": "seasonal_cs_entry_a_link",
+      "label": "Left entry link",
+      "info": "Where the left entry card links. Empty falls back to the entry collection's URL."
+    },
+    {
+      "type": "image_picker",
+      "id": "seasonal_cs_entry_a_image",
+      "label": "Left entry image (optional)",
+      "info": "r100e: when set, the entry card shows this image instead of the bound collection's first product image."
+    },
+    {
+      "type": "collection",
+      "id": "seasonal_cs_entry_b_collection",
+      "label": "Right entry collection",
+      "info": "r99: when bound, this group renders page-entry cards instead of product cards. The entry card shows this collection's title, its available-product count and its first product's image."
+    },
+    {
+      "type": "url",
+      "id": "seasonal_cs_entry_b_link",
+      "label": "Right entry link",
+      "info": "Where the right entry card links. Empty falls back to the entry collection's URL."
+    },
+    {
+      "type": "image_picker",
+      "id": "seasonal_cs_entry_b_image",
+      "label": "Right entry image (optional)",
+      "info": "r100e: when set, the entry card shows this image instead of the bound collection's first product image."
+    },
+    {
+      "type": "header",
+      "content": "Seasonal — Complete Collections"
+    },
+    {
+      "type": "collection",
+      "id": "seasonal_collections_collection",
+      "label": "Collection",
+      "info": "The first two available products render as cards; the View all link uses this collection's URL. Empty groups are hidden on the storefront."
+    },
+    {
+      "type": "collection",
+      "id": "seasonal_cc_entry_a_collection",
+      "label": "Left entry collection",
+      "info": "r106: when bound, this group renders page-entry cards instead of product cards. The entry card shows this collection's title, its available-product count and its first product's image."
+    },
+    {
+      "type": "url",
+      "id": "seasonal_cc_entry_a_link",
+      "label": "Left entry link",
+      "info": "Where the left entry card links. Empty falls back to the entry collection's URL."
+    },
+    {
+      "type": "image_picker",
+      "id": "seasonal_cc_entry_a_image",
+      "label": "Left entry image (optional)",
+      "info": "r106: when set, the entry card shows this image instead of the bound collection's first product image."
+    },
+    {
+      "type": "collection",
+      "id": "seasonal_cc_entry_b_collection",
+      "label": "Right entry collection",
+      "info": "r106: when bound, this group renders page-entry cards instead of product cards. The entry card shows this collection's title, its available-product count and its first product's image."
+    },
+    {
+      "type": "url",
+      "id": "seasonal_cc_entry_b_link",
+      "label": "Right entry link",
+      "info": "Where the right entry card links. Empty falls back to the entry collection's URL."
+    },
+    {
+      "type": "image_picker",
+      "id": "seasonal_cc_entry_b_image",
+      "label": "Right entry image (optional)",
+      "info": "r106: when set, the entry card shows this image instead of the bound collection's first product image."
+    },
+    {
+      "type": "header",
+      "content": "Evergreen — Individual Patterns"
+    },
+    {
+      "type": "collection",
+      "id": "evergreen_patterns_collection",
+      "label": "Collection",
+      "info": "The first two available products render as cards; the View all link uses this collection's URL. Empty groups are hidden on the storefront."
+    },
+    {
+      "type": "collection",
+      "id": "evergreen_ip_entry_a_collection",
+      "label": "Left entry collection",
+      "info": "r99: when bound, this group renders page-entry cards instead of product cards. The entry card shows this collection's title, its available-product count and its first product's image."
+    },
+    {
+      "type": "url",
+      "id": "evergreen_ip_entry_a_link",
+      "label": "Left entry link",
+      "info": "Where the left entry card links. Empty falls back to the entry collection's URL."
+    },
+    {
+      "type": "image_picker",
+      "id": "evergreen_ip_entry_a_image",
+      "label": "Left entry image (optional)",
+      "info": "r100e: when set, the entry card shows this image instead of the bound collection's first product image."
+    },
+    {
+      "type": "text",
+      "id": "evergreen_ip_entry_a_title",
+      "label": "Left entry manual title",
+      "info": "r109: for a hand-written entry card (no collection bound), this title and the manual note below are used instead."
+    },
+    {
+      "type": "text",
+      "id": "evergreen_ip_entry_a_note",
+      "label": "Left entry manual note",
+      "info": "r109: shown under the manual card title, e.g. \"12 designs\"."
+    },
+    {
+      "type": "collection",
+      "id": "evergreen_ip_entry_b_collection",
+      "label": "Right entry collection",
+      "info": "r99: when bound, this group renders page-entry cards instead of product cards. The entry card shows this collection's title, its available-product count and its first product's image."
+    },
+    {
+      "type": "url",
+      "id": "evergreen_ip_entry_b_link",
+      "label": "Right entry link",
+      "info": "Where the right entry card links. Empty falls back to the entry collection's URL."
+    },
+    {
+      "type": "image_picker",
+      "id": "evergreen_ip_entry_b_image",
+      "label": "Right entry image (optional)",
+      "info": "r100e: when set, the entry card shows this image instead of the bound collection's first product image."
+    },
+    {
+      "type": "header",
+      "content": "Evergreen — Curated Sets"
+    },
+    {
+      "type": "collection",
+      "id": "evergreen_sets_collection",
+      "label": "Collection",
+      "info": "The first two available products render as cards; the View all link uses this collection's URL. Empty groups are hidden on the storefront."
+    },
+    {
+      "type": "collection",
+      "id": "evergreen_cs_entry_a_collection",
+      "label": "Left entry collection",
+      "info": "r99: when bound, this group renders page-entry cards instead of product cards. The entry card shows this collection's title, its available-product count and its first product's image."
+    },
+    {
+      "type": "url",
+      "id": "evergreen_cs_entry_a_link",
+      "label": "Left entry link",
+      "info": "Where the left entry card links. Empty falls back to the entry collection's URL."
+    },
+    {
+      "type": "image_picker",
+      "id": "evergreen_cs_entry_a_image",
+      "label": "Left entry image (optional)",
+      "info": "r100e: when set, the entry card shows this image instead of the bound collection's first product image."
+    },
+    {
+      "type": "collection",
+      "id": "evergreen_cs_entry_b_collection",
+      "label": "Right entry collection",
+      "info": "r99: when bound, this group renders page-entry cards instead of product cards. The entry card shows this collection's title, its available-product count and its first product's image."
+    },
+    {
+      "type": "url",
+      "id": "evergreen_cs_entry_b_link",
+      "label": "Right entry link",
+      "info": "Where the right entry card links. Empty falls back to the entry collection's URL."
+    },
+    {
+      "type": "image_picker",
+      "id": "evergreen_cs_entry_b_image",
+      "label": "Right entry image (optional)",
+      "info": "r100e: when set, the entry card shows this image instead of the bound collection's first product image."
+    },
+    {
+      "type": "header",
+      "content": "Evergreen — Complete Collections"
+    },
+    {
+      "type": "collection",
+      "id": "evergreen_collections_collection",
+      "label": "Collection",
+      "info": "The first two available products render as cards; the View all link uses this collection's URL. Empty groups are hidden on the storefront."
+    },
+    {
+      "type": "collection",
+      "id": "evergreen_cc_entry_a_collection",
+      "label": "Left entry collection",
+      "info": "r106: when bound, this group renders page-entry cards instead of product cards. The entry card shows this collection's title, its available-product count and its first product's image."
+    },
+    {
+      "type": "url",
+      "id": "evergreen_cc_entry_a_link",
+      "label": "Left entry link",
+      "info": "Where the left entry card links. Empty falls back to the entry collection's URL."
+    },
+    {
+      "type": "image_picker",
+      "id": "evergreen_cc_entry_a_image",
+      "label": "Left entry image (optional)",
+      "info": "r106: when set, the entry card shows this image instead of the bound collection's first product image."
+    },
+    {
+      "type": "text",
+      "id": "evergreen_cc_entry_a_title",
+      "label": "Left entry manual title",
+      "info": "r109e: for a hand-written entry card (no collection bound), this title and the manual note below are used instead."
+    },
+    {
+      "type": "text",
+      "id": "evergreen_cc_entry_a_note",
+      "label": "Left entry manual note",
+      "info": "r109e: shown under the manual card title, e.g. \"12 characters\"."
+    },
+    {
+      "type": "collection",
+      "id": "evergreen_cc_entry_b_collection",
+      "label": "Right entry collection",
+      "info": "r106: when bound, this group renders page-entry cards instead of product cards. The entry card shows this collection's title, its available-product count and its first product's image."
+    },
+    {
+      "type": "url",
+      "id": "evergreen_cc_entry_b_link",
+      "label": "Right entry link",
+      "info": "Where the right entry card links. Empty falls back to the entry collection's URL."
+    },
+    {
+      "type": "image_picker",
+      "id": "evergreen_cc_entry_b_image",
+      "label": "Right entry image (optional)",
+      "info": "r106: when set, the entry card shows this image instead of the bound collection's first product image."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Tending Studio collections"
+    }
+  ]
+}
+{% endschema %}

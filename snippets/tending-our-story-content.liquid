@@ -1,0 +1,527 @@
+{% comment %}
+  Tending About page content ("About" in the nav, handle /pages/about) —
+  single source of truth, shared by:
+    * sections/tending-our-story.liquid (template page.our-story.json, for the day the theme is published)
+    * sections/tending-page-router.liquid (Default page template, live store page)
+
+  `settings` is an optional render parameter: the section passes section.settings,
+  the router passes nothing and every value falls back to the defaults below.
+
+  Editorial founder story in six parts: Our Story hero, Origin, Brand Philosophy
+  (one full-width dusty-rose belt: eyebrow, three columns, pull-quote panel),
+  Founder Note, From the Field (Minqin), Bottom CTA.
+  Same two-level inner-page palette and Georgia Bold Italic serif tier as the
+  S&R / FAQ / Contact pages — no gradients, shadows or cards; typography,
+  whitespace, hairlines and image ratios do the work.
+{% endcomment %}
+
+{% comment %} — hero — {% endcomment %}
+{% assign os_hero_eyebrow = settings.hero_eyebrow | default: 'Our story' %}
+{% assign os_hero_title = settings.hero_title | default: 'A gift should feel like
+someone noticed.' %}
+{% assign os_hero_body = settings.hero_body | default: 'Tending began with a simple belief: the most meaningful gifts are not always the grandest. They are the ones that feel considered, personal and genuinely useful long after the moment has passed.' %}
+{% comment %} — image round: the router passes the About page images in; `settings.*` is never populated here (no snippet schema), so the passed values are the only source — {% endcomment %}
+{% assign os_hero_img = about_hero_image %}
+{% assign os_origin_img = about_origin_image %}
+{% assign os_founder_img = about_founder_image %}
+{% assign os_minqin_img = about_minqin_image %}
+{% comment %} r113: bottom CTA band photo variant — image passed by the router,
+  blank keeps the original solid blush band {% endcomment %}
+{% assign os_cta_img = about_cta_image %}
+
+{% assign os_hero_alt = settings.hero_image_alt | default: 'The First Tending Gift Box' %}
+
+{% comment %} — origin — {% endcomment %}
+{% assign os_origin_eyebrow = settings.origin_eyebrow | default: 'Origin' %}
+{% assign os_origin_title = settings.origin_title | default: 'Made for the moments when
+“I care” deserves more than
+a generic gift.' %}
+{% assign os_origin_body = settings.origin_body | default: 'I’ve often found myself between two kinds of gifts — the pretty ones that look lovely at first but are soon forgotten, and the practical ones that are useful but feel impersonal. Tending is my answer to that gap: to bring beauty, usefulness and personalization into one complete gesture, so the person receiving it can feel both thought of and truly cared for.' %}
+{% assign os_origin_alt = settings.origin_image_alt | default: 'Details of the pieces inside a Tending gift box' %}
+
+{% comment %} — brand philosophy — {% endcomment %}
+{% assign os_philosophy_eyebrow = settings.philosophy_eyebrow | default: 'Brand philosophy' %}
+{% assign os_phil_1_title = settings.phil_1_title | default: 'Considered' %}
+{% assign os_phil_1_body = settings.phil_1_body | default: 'Every piece has a reason to be there.' %}
+{% assign os_phil_2_title = settings.phil_2_title | default: 'Personal' %}
+{% assign os_phil_2_body = settings.phil_2_body | default: 'Color, embroidery, initial and birth month turn the box into something chosen for her.' %}
+{% assign os_phil_3_title = settings.phil_3_title | default: 'Made to remain' %}
+{% assign os_phil_3_body = settings.phil_3_body | default: 'The gift should still belong in her life after the occasion is over.' %}
+{% assign os_philosophy_quote = settings.philosophy_quote | default: 'A gift box she will still use in February.' %}
+
+{% comment %} — founder note — {% endcomment %}
+{% assign os_founder_eyebrow = settings.founder_eyebrow | default: 'Founder note' %}
+{% assign os_founder_title = settings.founder_title | default: 'A note from Elle' %}
+{% assign os_founder_body_1 = settings.founder_body_1 | default: 'Tending comes from a very simple care — whether someone truly feels seen. To me, a good gift is not about how much it costs, but about how much it gets right: the color she’ll actually love, the detail that feels personal, and the pieces she will still reach for months later.' %}
+{% assign os_founder_body_2 = settings.founder_body_2 | default: 'I want Tending to be a place for thoughtful, useful gifts — not the most extravagant, but the right ones, made with accuracy and care.' %}
+{% assign os_founder_signature = settings.founder_signature | default: 'Elle' %}
+{% assign os_founder_role = settings.founder_role | default: 'Founder of Tending' %}
+{% assign os_founder_alt = settings.founder_image_alt | default: 'Elle, founder of Tending' %}
+
+{% comment %} — from the field / minqin — {% endcomment %}
+{% assign os_minqin_eyebrow = settings.minqin_eyebrow | default: 'From the field' %}
+{% assign os_minqin_title = settings.minqin_title | default: 'Care should leave
+something behind.' %}
+{% assign os_minqin_body_1 = settings.minqin_body_1 | default: 'I travelled to Minqin to take part in anti-desertification tree planting and personally planted trees in the open land there. It was physical, simple work — digging, planting and pressing the soil, one tree at a time.' %}
+{% assign os_minqin_body_2 = settings.minqin_body_2 | default: 'The experience expanded my understanding of “tending” from caring for one person to caring for the places we share. It reminded me that care can take many forms, and that even a small, specific action can leave something meaningful behind.' %}
+{% assign os_minqin_alt = settings.minqin_image_alt | default: 'Elle planting saxaul trees in Minqin, Gansu' %}
+
+{% comment %} — bottom cta — {% endcomment %}
+{% assign os_cta_title = settings.cta_title | default: 'Choose a gesture that feels like her.' %}
+{% assign os_cta_primary_label = settings.cta_primary_label | default: 'Explore the gift box' %}
+{% assign os_cta_secondary_label = settings.cta_secondary_label | default: 'Visit Tending Studio' %}
+{% comment %} main CTA: url setting wins, otherwise the live Gift Box product page
+  (same pattern as the homepage Gifts link) {% endcomment %}
+{% assign os_cta_primary_url = settings.cta_primary_url | default: all_products['the-first-tending-gift-box'].url %}
+{% comment %} studio CTA only renders when explicitly enabled; until a Studio page
+  exists the fallback target is the Studio section on the homepage (#studio-paths) {% endcomment %}
+{% assign os_studio_url = settings.studio_cta_url %}
+{% if os_studio_url == blank %}
+  {% assign os_studio_url = routes.root_url | append: '#studio-paths' %}
+{% endif %}
+
+{% comment %} — focal points (image_picker presentation, editable in the Theme Editor) — {% endcomment %}
+{% assign os_hero_focal = '50% 50%' %}
+{% if os_hero_img != blank and os_hero_img.presentation.focal_point %}
+  {% assign os_hero_focal = os_hero_img.presentation.focal_point %}
+{% endif %}
+{% assign os_hero_style = 'object-position:' | append: os_hero_focal %}
+{% assign os_origin_focal = '50% 50%' %}
+{% if os_origin_img != blank and os_origin_img.presentation.focal_point %}
+  {% assign os_origin_focal = os_origin_img.presentation.focal_point %}
+{% endif %}
+{% assign os_origin_style = 'object-position:' | append: os_origin_focal %}
+{% assign os_founder_focal = '50% 50%' %}
+{% if os_founder_img != blank and os_founder_img.presentation.focal_point %}
+  {% assign os_founder_focal = os_founder_img.presentation.focal_point %}
+{% endif %}
+{% assign os_founder_style = 'object-position:' | append: os_founder_focal %}
+{% assign os_minqin_focal = '50% 50%' %}
+{% if os_minqin_img != blank and os_minqin_img.presentation.focal_point %}
+  {% assign os_minqin_focal = os_minqin_img.presentation.focal_point %}
+{% endif %}
+{% assign os_minqin_style = 'object-position:' | append: os_minqin_focal %}
+
+<style>
+  .tending-our-story {
+    --tending-serif: 'Tending Serif', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    background: var(--color-page-ivory);
+    color: var(--color-text-primary);
+    font-family: var(--font-body--family);
+  }
+  .tending-our-story *, .tending-our-story *::before, .tending-our-story *::after { box-sizing: border-box; }
+  /* same serif tier as the S&R/FAQ/Contact pages: on this page no 'Tending Serif'
+     @font-face exists, so this resolves to Georgia Bold Italic — the exact
+     effective font of the FAQ category titles (verified via platform fonts) */
+  .tending-our-story h1, .tending-our-story h2, .tending-our-story h3 {
+    font-family: var(--tending-serif);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    margin: 0;
+    text-wrap: pretty;
+  }
+  .tending-our-story p { margin: 0; }
+  .tending-our-story :focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 2px; }
+
+  /* site container: same width and side gutters as the S&R/FAQ/Contact pages */
+  .tending-our-story__container { margin: 0 auto; max-width: 1240px; padding: 0 clamp(24px, 5vw, 60px); }
+  .tending-our-story__body { color: var(--color-text-primary); font-size: clamp(0.9375rem, 0.9vw, 1rem); line-height: 1.62; }
+  .tending-our-story__copy .tending-our-story__body { max-width: 66ch; }
+  /* small section-eyebrow tier (the FAQ/Contact kicker) */
+  /* (0,2,0) so the .tending-our-story p { margin: 0 } reset (0,1,1) can't zero it */
+  .tending-our-story .tending-our-story__eyebrow {
+    color: var(--color-inner-dusty-rose-hover);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    line-height: 1.3;
+    margin: 0 0 16px;
+    text-transform: uppercase;
+  }
+  /* the big hero-eyebrow tier (S&R/Contact hero) */
+  .tending-our-story .tending-our-story__eyebrow--hero {
+    font-size: clamp(1.0625rem, 1.2vw, 1.125rem);
+    font-weight: 600;
+    margin: 0 0 12px;
+  }
+
+  /* ---- 1. hero: 42/58 split, vertically centered, no full-screen takeover ---- */
+  .tending-our-story__hero {
+    display: grid;
+    grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+    column-gap: clamp(48px, 5vw, 72px);
+    align-items: center;
+    padding: clamp(56px, 4.5vw, 64px) 0 clamp(44px, 3.5vw, 52px);
+  }
+  .tending-our-story__hero-copy { min-width: 0; }
+  /* page's only H1: deepest charcoal at full opacity — declared explicitly so
+     no other rule can ever dim it; the narrative H2s build down from here */
+  .tending-our-story h1 { color: var(--color-text-primary); font-size: clamp(2rem, 2.8vw, 3rem); line-height: 1.08; opacity: 1; white-space: pre-line; }
+  .tending-our-story .tending-our-story__hero-body { margin-top: clamp(18px, 2.2vw, 26px); }
+  /* ---- shared media slot: fixed aspect ratio (no CLS), neutral placeholder ---- */
+  .tending-our-story__media {
+    aspect-ratio: 16 / 10;
+    background: #dedbd5;
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    width: 100%;
+  }
+  .tending-our-story__media--origin, .tending-our-story__media--founder { aspect-ratio: 4 / 3; }
+  .tending-our-story__media--minqin { aspect-ratio: 3 / 2; }
+  .tending-our-story__img { display: block; height: 100%; object-fit: cover; width: 100%; }
+  .tending-our-story__placeholder {
+    align-items: center;
+    background: #dedbd5;
+    display: flex;
+    height: 100%;
+    justify-content: center;
+    width: 100%;
+  }
+  .tending-our-story__placeholder span {
+    color: #716f6b;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  /* ---- hairline divider rhythm: rule on the section below, like S&R.
+     Spacing comes from ONE source per side — each section's own padding-block;
+     the divider is a plain border with zero margin, so nothing stacks.
+     Founder Note carries no divider: the philosophy belt's own bottom hairline
+     already separates it. ---- */
+  .tending-our-story__origin,
+  .tending-our-story__philosophy,
+  .tending-our-story__minqin {
+    border-top: 1px solid var(--color-border-soft);
+  }
+
+  /* ---- 2. origin: 50/50, image left (via order), text right ---- */
+  .tending-our-story__origin {
+    display: grid;
+    grid-template-columns: minmax(0, 50fr) minmax(0, 50fr);
+    column-gap: clamp(56px, 6vw, 88px);
+    align-items: center;
+    padding: clamp(48px, 3.8vw, 56px) 0;
+  }
+  .tending-our-story__origin .tending-our-story__media { order: -1; }
+  .tending-our-story__origin-copy { min-width: 0; }
+  /* narrative section H2s (Origin / Founder Note / From the Field) share one
+     tier: the same charcoal base as the H1 at ~0.82 opacity, 16-19% smaller
+     on every desktop width (2.3vw against the H1's 2.8vw — 26/32 at the
+     floors, 40/48 at the caps), compact line-height, clear gap to the body.
+     The CTA title and the philosophy h3s stay off this tier. */
+  .tending-our-story__origin-copy h2,
+  .tending-our-story__founder-copy h2,
+  .tending-our-story__minqin-copy h2 {
+    color: var(--color-text-primary);
+    font-size: clamp(1.625rem, 2.3vw, 2.5rem);
+    line-height: 1.12;
+    margin: 0 0 clamp(20px, 2.2vw, 26px);
+    opacity: 0.82;
+    white-space: pre-line;
+  }
+  .tending-our-story .tending-our-story__origin-body, .tending-our-story .tending-our-story__minqin-body-2, .tending-our-story .tending-our-story__founder-body-2 { margin-top: 18px; }
+
+  /* ---- 3. brand philosophy: ONE full-width dusty-rose belt — eyebrow, three
+     equal columns and the pull-quote row all live on the same continuous
+     background. The divider-group rule above gives the belt its top hairline;
+     the border-bottom here closes the field (PDP assurance bar framing). ---- */
+  .tending-our-story__philosophy {
+    --phil-divider: rgba(43, 42, 40, 0.25); /* low-contrast dark interior rules */
+    background: var(--color-inner-dusty-rose);
+    border-bottom: 1px solid var(--color-border-soft);
+    padding: clamp(40px, 3.4vw, 48px) 0 clamp(36px, 3.2vw, 44px);
+  }
+  .tending-our-story__philosophy-inner {
+    margin: 0 auto;
+    max-width: 1240px;
+    padding: 0 clamp(24px, 5vw, 60px);
+  }
+  /* eyebrow turns blush-light on the dusty field (the red-brown kicker would
+     sink into it) — same small all-caps letterspaced tier, left-aligned with
+     the columns */
+  .tending-our-story__philosophy .tending-our-story__eyebrow {
+    color: var(--color-inner-blush-light);
+    margin: 0 0 clamp(28px, 2.6vw, 36px);
+  }
+  .tending-our-story__philosophy-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* dividers sit between columns with equal gutter halves, and run only the
+     height of the columns row — never the whole belt; no card chrome */
+  .tending-our-story__philosophy-col { padding: 0 clamp(16px, 1.75vw, 28px); }
+  .tending-our-story__philosophy-col:first-child { padding-left: 0; }
+  .tending-our-story__philosophy-col:last-child { padding-right: 0; }
+  .tending-our-story__philosophy-col + .tending-our-story__philosophy-col { border-left: 1px solid var(--phil-divider); }
+  .tending-our-story__philosophy-col h3 { color: var(--color-text-primary); font-size: clamp(1.375rem, 1.7vw, 1.75rem); line-height: 1.2; margin: 0 0 12px; }
+  /* pull-quote row directly on the dusty belt — no card, no border, no radius.
+     Quote and both side rules share the eyebrow's blush-light accent (one
+     consistent color); the rules are real 1px elements, not typed dashes */
+  .tending-our-story__philosophy-quote {
+    align-items: center;
+    display: flex;
+    gap: clamp(16px, 2vw, 24px);
+    justify-content: center;
+    margin: clamp(28px, 2.8vw, 36px) 0 0;
+  }
+  .tending-our-story__quote-rule {
+    background: var(--color-inner-blush-light);
+    flex: none;
+    height: 1px;
+    width: clamp(32px, 4vw, 56px);
+  }
+  .tending-our-story .tending-our-story__quote {
+    color: var(--color-inner-blush-light);
+    font-family: var(--tending-serif);
+    font-size: clamp(1.5rem, 2vw, 1.875rem);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.3;
+    margin: 0;
+    max-width: 60ch;
+    text-align: center;
+  }
+
+  /* ---- 4. founder note: 50/50 (same split as Origin), image left, vertically centered ---- */
+  .tending-our-story__founder {
+    display: grid;
+    grid-template-columns: minmax(0, 50fr) minmax(0, 50fr);
+    column-gap: clamp(56px, 6vw, 88px);
+    align-items: center;
+    padding: clamp(24px, 2.2vw, 32px) 0 clamp(40px, 3.4vw, 48px);
+  }
+  .tending-our-story__founder-copy { min-width: 0; }
+  .tending-our-story .tending-our-story__signature {
+    font-family: var(--tending-serif);
+    font-size: clamp(1.25rem, 1.5vw, 1.5rem);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    margin-top: clamp(24px, 2.6vw, 32px);
+  }
+  .tending-our-story .tending-our-story__role {
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+
+  /* ---- 5. minqin: 44/56, text left, image right ---- */
+  .tending-our-story__minqin {
+    display: grid;
+    grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+    column-gap: clamp(56px, 6vw, 88px);
+    align-items: center;
+    padding: clamp(40px, 3.4vw, 48px) 0 clamp(56px, 4.5vw, 64px);
+  }
+  .tending-our-story__minqin-copy { min-width: 0; }
+
+  /* ---- 6. bottom CTA: full-width blush band, title + buttons share one center
+     axis — cta-inner is a flex column so the h2 margin reset (margin: 0) can
+     never fight the centering; the gap replaces the old title margin-bottom */
+  .tending-our-story__cta { background: var(--color-inner-blush-surface); }
+  /* r113: photo variant — ribbon image cover, NO full-image overlay (keep the
+     original pinks/creams); contrast comes from ivory text + soft shadow only */
+  .tending-our-story__cta--photo { overflow: hidden; position: relative; }
+  .tending-our-story__cta--photo-img { height: 100%; inset: 0; object-fit: cover; object-position: center; position: absolute; width: 100%; }
+  .tending-our-story__cta--photo .tending-our-story__cta-inner { color: #f7f3ec; position: relative; }
+  .tending-our-story__cta--photo .tending-our-story__cta-title { color: #f7f3ec; text-shadow: 0 1px 3px rgba(43, 42, 40, 0.3), 0 2px 16px rgba(43, 42, 40, 0.24); }
+  .tending-our-story__cta--photo .tending-our-story__btn--secondary { border-color: #c7a3a0; color: #c7a3a0; }
+  .tending-our-story__cta--photo .tending-our-story__btn--secondary:hover, .tending-our-story__cta--photo .tending-our-story__btn--secondary:active { background: rgba(199, 163, 160, 0.14); }
+  .tending-our-story__cta-inner {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(24px, 2.2vw, 28px);
+    padding: clamp(56px, 4.5vw, 64px) 0;
+    text-align: center;
+  }
+  .tending-our-story__cta-title {
+    font-size: clamp(1.75rem, 2.4vw, 2.375rem);
+    line-height: 1.15;
+    margin: 0;
+    max-width: 24em;
+    text-align: center;
+  }
+  .tending-our-story__cta-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+  .tending-our-story__btn {
+    align-items: center;
+    display: inline-flex;
+    font-size: 0.875rem;
+    font-weight: 700;
+    justify-content: center;
+    letter-spacing: 0.1em;
+    min-height: 52px;
+    padding: 14px 36px;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: background-color 200ms ease, color 200ms ease;
+    white-space: nowrap;
+  }
+  .tending-our-story__btn--primary { background: var(--color-inner-dusty-rose); color: var(--color-text-primary); }
+  .tending-our-story__btn--primary:hover, .tending-our-story__btn--primary:active { background: var(--color-inner-dusty-rose-hover); color: var(--color-page-ivory); }
+  .tending-our-story__btn--secondary { background: transparent; border: 1px solid var(--color-inner-dusty-rose); color: var(--color-text-primary); }
+  .tending-our-story__btn--secondary:hover, .tending-our-story__btn--secondary:active { background: var(--color-inner-blush-light); }
+
+  /* ---- mobile: single column, text-first except Founder Note (image first) ---- */
+  @media (max-width: 820px) {
+    .tending-our-story__hero {
+      grid-template-columns: minmax(0, 1fr);
+      padding: clamp(36px, 10vw, 48px) 0 clamp(32px, 8vw, 40px);
+      row-gap: clamp(24px, 6vw, 32px);
+    }
+    .tending-our-story h1 { font-size: clamp(1.875rem, 7.5vw, 2.375rem); }
+    .tending-our-story__origin,
+    .tending-our-story__founder,
+    .tending-our-story__minqin {
+      grid-template-columns: minmax(0, 1fr);
+      padding: clamp(36px, 9vw, 48px) 0;
+      row-gap: clamp(24px, 6vw, 32px);
+    }
+    .tending-our-story__origin .tending-our-story__media { order: 0; }
+    .tending-our-story__philosophy { padding: clamp(36px, 9vw, 48px) 0 clamp(32px, 8vw, 40px); }
+    /* mobile eyebrow -> title 10-14: section tier drops 16 -> 14, hero stays 12,
+       philosophy keeps its own 24-28 kicker gap above the three columns */
+    .tending-our-story .tending-our-story__eyebrow { margin: 0 0 14px; }
+    .tending-our-story .tending-our-story__eyebrow--hero { margin: 0 0 12px; }
+    .tending-our-story .tending-our-story__philosophy .tending-our-story__eyebrow { margin: 0 0 clamp(24px, 6vw, 28px); }
+    /* narrative H2 mobile tier: the phone sizes stay put — the H1 mobile
+       clamp (28-30px) leaves no headroom for an 8-12% bump without breaking
+       the H1 > H2 hierarchy; only the tablet cap rises (34 -> 36, >=514px) */
+    .tending-our-story__origin-copy h2,
+    .tending-our-story__founder-copy h2,
+    .tending-our-story__minqin-copy h2 {
+      font-size: clamp(1.625rem, 6.8vw, 2.25rem);
+      margin: 0 0 clamp(16px, 4.4vw, 20px);
+    }
+    .tending-our-story__philosophy-cols { grid-template-columns: minmax(0, 1fr); }
+    .tending-our-story__philosophy-col { padding: 0; }
+    .tending-our-story__philosophy-col + .tending-our-story__philosophy-col { border-left: 0; border-top: 1px solid var(--phil-divider); margin-top: clamp(24px, 6vw, 32px); padding-top: clamp(24px, 6vw, 32px); }
+    .tending-our-story__philosophy-col h3 { font-size: clamp(1.375rem, 6vw, 1.75rem); }
+    .tending-our-story__philosophy-quote { gap: clamp(10px, 3vw, 16px); margin: clamp(24px, 6vw, 28px) 0 0; }
+    .tending-our-story__quote-rule { width: clamp(20px, 6vw, 32px); }
+    .tending-our-story__quote { font-size: clamp(1.375rem, 6.4vw, 1.75rem); }
+    .tending-our-story__cta-inner { gap: clamp(20px, 5vw, 28px); padding: clamp(44px, 10vw, 56px) 0; }
+    .tending-our-story__cta-title { font-size: clamp(1.625rem, 6.4vw, 2rem); }
+    .tending-our-story__cta-actions { flex-direction: column; gap: 12px; }
+    .tending-our-story__btn { min-height: 48px; width: min(100%, 360px); }
+  }
+</style>
+
+<section class="tending-our-story">
+  <div class="tending-our-story__container">
+    <div class="tending-our-story__hero" aria-labelledby="our-story-title">
+      <div class="tending-our-story__hero-copy">
+        <p class="tending-our-story__eyebrow tending-our-story__eyebrow--hero">{{ os_hero_eyebrow }}</p>
+        <h1 id="our-story-title">{{ os_hero_title }}</h1>
+        <p class="tending-our-story__body tending-our-story__hero-body">{{ os_hero_body }}</p>
+      </div>
+      <figure class="tending-our-story__media tending-our-story__media--hero">
+        {% if os_hero_img != blank %}
+          {{ os_hero_img | image_url: width: 1600 | image_tag: class: 'tending-our-story__img', widths: '600, 900, 1200, 1600', sizes: '(min-width: 821px) 58vw, 100vw', loading: 'eager', fetchpriority: 'high', decoding: 'async', alt: os_hero_alt, style: os_hero_style }}
+        {% else %}
+          <div class="tending-our-story__placeholder" role="img" aria-label="{{ os_hero_alt }}"><span>Our Story image</span></div>
+        {% endif %}
+      </figure>
+    </div>
+  </div>
+
+  <div class="tending-our-story__container">
+    <div class="tending-our-story__origin" aria-labelledby="origin-title">
+      <div class="tending-our-story__origin-copy tending-our-story__copy">
+        <p class="tending-our-story__eyebrow">{{ os_origin_eyebrow }}</p>
+        <h2 id="origin-title">{{ os_origin_title }}</h2>
+        <p class="tending-our-story__body tending-our-story__origin-body">{{ os_origin_body }}</p>
+      </div>
+      <figure class="tending-our-story__media tending-our-story__media--origin">
+        {% if os_origin_img != blank %}
+          {{ os_origin_img | image_url: width: 1200 | image_tag: class: 'tending-our-story__img', widths: '600, 900, 1200', sizes: '(min-width: 821px) 50vw, 100vw', loading: 'lazy', decoding: 'async', alt: os_origin_alt, style: os_origin_style }}
+        {% else %}
+          <div class="tending-our-story__placeholder" role="img" aria-label="{{ os_origin_alt }}"><span>Origin image</span></div>
+        {% endif %}
+      </figure>
+    </div>
+  </div>
+
+  <div class="tending-our-story__philosophy">
+    <div class="tending-our-story__philosophy-inner">
+      <p class="tending-our-story__eyebrow">{{ os_philosophy_eyebrow }}</p>
+      <div class="tending-our-story__philosophy-cols">
+        <div class="tending-our-story__philosophy-col">
+          <h3>{{ os_phil_1_title }}</h3>
+          <p class="tending-our-story__body">{{ os_phil_1_body }}</p>
+        </div>
+        <div class="tending-our-story__philosophy-col">
+          <h3>{{ os_phil_2_title }}</h3>
+          <p class="tending-our-story__body">{{ os_phil_2_body }}</p>
+        </div>
+        <div class="tending-our-story__philosophy-col">
+          <h3>{{ os_phil_3_title }}</h3>
+          <p class="tending-our-story__body">{{ os_phil_3_body }}</p>
+        </div>
+      </div>
+      <div class="tending-our-story__philosophy-quote" aria-label="Brand quote">
+        <span class="tending-our-story__quote-rule" aria-hidden="true"></span>
+        <p class="tending-our-story__quote">{{ os_philosophy_quote }}</p>
+        <span class="tending-our-story__quote-rule" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tending-our-story__container">
+    <div class="tending-our-story__founder" aria-labelledby="founder-title">
+      <figure class="tending-our-story__media tending-our-story__media--founder">
+        {% if os_founder_img != blank %}
+          {{ os_founder_img | image_url: width: 1200 | image_tag: class: 'tending-our-story__img', widths: '600, 900, 1200', sizes: '(min-width: 821px) 48vw, 100vw', loading: 'lazy', decoding: 'async', alt: os_founder_alt, style: os_founder_style }}
+        {% else %}
+          <div class="tending-our-story__placeholder" role="img" aria-label="{{ os_founder_alt }}"><span>Founder Note image</span></div>
+        {% endif %}
+      </figure>
+      <div class="tending-our-story__founder-copy tending-our-story__copy">
+        <p class="tending-our-story__eyebrow">{{ os_founder_eyebrow }}</p>
+        <h2 id="founder-title">{{ os_founder_title }}</h2>
+        <p class="tending-our-story__body">{{ os_founder_body_1 }}</p>
+        <p class="tending-our-story__body tending-our-story__founder-body-2">{{ os_founder_body_2 }}</p>
+        <p class="tending-our-story__signature">{{ os_founder_signature }}</p>
+        <p class="tending-our-story__role">{{ os_founder_role }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tending-our-story__container">
+    <div class="tending-our-story__minqin" aria-labelledby="minqin-title">
+      <div class="tending-our-story__minqin-copy tending-our-story__copy">
+        <p class="tending-our-story__eyebrow">{{ os_minqin_eyebrow }}</p>
+        <h2 id="minqin-title">{{ os_minqin_title }}</h2>
+        <p class="tending-our-story__body">{{ os_minqin_body_1 }}</p>
+        <p class="tending-our-story__body tending-our-story__minqin-body-2">{{ os_minqin_body_2 }}</p>
+      </div>
+      <figure class="tending-our-story__media tending-our-story__media--minqin">
+        {% if os_minqin_img != blank %}
+          {{ os_minqin_img | image_url: width: 1200 | image_tag: class: 'tending-our-story__img', widths: '600, 900, 1200', sizes: '(min-width: 821px) 56vw, 100vw', loading: 'lazy', decoding: 'async', alt: os_minqin_alt, style: os_minqin_style }}
+        {% else %}
+          <div class="tending-our-story__placeholder" role="img" aria-label="{{ os_minqin_alt }}"><span>From the Field image</span></div>
+        {% endif %}
+      </figure>
+    </div>
+  </div>
+
+  <div class="tending-our-story__cta{% if os_cta_img != blank %} tending-our-story__cta--photo{% endif %}">
+    {% if os_cta_img != blank %}
+      {{ os_cta_img | image_url: width: 2400 | image_tag: class: 'tending-our-story__cta--photo-img', widths: '900, 1400, 1800, 2400', sizes: '100vw', loading: 'lazy', decoding: 'async', alt: os_cta_img.alt | default: 'The First Tending Gift Box' }}
+    {% endif %}
+    <div class="tending-our-story__container">
+      <div class="tending-our-story__cta-inner">
+        <h2 class="tending-our-story__cta-title">{{ os_cta_title }}</h2>
+        <div class="tending-our-story__cta-actions">
+          <a class="tending-our-story__btn tending-our-story__btn--primary" href="{{ os_cta_primary_url }}">{{ os_cta_primary_label }}</a>
+          {% if settings.studio_cta_show %}
+            <a class="tending-our-story__btn tending-our-story__btn--secondary" href="{{ os_studio_url }}">{{ os_cta_secondary_label }}</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,507 @@
+{% comment %}
+  Tending FAQ page content — single source of truth, shared by:
+    * sections/tending-faq.liquid  (template page.faq.json, for the day the theme is published)
+    * sections/tending-page-router.liquid (Default page template, live store page)
+
+  Single data source: the faq_data capture below feeds BOTH the visible accordion
+  and the FAQPage JSON-LD. One line per question:
+
+      section-slug|question|answer
+
+  Section slugs must match the ids in faq_sections_meta: the-gift-box,
+  personalization, shipping-orders, care-support. Questions and answers must not
+  contain the "|" character. Answers are single paragraphs.
+
+  `settings` is an optional render parameter: the section passes section.settings,
+  the router passes nothing and every value falls back to the defaults below.
+{% endcomment %}
+
+{% assign faq_eyebrow = settings.eyebrow | default: 'Customer care' %}
+{% assign faq_title = settings.title | default: 'Frequently Asked Questions' %}
+{% assign faq_intro = settings.intro | default: 'Everything you may want to know before choosing, personalizing and sending a Tending gift.' %}
+
+{% assign faq_help_title = settings.help_title | default: 'Still have a question?' %}
+{% assign faq_help_body = settings.help_body | default: "We're here to help with questions about your gift, personalization or order. If you're contacting us about an existing order, please include your order number. We aim to respond within 24 hours." %}
+{% assign faq_help_btn_text = settings.help_btn_text | default: 'Contact us' %}
+{% assign faq_help_btn_url = settings.help_btn_url | default: '/pages/contact' %}
+
+{%- capture faq_sections_meta -%}the-gift-box|Tending Gifts|The Gift Box|@@personalization|Made Personal|Personalization|Questions about embroidery, initials and birthstones.@@shipping-orders|Delivery|Shipping &amp; Orders|@@care-support|After Your Gift Arrives|Care &amp; Support|{%- endcapture -%}
+
+{%- capture faq_data -%}the-gift-box|What is included in The First Tending Gift Box?|The gift box includes six coordinated pieces: a personalized cosmetic bag, a birthstone initial necklace, a 22-momme mulberry silk eye mask, a 19-momme mulberry silk scrunchie, a heart-shaped rose quartz gua sha tool and a drawstring pouch.@@the-gift-box|Can I purchase the pieces separately?|The First Tending Gift Box is sold as one complete, coordinated gift rather than as a collection of separately purchased items. Individual pieces are not currently available through the Gifts collection.@@the-gift-box|Does the gift arrive ready to give?|Yes. All six pieces are arranged together in one coordinated gift box, with protective packaging where needed. No additional gift wrapping is required.@@the-gift-box|Will the recipient see the price?|No price or invoice is placed inside the gift box. Order confirmation and payment details are sent electronically to the purchaser. If packing documentation is required for delivery, it is placed outside the presentation box and does not display the purchase price.@@the-gift-box|Can I include a gift note?|Yes. You can add a gift note on the product page before adding the gift to your cart.@@personalization|What can I personalize?|You can choose the cosmetic bag color and embroidery, and select an initial and birth month for the necklace. The gift box color is fixed.@@personalization|How long can the embroidery text be?|Embroidery text may contain up to 15 characters, including spaces. For the clearest result, we recommend 12 characters or fewer.@@personalization|Will I receive a digital proof before production?|We do not currently provide a digital proof before production. Please review all spelling, capitalization, spacing, initial and birth-month selections carefully before placing your order.@@personalization|Can I change my personalization after ordering?|You can request changes to any personalization detail — including the embroidery text, cosmetic bag color, initial and birth month — within 24 hours of placing your order. We’ll do our best to accommodate your request, but changes cannot be guaranteed once personalization or production has begun, even if your request is made within the 24-hour window.@@personalization|What if I enter the wrong personalization details?|We prepare each gift according to the selections submitted at checkout. Orders containing customer-entered spelling errors, an incorrect initial or birth month, or the wrong selected color are not eligible for cancellation, replacement or a change-of-mind refund.@@personalization|What if Tending makes a personalization error?|If the embroidery, initial or birth-month selection produced by us differs from the confirmed order, please contact us within 7 calendar days of delivery. Once the issue has been reviewed and confirmed, we will replace the affected item at no additional cost.@@shipping-orders|Where do you ship?|We currently ship to U.S. addresses only. International shipping is not available at this time.@@shipping-orders|Is shipping free?|Standard shipping is $5 for orders under $59 and free for orders of $59 or more.@@shipping-orders|How long will my order take to arrive?|Orders are prepared and dispatched within 2–3 business days. Estimated delivery is 10–15 business days from the date the order is placed, including preparation time. Delivery dates are estimates rather than guarantees and may be affected by holidays, severe weather, or carrier delays.@@shipping-orders|Will I receive tracking information?|Tracking information will be emailed to you once your order has shipped. Please allow a short period for the carrier’s tracking page to update after the shipping confirmation is sent.@@shipping-orders|Can I change the shipping address?|Shipping address changes may be requested within 24 hours of purchase. Changes cannot be guaranteed once the order has entered processing or shipment preparation.@@shipping-orders|Can I cancel my order?|Cancellation requests may be submitted within 24 hours of purchase. If your order has already entered production or processing, cancellation cannot be guaranteed.@@shipping-orders|Where can I read the complete shipping and returns policy?|Please visit our <a href="/pages/shipping-returns">Shipping &amp; Returns</a> page for full information about preparation times, delivery, order changes, cancellations, replacements, lost packages and incorrect addresses.@@care-support|Where can I find product details?|You can find material, construction, personalization and gift-presentation details in the <a href="/products/the-first-tending-gift-box#questions-to-help-you-choose">“Questions to Help You Choose”</a> section on The First Tending Gift Box product page.@@care-support|What should I do if an item arrives damaged, incorrect or missing?|Please contact us within 7 calendar days of delivery and provide your order number, a clear photograph of the outer packaging, and clear photographs showing the affected item or missing contents. Once the issue has been reviewed and confirmed, we will replace the affected item at no additional cost.@@care-support|Can I return or exchange the gift box if I change my mind?|Because each gift box is personalized and prepared as one complete gift, we cannot accept returns or exchanges for change of mind. This does not limit the support available when an item arrives damaged, incorrect or missing.@@care-support|What happens if my package is lost?|If a shipment is confirmed lost by the carrier, we will issue a full refund to the original payment method. A delayed tracking update or a package still moving through the carrier’s network is not considered a confirmed loss.@@care-support|What if the package is returned because of an incorrect address?|Customers are responsible for providing a complete and accurate shipping address at checkout. If an order is returned because of an incorrect or incomplete address, refusal of delivery, failure to collect the package or an unavailable recipient, the customer will be responsible for the cost of reshipping the order.@@care-support|How quickly will you reply?|We aim to respond to customer-care enquiries within 24 hours. During unusually busy periods, replies may take a little longer.@@care-support|How can I contact Tending?|Please use our <a href="/pages/contact">Contact page</a> and include your order number when your question relates to an existing order.{%- endcapture -%}
+
+{%- assign faq_meta_lines = faq_sections_meta | split: '@@' -%}
+{%- assign faq_lines = faq_data | split: '@@' -%}
+
+{%- capture faq_jsonld_items -%}
+{%- assign faq_ld_count = 0 -%}
+{%- for meta_line in faq_meta_lines -%}
+  {%- assign m = meta_line | split: '|' -%}
+  {%- for line in faq_lines -%}
+    {%- assign parts = line | split: '|' -%}
+    {%- if parts[0] == m[0] and parts[1] != blank and parts[2] != blank -%}
+      {%- if faq_ld_count > 0 -%},{%- endif -%}
+{"@type":"Question","name":{{ parts[1] | json }},"acceptedAnswer":{"@type":"Answer","text":{{ parts[2] | json }}}}
+      {%- assign faq_ld_count = faq_ld_count | plus: 1 -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endfor -%}
+{%- endcapture -%}
+
+<style>
+  html { scroll-behavior: smooth; }
+  .tending-faq {
+    --tending-serif: 'Tending Serif', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    background: var(--color-page-ivory);
+    color: var(--color-text-primary);
+    font-family: var(--font-body--family);
+  }
+  .tending-faq *, .tending-faq *::before, .tending-faq *::after { box-sizing: border-box; }
+  .tending-faq h1, .tending-faq h2 { font-family: var(--tending-serif); font-style: italic; font-weight: 600; letter-spacing: 0.01em; margin: 0; text-wrap: balance; }
+  .tending-faq p { margin: 0; }
+  .tending-faq :focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 2px; }
+
+  /* ---- hero (same width, padding and type system as the final Shipping & Returns hero) ---- */
+  .tending-faq__hero {
+    background: var(--color-inner-blush-surface);
+    overflow: hidden;
+    padding: clamp(64px, 5.5vw, 88px) clamp(24px, 6vw, 90px) clamp(48px, 5vw, 72px);
+    position: relative;
+    text-align: center;
+  }
+  .tending-faq__hero-inner {
+    margin-inline: auto;
+    max-width: 760px;
+    position: relative;
+    z-index: 1;
+  }
+  .tending-faq .tending-faq__eyebrow {
+    color: var(--color-inner-dusty-rose-hover);
+    font-size: clamp(1.0625rem, 1.2vw, 1.125rem);
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    line-height: 1.3;
+    margin: 0 0 10px;
+    text-transform: uppercase;
+  }
+  .tending-faq h1 { font-size: clamp(2.25rem, 3.4vw, 3rem); line-height: 1.05; max-width: 760px; margin-inline: auto; }
+  .tending-faq .tending-faq__intro {
+    color: var(--color-text-secondary);
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-block-start: 16px;
+    margin-inline: auto;
+    max-width: 660px;
+    text-align: center;
+  }
+
+  /* ---- four-category nav belt, embedded at the hero bottom (S&R belt visual language) ---- */
+  .tending-faq__belt {
+    background: var(--color-inner-dusty-rose);
+    border-radius: 16px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: clamp(32px, 3vw, 44px) auto 0;
+    max-width: 1240px;
+    padding: clamp(24px, 2.4vw, 34px) clamp(28px, 2.6vw, 40px);
+    position: relative;
+    z-index: 1;
+  }
+  .tending-faq__belt-item {
+    align-items: center;
+    color: var(--color-text-primary);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    justify-content: center;
+    padding: 4px clamp(8px, 1vw, 14px);
+    text-align: center;
+    text-decoration: none;
+  }
+  .tending-faq__belt-item + .tending-faq__belt-item { border-left: 1px solid #b49390; }
+  .tending-faq__belt-icon { color: var(--color-inner-blush-surface); fill: none; height: 34px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.5; width: 34px; }
+  .tending-faq__belt-label {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1.35;
+    text-transform: uppercase;
+    transition: color 200ms ease;
+  }
+  .tending-faq__belt-item:hover .tending-faq__belt-label { color: var(--color-page-ivory); }
+
+  /* ---- toc + body layout ---- */
+  .tending-faq__layout {
+    align-items: start;
+    column-gap: 4%;
+    display: grid;
+    grid-template-columns: 23% minmax(0, 1fr);
+    margin: 0 auto;
+    max-width: 1240px;
+    padding: clamp(48px, 5vw, 72px) clamp(24px, 5vw, 60px) clamp(56px, 6vw, 80px);
+  }
+  .tending-faq__toc { position: sticky; top: 96px; }
+  .tending-faq__toc-eyebrow {
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    line-height: 1.3;
+    margin: 0 0 12px;
+    text-transform: uppercase;
+  }
+  .tending-faq__toc ul { display: flex; flex-direction: column; gap: 6px; list-style: none; margin: 0; padding: 0; }
+  .tending-faq__toc a {
+    border-left: 2px solid transparent;
+    color: var(--color-text-secondary);
+    display: block;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    padding: 8px 12px;
+    text-decoration: none;
+  }
+  .tending-faq__toc a:hover { color: var(--color-text-primary); }
+  .tending-faq__toc a.tending-faq__is-active { border-left-color: var(--color-inner-dusty-rose); color: var(--color-text-primary); font-weight: 600; }
+
+  .tending-faq__body {
+    border-left: 1px solid var(--color-border-soft);
+    min-width: 0;
+    padding-left: clamp(32px, 4vw, 56px);
+  }
+  .tending-faq__section { scroll-margin-top: 104px; }
+  .tending-faq__section + .tending-faq__section {
+    border-top: 1px solid var(--color-border-soft);
+    margin-top: clamp(48px, 5vw, 72px);
+    padding-top: clamp(32px, 3.5vw, 48px);
+  }
+  .tending-faq__section-eyebrow {
+    color: var(--color-inner-dusty-rose-hover);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    line-height: 1.3;
+    margin: 0 0 10px;
+    text-transform: uppercase;
+  }
+  .tending-faq__section h2 { font-size: clamp(1.5rem, 1.8vw, 1.75rem); line-height: 1.15; margin: 0 0 12px; }
+  .tending-faq__section-note {
+    color: var(--color-text-secondary);
+    font-size: clamp(0.9375rem, 0.9vw, 1rem);
+    line-height: 1.62;
+    margin: 0 0 8px;
+    max-width: 68ch;
+  }
+
+  /* ---- editorial accordion: one row per question, thin dividers, no cards ---- */
+  .tending-faq__items { margin-top: 16px; }
+  .tending-faq__item + .tending-faq__item { border-top: 1px solid var(--color-border-soft); }
+  .tending-faq__item h3 { margin: 0; }
+  .tending-faq__q {
+    align-items: center;
+    background: none;
+    border: 0;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    display: flex;
+    font-family: var(--font-body--family);
+    font-size: clamp(1rem, 1.05vw, 1.0625rem);
+    font-weight: 600;
+    gap: clamp(24px, 3vw, 48px);
+    justify-content: space-between;
+    line-height: 1.5;
+    margin: 0;
+    min-height: 56px;
+    padding: 16px 4px;
+    text-align: left;
+    width: 100%;
+  }
+  .tending-faq__q-text { min-width: 0; }
+  .tending-faq__icon {
+    flex: 0 0 auto;
+    height: 18px;
+    position: relative;
+    width: 18px;
+  }
+  .tending-faq__icon::before, .tending-faq__icon::after {
+    background: var(--color-inner-dusty-rose-hover);
+    border-radius: 1px;
+    content: '';
+    left: 50%;
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .tending-faq__icon::before { height: 1.5px; width: 18px; }
+  .tending-faq__icon::after { height: 18px; transition: transform 200ms ease; width: 1.5px; }
+  .tending-faq__item.tending-faq__is-open .tending-faq__icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+  .tending-faq__q:hover { background: rgba(244, 233, 231, 0.5); border-radius: 6px; }
+
+  .tending-faq__answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 240ms ease;
+  }
+  .tending-faq__answer-inner { padding: 0 4px 18px; }
+  .tending-faq__answer p {
+    color: var(--color-text-secondary);
+    font-size: clamp(0.9375rem, 0.9vw, 1rem);
+    line-height: 1.62;
+    max-width: 68ch;
+  }
+  .tending-faq__answer a {
+    color: var(--color-inner-dusty-rose-hover);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .tending-faq__answer a:hover { color: var(--color-text-primary); }
+  @media (prefers-reduced-motion: reduce) {
+    .tending-faq__answer, .tending-faq__icon::after, .tending-faq__belt-label { transition: none; }
+  }
+
+  /* ---- still have a question (S&R help card component, FAQ copy) ---- */
+  .tending-faq__help-wrap { padding: 0 clamp(24px, 5vw, 60px) clamp(64px, 7vw, 96px); }
+  .tending-faq__help {
+    align-items: center;
+    background: var(--color-inner-blush-surface);
+    border-radius: 8px;
+    display: grid;
+    gap: clamp(24px, 3vw, 44px);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    margin: 0 auto;
+    max-width: 1240px;
+    padding: clamp(28px, 3.4vw, 40px) clamp(28px, 4vw, 52px);
+  }
+  .tending-faq__help h2 { font-size: clamp(1.625rem, 2vw, 2rem); line-height: 1.1; }
+  .tending-faq__help p {
+    border-left: 1px solid #e9dcd9;
+    font-size: clamp(0.9375rem, 0.9vw, 1rem);
+    line-height: 1.6;
+    max-width: 62ch;
+    padding-left: clamp(24px, 3vw, 44px);
+  }
+  .tending-faq__help-btn {
+    align-items: center;
+    background: var(--color-inner-dusty-rose);
+    border: 0;
+    border-radius: 0;
+    color: var(--color-text-primary);
+    display: inline-flex;
+    font-size: 0.875rem;
+    font-weight: 700;
+    justify-content: center;
+    letter-spacing: 0.1em;
+    min-height: 48px;
+    padding: 0 32px;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .tending-faq__help-btn:hover { background: var(--color-inner-dusty-rose-hover); color: var(--color-page-ivory); }
+
+  /* ---- mobile ---- */
+  @media (max-width: 820px) {
+    .tending-faq__hero { padding: clamp(40px, 10vw, 52px) 24px clamp(28px, 8vw, 44px); }
+    .tending-faq .tending-faq__eyebrow { font-size: 0.875rem; margin: 0 0 8px; }
+    .tending-faq h1 { font-size: clamp(2.375rem, 10.5vw, 2.625rem); }
+    .tending-faq .tending-faq__intro { font-size: 1rem; margin-top: 12px; }
+    .tending-faq__belt { grid-auto-rows: 1fr; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 24px; }
+    .tending-faq__belt-item { gap: 8px; padding: 12px 8px; }
+    .tending-faq__belt-item:nth-child(3) { border-left: 0; border-top: 1px solid #b49390; }
+    .tending-faq__belt-item:nth-child(4) { border-top: 1px solid #b49390; }
+    .tending-faq__belt-icon { height: 28px; width: 28px; }
+    .tending-faq__belt-label { font-size: 0.75rem; }
+    .tending-faq__toc { display: none; }
+    .tending-faq__layout { grid-template-columns: minmax(0, 1fr); padding: clamp(40px, 10vw, 48px) 24px clamp(48px, 12vw, 60px); }
+    .tending-faq__body { border-left: 0; padding-left: 0; }
+    .tending-faq__section { scroll-margin-top: 88px; }
+    .tending-faq__section h2 { font-size: clamp(1.375rem, 5.6vw, 1.625rem); }
+    .tending-faq__q { font-size: 1rem; gap: 20px; padding: 14px 2px; }
+    .tending-faq__answer p { font-size: 1rem; line-height: 1.6; }
+    .tending-faq__help-wrap { padding: 0 24px clamp(56px, 14vw, 72px); }
+    .tending-faq__help { gap: 20px; grid-template-columns: minmax(0, 1fr); padding: 28px 24px; }
+    .tending-faq__help p { border-left: 0; padding-left: 0; }
+    .tending-faq__help-btn { width: 100%; }
+  }
+</style>
+
+<section class="tending-faq">
+  <div class="tending-faq__hero">
+    <div class="tending-faq__hero-inner">
+      <p class="tending-faq__eyebrow">{{ faq_eyebrow }}</p>
+      <h1>{{ faq_title }}</h1>
+      <p class="tending-faq__intro">{{ faq_intro }}</p>
+    </div>
+
+    <nav class="tending-faq__belt" aria-label="FAQ categories">
+      <a class="tending-faq__belt-item" href="#the-gift-box">
+        <svg class="tending-faq__belt-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M3.5 8h17V20a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 20V8Z" />
+          <path d="M2.5 8h19" />
+          <path d="M12 8v13.5" />
+          <path d="M12 8c-2.5-1.9-5.8-1.8-7.1-1 .5 2.3 2.2 3.4 4 3.3 1.3-.1 2.3-.8 3.1-2.3Z" />
+          <path d="M12 8c2.5-1.9 5.8-1.8 7.1-1-.5 2.3-2.2 3.4-4 3.3-1.3-.1-2.3-.8-3.1-2.3Z" />
+        </svg>
+        <span class="tending-faq__belt-label">The Gift Box</span>
+      </a>
+      <a class="tending-faq__belt-item" href="#personalization">
+        <svg class="tending-faq__belt-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="m15.4 5.6 4 4" />
+          <circle cx="17.4" cy="7.6" r="1.1" />
+          <path d="M17.4 8.7c-2.5.8-4.1 2.9-4.6 5.8" />
+        </svg>
+        <span class="tending-faq__belt-label">Personalization</span>
+      </a>
+      <a class="tending-faq__belt-item" href="#shipping-orders">
+        <svg class="tending-faq__belt-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M2.5 6.5A1.5 1.5 0 0 1 4 5h9a1.5 1.5 0 0 1 1.5 1.5v9.25H2.5V6.5Z" />
+          <path d="M14.5 9.25h3.1l3.15 3.4v3.1h-6.25" />
+          <circle cx="6.75" cy="17.25" r="1.9" />
+          <circle cx="16.75" cy="17.25" r="1.9" />
+        </svg>
+        <span class="tending-faq__belt-label">Shipping &amp; Orders</span>
+      </a>
+      <a class="tending-faq__belt-item" href="#care-support">
+        <svg class="tending-faq__belt-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 20.5 4.9 13.4a4.6 4.6 0 0 1 0-6.5 4.6 4.6 0 0 1 6.5 0l.6.6.6-.6a4.6 4.6 0 0 1 6.5 0 4.6 4.6 0 0 1 0 6.5L12 20.5Z" />
+        </svg>
+        <span class="tending-faq__belt-label">Care &amp; Support</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="tending-faq__layout">
+    <nav class="tending-faq__toc" aria-label="FAQ sections">
+      <p class="tending-faq__toc-eyebrow">Explore FAQ</p>
+      <ul>
+        <li><a href="#the-gift-box" class="tending-faq__is-active">The Gift Box</a></li>
+        <li><a href="#personalization">Personalization</a></li>
+        <li><a href="#shipping-orders">Shipping &amp; Orders</a></li>
+        <li><a href="#care-support">Care &amp; Support</a></li>
+      </ul>
+    </nav>
+
+    <div class="tending-faq__body">
+      {%- assign faq_item_no = 0 -%}
+      {%- for meta_line in faq_meta_lines -%}
+        {%- assign m = meta_line | split: '|' -%}
+        <section id="{{ m[0] }}" class="tending-faq__section">
+          <p class="tending-faq__section-eyebrow">{{ m[1] }}</p>
+          <h2>{{ m[2] }}</h2>
+          {%- if m[3] != blank -%}
+            <p class="tending-faq__section-note">{{ m[3] }}</p>
+          {%- endif -%}
+          <div class="tending-faq__items">
+            {%- for line in faq_lines -%}
+              {%- assign parts = line | split: '|' -%}
+              {%- if parts[0] == m[0] and parts[1] != blank and parts[2] != blank -%}
+                {%- assign faq_item_no = faq_item_no | plus: 1 -%}
+                <div class="tending-faq__item">
+                  <h3 class="tending-faq__q-wrap">
+                    <button
+                      type="button"
+                      id="faq-q-{{ faq_item_no }}"
+                      class="tending-faq__q"
+                      aria-expanded="false"
+                      aria-controls="faq-a-{{ faq_item_no }}"
+                    >
+                      <span class="tending-faq__q-text">{{ parts[1] }}</span>
+                      <span class="tending-faq__icon" aria-hidden="true"></span>
+                    </button>
+                  </h3>
+                  <div
+                    id="faq-a-{{ faq_item_no }}"
+                    class="tending-faq__answer"
+                    role="region"
+                    aria-labelledby="faq-q-{{ faq_item_no }}"
+                    hidden
+                  >
+                    <div class="tending-faq__answer-inner">
+                      <p>{{ parts[2] }}</p>
+                    </div>
+                  </div>
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        </section>
+      {%- endfor -%}
+    </div>
+  </div>
+
+  <div class="tending-faq__help-wrap">
+    <div class="tending-faq__help">
+      <h2>{{ faq_help_title }}</h2>
+      <p>{{ faq_help_body }}</p>
+      <a class="tending-faq__help-btn" href="{{ faq_help_btn_url }}">{{ faq_help_btn_text }}</a>
+    </div>
+  </div>
+
+  <script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{{ faq_jsonld_items }}]}
+  </script>
+</section>
+
+<script>
+  (function () {
+    // Accordion: independent toggles, all collapsed by default, multiple can be open.
+    var toggles = document.querySelectorAll('.tending-faq__q[aria-controls]');
+    Array.prototype.forEach.call(toggles, function (btn) {
+      var panel = document.getElementById(btn.getAttribute('aria-controls'));
+      if (!panel) return;
+      btn.addEventListener('click', function () {
+        var open = btn.getAttribute('aria-expanded') !== 'true';
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.closest('.tending-faq__item').classList.toggle('tending-faq__is-open', open);
+        if (open) {
+          panel.hidden = false;
+          panel.offsetHeight; // force reflow so the max-height transition runs
+          panel.style.maxHeight = panel.scrollHeight + 'px';
+        } else {
+          panel.style.maxHeight = '0px';
+          // Once the collapse transition settles, remove the panel from the
+          // accessibility tree. transitionend + timeout covers reduced-motion.
+          var settle = function () {
+            panel.hidden = true;
+            panel.removeEventListener('transitionend', settle);
+          };
+          panel.addEventListener('transitionend', settle);
+          setTimeout(settle, 260);
+        }
+      });
+    });
+    // Keep open panels measured correctly when the viewport changes.
+    window.addEventListener('resize', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.tending-faq__item.tending-faq__is-open .tending-faq__answer'), function (panel) {
+        panel.style.maxHeight = panel.scrollHeight + 'px';
+      });
+    });
+  })();
+</script>
+
+<script>
+  (function () {
+    var toc = document.querySelector('.tending-faq__toc');
+    if (!toc || !('IntersectionObserver' in window)) return;
+    var links = Array.prototype.slice.call(toc.querySelectorAll('a'));
+    var sections = links.map(function (a) {
+      return document.getElementById(a.getAttribute('href').slice(1));
+    }).filter(Boolean);
+    if (!sections.length) return;
+    var visible = [];
+    var currentId = sections[0].id;
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          if (visible.indexOf(entry.target.id) === -1) visible.push(entry.target.id);
+        } else {
+          visible = visible.filter(function (id) { return id !== entry.target.id; });
+        }
+      });
+      if (visible.length) currentId = visible[0];
+      links.forEach(function (a) {
+        a.classList.toggle('tending-faq__is-active', a.getAttribute('href') === '#' + currentId);
+      });
+    }, { rootMargin: '-25% 0px -65% 0px', threshold: 0 });
+    sections.forEach(function (section) { observer.observe(section); });
+  })();
+</script>

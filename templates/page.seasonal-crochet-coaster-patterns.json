@@ -1,0 +1,78 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "tending-studio-series",
+      "settings": {
+        "series_title": "Seasonal Crochet Coaster Patterns — 9 Designs",
+        "series_overview_image": "shopify://shop_images/seasonal-coaster-series-overview.jpg",
+        "products": [
+          "cozy-christmas-tree-crochet-coaster-pattern",
+          "merry-gingerbread-crochet-coaster-pattern",
+          "rudolph-glow-crochet-coaster-pattern",
+          "snowy-wishes-crochet-coaster-pattern",
+          "jolly-santa-crochet-coaster-pattern",
+          "holiday-apple-crochet-coaster-pattern",
+          "merry-bauble-crochet-coaster-pattern",
+          "christmas-poinsettia-crochet-coaster-pattern",
+          "candlelight-christmas-crochet-coaster-pattern"
+        ],
+        "glance_format_line": "DIGITAL PATTERN · PDF",
+        "glance_format_sub": "English · US Terms",
+        "glance_skill": "2 / 5",
+        "glance_skill_sub": "Beginner-friendly",
+        "glance_making_time": "30–60 min experienced",
+        "glance_making_time_sub": "1–2 hrs beginner",
+        "glance_finished_size": "Approx. 9–13 cm",
+        "glance_finished_size_sub": "3.5–5.1 in",
+        "glance_delivery": "PDF available after purchase",
+        "glance_delivery_sub": "No physical item",
+        "glance_note": "Finished size varies by design. Final measurements may vary slightly depending on yarn choice, crochet tension, and measuring method.",
+        "story_title": "Nine Little Traditions for the Table",
+        "story_cap_1_title": "A Season in Stitches",
+        "story_cap_1_text": "Santa, snowmen, gingerbread, winter greenery, and other familiar holiday motifs come together in nine cheerful crochet designs.",
+        "story_cap_2_title": "Made to Belong Together",
+        "story_cap_2_text": "Each coaster has its own character, while a shared festive palette makes the full collection easy to mix around the table.",
+        "inuse_title": "A Handmade Holiday, Your Way",
+        "inuse_cap_1_title": "Around the Table",
+        "inuse_cap_1_text": "Mix the designs across place settings to bring a playful handmade rhythm to holiday drinks and gatherings.",
+        "inuse_cap_2_title": "In a Festive Corner",
+        "inuse_cap_2_text": "Place a finished coaster beneath a candle, small vase, or favorite seasonal mug for an easy Christmas accent.",
+        "inuse_cap_3_title": "Made to Give",
+        "inuse_cap_3_text": "Crochet one as a stocking stuffer, or make several as a thoughtful handmade set for someone you love.",
+        "related_title_1": "Evergreen Floral Coaster Patterns",
+        "related_url_1": "/pages/studio?view=evergreen-floral-coaster-patterns",
+        "related_title_2": "Christmas Crochet Charm Patterns",
+        "related_url_2": "/pages/studio?view=christmas-crochet-charm-patterns",
+        "related_title_3": "Christmas Crochet Coaster Sets",
+        "related_url_3": "/pages/studio?view=christmas-crochet-coaster-sets",
+        "related_title_4": "Floral Crochet Coaster Sets",
+        "related_url_4": "/pages/studio?view=floral-crochet-coaster-sets",
+        "related_title_5": "Christmas Crochet Bag Charm Sets",
+        "related_url_5": "/pages/studio?view=christmas-crochet-bag-charm-sets",
+        "related_image_1": "shopify://shop_images/evergreen-floral-series-overview.png",
+        "related_image_2": "shopify://shop_images/christmas-charm-series-overview.png",
+        "related_image_3": "shopify://shop_images/christmas-coaster-sets-card.jpg",
+        "related_image_4": "shopify://shop_images/floral-coaster-sets-card.jpg",
+        "related_image_5": "shopify://shop_images/christmas-bag-charm-sets-card.jpg",
+        "story_image_1": "shopify://shop_images/tending-coaster-story-1.png",
+        "story_image_2": "shopify://shop_images/tending-coaster-story-2.png",
+        "inuse_image_1": "shopify://shop_images/tending-coaster-inuse-1.png",
+        "inuse_image_2": "shopify://shop_images/tending-coaster-inuse-2.png",
+        "inuse_image_3": "shopify://shop_images/tending-coaster-inuse-3.png",
+        "gallery_image": "shopify://shop_images/tending-coaster-gallery.png"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

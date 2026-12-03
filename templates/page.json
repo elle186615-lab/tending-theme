@@ -1,0 +1,170 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "tending-page-router",
+      "blocks": {
+        "heading": {
+          "type": "text",
+          "name": "t:names.title",
+          "settings": {
+            "text": "<h1>{{ closest.page.title }}</h1>",
+            "width": "100%",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "h2",
+            "font": "var(--font-body--family)",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "page-content": {
+          "type": "page-content",
+          "settings": {},
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "heading",
+        "page-content"
+      ],
+      "settings": {
+        "hero_image": "shopify://shop_images/studio.png",
+        "hero_kicker": "Tending Studio",
+        "hero_title": "Make something worth keeping.",
+        "hero_description": "Patterns, thoughtfully prepared kits, finished pieces and personal creations—each offered where it makes the most sense.",
+        "content_direction": "column",
+        "gap": 32,
+        "background_color": "{{ settings.color_palette.background }}",
+        "padding-block-start": 40,
+        "padding-block-end": 80,
+        "about_hero_image": "shopify://shop_images/tending-about-hero.png",
+        "about_origin_image": "shopify://shop_images/tending-about-origin.png",
+        "about_founder_image": "shopify://shop_images/tending-about-founder.png",
+        "about_minqin_image": "shopify://shop_images/tending-purpose-minqin.jpg",
+        "about_cta_image": "shopify://shop_images/tending-gift-recall.png",
+        "journal_newsletter_bg_image": "shopify://shop_images/journal-cta-desktop.png",
+        "journal_newsletter_bg_image_mobile": "shopify://shop_images/journal-cta-mobile.png"
+      }
+    },
+    "studio-collections": {
+      "type": "tending-studio-collections",
+      "settings": {
+        "made_image": "shopify://shop_images/tending-made-band-v2.png",
+        "made_image_alt": "",
+        "made_image_position_y": 0,
+        "made_eyebrow": "Made for You",
+        "made_title": "A Formi, Made Yours.",
+        "made_body": "Choose your look, your palette and a little character. Each Formi is crocheted and finished by hand, just for you.",
+        "made_essential_label": "Essential",
+        "made_essential_price": "$29",
+        "made_character_label": "With Character",
+        "made_character_price": "$39",
+        "made_cta_label": "Customize yours",
+        "made_cta_link": "/products/custom-formi",
+        "made_note": "Finished piece only · No photo upload required",
+        "made_bg_color": "#c7a3a0",
+        "made_text_color": "#2b2a28",
+        "made_accent_color": "#9e5a54",
+        "made_cta_bg_color": "#9e5a54",
+        "made_cta_text_color": "#f7f3ec",
+        "collections_heading": "Studio Projects",
+        "collections_intro": "Choose a single pattern, a thoughtfully grouped set, or a complete collection.",
+        "show_placeholder_cards": true,
+        "seasonal_heading": "Seasonal Editions",
+        "seasonal_subtitle": "Made for a particular moment in the year.",
+        "evergreen_heading": "Evergreen Collection",
+        "evergreen_subtitle": "Projects to return to, season after season.",
+        "group_patterns_heading": "Individual Patterns",
+        "group_sets_heading": "Curated Sets",
+        "group_collections_heading": "Complete Collections",
+        "viewall_patterns_label": "View all patterns",
+        "viewall_sets_label": "View all sets",
+        "viewall_collections_label": "View all collections",
+        "seasonal_patterns_collection": "",
+        "seasonal_ip_entry_a_collection": "seasonal-crochet-coaster-patterns",
+        "seasonal_ip_entry_a_link": "/pages/studio?view=seasonal-crochet-coaster-patterns",
+        "seasonal_ip_entry_a_image": "shopify://shop_images/seasonal-coaster-series-overview.jpg",
+        "seasonal_ip_entry_b_collection": "christmas-crochet-charm-patterns",
+        "seasonal_ip_entry_b_link": "/pages/studio?view=christmas-crochet-charm-patterns",
+        "seasonal_ip_entry_b_image": "shopify://shop_images/christmas-charm-series-overview.png",
+        "seasonal_sets_collection": "",
+        "seasonal_cs_entry_a_collection": "christmas-crochet-coaster-sets",
+        "seasonal_cs_entry_a_link": "/pages/studio?view=christmas-crochet-coaster-sets",
+        "seasonal_cs_entry_b_collection": "christmas-crochet-bag-charm-sets",
+        "seasonal_cs_entry_b_link": "/pages/studio?view=christmas-crochet-bag-charm-sets",
+        "seasonal_collections_collection": "",
+        "seasonal_cc_entry_a_collection": "christmas-table-stories",
+        "seasonal_cc_entry_a_link": "/pages/studio?view=christmas-table-stories",
+        "seasonal_cc_entry_b_collection": "pocketful-of-christmas",
+        "seasonal_cc_entry_b_link": "/pages/studio?view=pocketful-of-christmas",
+        "evergreen_patterns_collection": "",
+        "evergreen_ip_entry_a_link": "/pages/studio?view=formi-zodiac",
+        "evergreen_ip_entry_a_image": "shopify://shop_images/formi-zodiac-series-overview.png",
+        "evergreen_ip_entry_a_title": "Formi Zodiac Crochet Characters",
+        "evergreen_ip_entry_a_note": "12 designs",
+        "evergreen_ip_entry_b_collection": "evergreen-floral-coaster-patterns",
+        "evergreen_ip_entry_b_link": "/pages/studio?view=evergreen-floral-coaster-patterns",
+        "evergreen_ip_entry_b_image": "shopify://shop_images/evergreen-floral-series-overview.png",
+        "evergreen_sets_collection": "",
+        "evergreen_cs_entry_b_collection": "floral-crochet-coaster-sets",
+        "evergreen_cs_entry_b_link": "/pages/studio?view=floral-crochet-coaster-sets",
+        "evergreen_cs_entry_b_image": "shopify://shop_images/floral-crochet-coaster-sets-card-flat.jpg",
+        "evergreen_collections_collection": "",
+        "evergreen_cc_entry_a_link": "/pages/studio?view=formi-zodiac-set",
+        "evergreen_cc_entry_a_image": "shopify://shop_images/7408e1506d785d5eab4f5b3ee3a2239c.png",
+        "evergreen_cc_entry_a_title": "The Formi Zodiac — Set of 12 Crochet Characters",
+        "evergreen_cc_entry_a_note": "12 characters",
+        "evergreen_cc_entry_b_collection": "a-garden-for-the-table",
+        "evergreen_cc_entry_b_link": "/pages/studio?view=a-garden-for-the-table"
+      }
+    },
+    "studio-projects": {
+      "type": "tending-studio-projects",
+      "settings": {
+        "how_title": "How Studio Works",
+        "how_step1_title": "Choose a project",
+        "how_step1_desc": "Find a single design, a curated set or a complete collection.",
+        "how_step2_title": "See what is available",
+        "how_step2_desc": "Each project offers only the formats that make sense for it.",
+        "how_step3_title": "Make it or keep it",
+        "how_step3_desc": "Follow the pattern, begin with a prepared kit, or choose the finished work.",
+        "philosophy_image_1": "shopify://shop_images/tending-studio-philosophy-1.png",
+        "philosophy_image_2": "shopify://shop_images/tending-studio-philosophy-2.png",
+        "philosophy_title": "Making changes the way we value things.",
+        "philosophy_body": "When we understand the time, materials and judgment behind an object, we begin to see it differently. Tending Studio exists to bring that process a little closer—whether you make the piece yourself or choose one made with care.",
+        "philosophy_link": "",
+        "philosophy_link_label": "Read: The Hands Behind the Gift",
+        "newsletter_heading": "A new project, now and then.",
+        "newsletter_description": "Occasional tutorials, studio notes and new pieces—shared when there is something worth making.",
+        "newsletter_note": "No noise. Just considered notes from Tending.",
+        "button_label": "Subscribe",
+        "newsletter_bg_image": "shopify://shop_images/studio-cta-desktop.png",
+        "newsletter_bg_image_mobile": "shopify://shop_images/studio-cta-mobile.png"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "studio-collections",
+    "studio-projects"
+  ]
+}

@@ -1,0 +1,59 @@
+{%- doc -%}
+  Renders one Tending Studio project path (Individual / Set / Collection) on the
+  homepage: a whole-card link with the title above an image or placeholder, an
+  optional format tag and one description line below — all horizontally
+  centered. Placed as a static block by sections/tending-homepage.liquid
+  (ids `studio-path-individual`, `studio-path-set`,
+  `studio-path-collection`).
+
+  Settings are read from `block.settings`.
+{%- enddoc -%}
+
+{%- liquid
+  assign path_title = block.settings.title
+  assign path_image = block.settings.image
+  assign path_link = block.settings.link | default: '/pages/studio'
+-%}
+
+{% if path_title != blank or path_image != blank %}
+  <a class="tending-studio-path" href="{{ path_link }}">
+    {% if path_title != blank %}<h3 class="tending-studio-path__title">{{ path_title | escape }}</h3>{% endif %}
+    {% if path_image != blank %}
+      {{ path_image | image_url: width: 900 | image_tag: class: 'tending-studio-path__image', widths: '300, 480, 700, 900', sizes: '(min-width: 821px) 30vw, 90vw', loading: 'lazy', decoding: 'async', alt: path_image.alt | default: path_title | default: 'Studio project image' }}
+    {% else %}
+      <span class="tending-studio-path__image tending-placeholder" role="img" aria-label="Replaceable {{ path_title | escape | default: 'Studio project' }} image"><span>{{ path_title | escape | default: 'Studio project' }} image</span></span>
+    {% endif %}
+    {% if block.settings.tag != blank %}<p class="tending-studio-path__tag">{{ block.settings.tag | escape }}</p>{% endif %}
+    {% if block.settings.desc != blank %}<p class="tending-studio-path__desc">{{ block.settings.desc | escape }}</p>{% endif %}
+  </a>
+{% endif %}
+
+{% stylesheet %}
+  .tending-studio-path { color: var(--color-text-primary); display: flex; flex-direction: column; min-width: 0; text-align: center; text-decoration: none; }
+  .tending-studio-path:focus-visible { outline: 2px solid var(--charcoal); outline-offset: 6px; }
+  .tending-studio-path__image { aspect-ratio: 4 / 3; display: block; object-fit: cover; transition: opacity 0.25s ease; width: 100%; }
+  .tending-studio-path .tending-placeholder { min-height: 0; }
+  @media (hover: hover) and (pointer: fine) {
+    .tending-studio-path:hover .tending-studio-path__image { opacity: 0.94; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tending-studio-path__image { transition: none; }
+  }
+  .tending-studio-path__tag { color: var(--color-inner-dusty-rose-hover); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.16em; margin: 16px 0 0; text-transform: uppercase; }
+  .tending-page .tending-studio-path__title { font-family: var(--font-body--family); font-size: clamp(1.125rem, 1.15vw, 1.3125rem); font-weight: 600; letter-spacing: 0.01em; line-height: 1.2; margin: 0 0 14px; text-transform: uppercase; }
+  /* r97: unified with the format desc at 14.5px, always below the path title */
+  .tending-page .tending-studio-path__desc { color: #5b5955; font-size: clamp(0.90625rem, 0.95vw, 0.9375rem); line-height: 1.4; margin: 14px auto 0; max-width: 44em; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Studio project path",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "text", "id": "title", "label": "Title" },
+    { "type": "textarea", "id": "desc", "label": "Description" },
+    { "type": "url", "id": "link", "label": "Link", "info": "Leave empty to link to the Studio landing page." },
+    { "type": "text", "id": "tag", "label": "Format tag", "info": "Optional. Leave empty to hide." }
+  ]
+}
+{% endschema %}

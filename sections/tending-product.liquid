@@ -1,0 +1,1377 @@
+{% comment %}
+  Tending product page — The First Tending Gift Box.
+
+  Self-contained product section: hero (left: gallery + YOUR GIFT summary, both bound to the
+  selected Set Color; right: purchase form with the six-piece overview between Cosmetic Bag
+  Color and the embroidery options),
+  centered assurance bar, Inside the Gift (header above a 52/43 split: open-box
+  image + six-piece list with thumbnails), a merged horizontal Made Personal +
+  Chosen to Be Kept section (46/4/50), Ready to Give (64/4/32 with a six-question
+  purchase-guidance accordion in the right column), closing recall and a mobile sticky
+  bar. Reuses the homepage design system (fonts, palette, spacing,
+  eyebrow/placeholder patterns) without depending on it.
+
+  Confirmed product copy lives in the schema defaults below; the accordion content
+  is fixed confirmed copy and is written directly in the markup.
+{% endcomment %}
+
+{%- liquid
+  # r68b guard: Studio project products render their own Studio PDP instances
+  # in templates/product.json, so the gift-box page steps aside for them.
+  assign tprod_studio_handles = ',blue-garden-crochet-mat-digital-tutorial,blue-garden-crochet-mat-kit-tutorial,blue-garden-crochet-mat-finished-piece,blue-garden-crochet-mat-digital-tutorial-1,blooming-meadow-coaster-finished-piece,christmas-bear-crochet-coasters-digital-tutorial,christmas-bear-crochet-coasters-kit-tutorial,christmas-bear-crochet-coasters-finished-piece,christmas-crochet-decorations-kit-tutorial,christmas-crochet-decorations-finished-piece,'
+  assign tprod_needle = ',' | append: product.handle | append: ','
+  assign tprod_is_studio_product = false
+  if tprod_studio_handles contains tprod_needle
+    assign tprod_is_studio_product = true
+  endif
+-%}
+{% unless tprod_is_studio_product %}
+{% assign form_id = 'tending-product-form-' | append: section.id %}
+
+{% assign product_eyebrow = section.settings.product_eyebrow | default: 'First curated gift box' %}
+{% assign product_subtitle = section.settings.product_subtitle | default: 'A complete gift, chosen to be used long after it is opened.' %}
+{% assign price_note = section.settings.price_note | default: 'Introductory price · Regular price $69' %}
+
+{% assign assurance_1_title = section.settings.assurance_1_title | default: 'Personalized for her' %}
+{% assign assurance_1_text = section.settings.assurance_1_text | default: 'Custom embroidery, initial and birth month' %}
+{% assign assurance_2_title = section.settings.assurance_2_title | default: 'Personally tested' %}
+{% assign assurance_2_text = section.settings.assurance_2_text | default: 'Each piece selected and used before release' %}
+{% assign assurance_3_title = section.settings.assurance_3_title | default: 'Ready to give' %}
+{% assign assurance_3_text = section.settings.assurance_3_text | default: 'Presented together in one coordinated gift box' %}
+
+{% assign inside_eyebrow = section.settings.inside_eyebrow | default: 'Inside the gift' %}
+{% assign inside_heading = section.settings.inside_heading | default: 'Six Pieces, One Complete Gesture.' %}
+{% assign inside_item_1_name = section.settings.inside_item_1_name | default: 'Personalized Cosmetic Bag' %}
+{% assign inside_item_1_desc = section.settings.inside_item_1_desc | default: 'Textured polyester seersucker, finished with custom embroidery.' %}
+{% assign inside_item_2_name = section.settings.inside_item_2_name | default: 'Heart-Shaped Rose Quartz Gua Sha Tool' %}
+{% assign inside_item_2_desc = section.settings.inside_item_2_desc | default: 'A smooth, heart-shaped rose quartz gua sha tool for a quiet daily ritual.' %}
+{% assign inside_item_3_name = section.settings.inside_item_3_name | default: 'Birthstone Initial Necklace' %}
+{% assign inside_item_3_desc = section.settings.inside_item_3_desc | default: 'An 18K gold-plated necklace personalized with her initial and birth month.' %}
+{% assign inside_item_4_name = section.settings.inside_item_4_name | default: '100% Mulberry Silk Eye Mask' %}
+{% assign inside_item_4_desc = section.settings.inside_item_4_desc | default: '22-momme mulberry silk with soft silk-cotton filling.' %}
+{% assign inside_item_5_name = section.settings.inside_item_5_name | default: '100% Mulberry Silk Scrunchie' %}
+{% assign inside_item_5_desc = section.settings.inside_item_5_desc | default: '19-momme mulberry silk, gentle on hair for everyday wear.' %}
+{% assign inside_item_6_name = section.settings.inside_item_6_name | default: 'Drawstring Pouch' %}
+{% assign inside_item_6_desc = section.settings.inside_item_6_desc | default: 'A soft drawstring pouch for storing the smaller pieces.' %}
+
+{% assign personal_eyebrow = section.settings.personal_eyebrow | default: 'Made personal' %}
+{% assign personal_heading = section.settings.personal_heading | default: 'Two Details Chosen Just for Her.' %}
+{% assign personal_card_1_name = section.settings.personal_card_1_name | default: 'Personalized Cosmetic Bag' %}
+{% assign personal_card_1_text = section.settings.personal_card_1_text | default: 'Add her name or a meaningful word to make an everyday essential uniquely hers.' %}
+{% assign personal_card_2_name = section.settings.personal_card_2_name | default: 'Birthstone Initial Necklace' %}
+{% assign personal_card_2_text = section.settings.personal_card_2_text | default: 'Choose an initial and birth month for a meaningful, personal detail.' %}
+
+{% assign kept_eyebrow = section.settings.kept_eyebrow | default: 'Chosen to be kept' %}
+{% assign kept_heading = section.settings.kept_heading | default: 'Beautiful for the Moment. Useful Long After.' %}
+{% assign kept_unit_1_title = section.settings.kept_unit_1_title | default: 'Tested in Real Life' %}
+{% assign kept_unit_1_text = section.settings.kept_unit_1_text | default: 'Each piece is personally tested for quality, comfort and everyday use.' %}
+{% assign kept_unit_2_title = section.settings.kept_unit_2_title | default: 'Materials That Feel Good' %}
+{% assign kept_material_1 = section.settings.kept_material_1 | default: '100% mulberry silk — eye mask and scrunchie' %}
+{% assign kept_material_3 = section.settings.kept_material_3 | default: 'Rose quartz — heart-shaped gua sha tool' %}
+{% assign kept_unit_3_title = section.settings.kept_unit_3_title | default: 'Made for Everyday Use' %}
+{% assign kept_unit_3_text = section.settings.kept_unit_3_text | default: 'Thoughtfully selected to fit into her daily routine—at home, while traveling and long after the occasion.' %}
+
+{% assign ready_eyebrow = section.settings.ready_eyebrow | default: 'Ready to give' %}
+{% assign ready_heading = section.settings.ready_heading | default: 'Arriving as a Complete Gesture.' %}
+{% assign ready_paragraph_1 = section.settings.ready_paragraph_1 | default: 'All six pieces are arranged together in one coordinated gift box, with individual protective packaging where needed.' %}
+{% assign ready_paragraph_2 = section.settings.ready_paragraph_2 | default: 'No extra wrapping is required—it arrives ready to give.' %}
+
+{% assign recall_heading = section.settings.recall_heading | default: 'A Gift Chosen for the Moment—
+and for What Comes After.' %}
+{% assign recall_line = section.settings.recall_line | default: 'The First Tending Gift Box · $59 Introductory Price' %}
+{% assign recall_button = section.settings.recall_button | default: 'Choose your gift' %}
+
+{% assign birthstone_1 = section.settings.birthstone_1 | default: 'January — Garnet' %}
+{% assign birthstone_2 = section.settings.birthstone_2 | default: 'February — Amethyst' %}
+{% assign birthstone_3 = section.settings.birthstone_3 | default: 'March — Aquamarine' %}
+{% assign birthstone_4 = section.settings.birthstone_4 | default: 'April — Diamond' %}
+{% assign birthstone_5 = section.settings.birthstone_5 | default: 'May — Emerald' %}
+{% assign birthstone_6 = section.settings.birthstone_6 | default: 'June — Alexandrite' %}
+{% assign birthstone_7 = section.settings.birthstone_7 | default: 'July — Ruby' %}
+{% assign birthstone_8 = section.settings.birthstone_8 | default: 'August — Peridot' %}
+{% assign birthstone_9 = section.settings.birthstone_9 | default: 'September — Sapphire' %}
+{% assign birthstone_10 = section.settings.birthstone_10 | default: 'October — Pink Tourmaline' %}
+{% assign birthstone_11 = section.settings.birthstone_11 | default: 'November — Citrine' %}
+{% assign birthstone_12 = section.settings.birthstone_12 | default: 'December — Blue Topaz' %}
+
+{% assign media_count = product.media.size %}
+{% assign main_media = product.media.first %}
+
+{% comment %} r111: per-color gift set images. Each Set Color option value maps to a full-set
+  photo through the "Gift set images by color" settings; an unconfigured color falls back to the
+  first product media until the real image is mounted. {% endcomment %}
+{% assign main_alt = main_media.alt %}
+{% if main_alt == blank %}{% capture main_alt %}The First Tending Gift Box{% endcapture %}{% endif %}
+{% if main_media %}
+  {% assign fallback_full = main_media | image_url: width: 1200 %}
+  {% assign fallback_thumb = main_media | image_url: width: 200 %}
+  {% assign fallback_small = main_media | image_url: width: 120 %}
+{% endif %}
+{% case product.variants.first.title %}
+  {% when 'Blush Pink' %}{% assign first_set_image = section.settings.color_image_blush_pink %}
+  {% when 'Powder Blue' %}{% assign first_set_image = section.settings.color_image_powder_blue %}
+  {% when 'Soft Lilac' %}{% assign first_set_image = section.settings.color_image_soft_lilac %}
+  {% when 'Sage Green' %}{% assign first_set_image = section.settings.color_image_sage_green %}
+  {% when 'Butter Yellow' %}{% assign first_set_image = section.settings.color_image_butter_yellow %}
+{% endcase %}
+{% if first_set_image != blank %}
+  {% assign first_full = first_set_image | image_url: width: 1200 %}
+  {% assign first_small = first_set_image | image_url: width: 120 %}
+  {% assign first_alt = first_set_image.alt %}
+  {% if first_alt == blank %}{% capture first_alt %}The First Tending Gift Box — {{ product.variants.first.title }} gift set{% endcapture %}{% endif %}
+{% else %}
+  {% assign first_full = fallback_full %}
+  {% assign first_small = fallback_small %}
+  {% assign first_alt = main_alt %}
+{% endif %}
+
+<div id="tending-product-{{ section.id }}" class="tending-page tending-product">
+  <style>
+    @font-face { font-family: 'Tending Serif'; font-style: italic; font-weight: 500; font-display: swap; size-adjust: 128%; src: url('{{ 'cormorant-garamond-italic.woff2' | asset_url }}') format('woff2'); }
+    @font-face { font-family: 'Tending Serif'; font-style: italic; font-weight: 600; font-display: swap; size-adjust: 128%; src: url('{{ 'cormorant-garamond-italic.woff2' | asset_url }}') format('woff2'); }
+    @font-face { font-family: 'Tending Serif'; font-style: normal; font-weight: 500; font-display: swap; size-adjust: 128%; src: url('{{ 'cormorant-garamond-regular.woff2' | asset_url }}') format('woff2'); }
+    @font-face { font-family: 'Tending Serif'; font-style: normal; font-weight: 600; font-display: swap; size-adjust: 128%; src: url('{{ 'cormorant-garamond-regular.woff2' | asset_url }}') format('woff2'); }
+  </style>
+
+  <section class="tending-product__hero" aria-label="Product overview and purchase options">
+    {% form 'product', product, id: form_id, class: 'tending-product__form', novalidate: 'novalidate' %}
+      {% if product.has_only_default_variant %}
+        <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+      {% endif %}
+
+      <div class="tending-product__col tending-product__col--left">
+      <div class="tending-product__gallery">
+        <div class="tending-product__main" role="group" aria-label="Product images" aria-live="polite">
+          {% if first_full != blank %}
+            {% if first_set_image != blank %}
+              {{ first_set_image | image_url: width: 1200 | image_tag: class: 'tending-product__main-img', widths: '400, 600, 800, 1000, 1200, 1600', sizes: '(min-width: 821px) 46vw, 100vw', loading: 'eager', decoding: 'async', alt: first_alt }}
+            {% else %}
+              {{ main_media | image_url: width: 1200 | image_tag: class: 'tending-product__main-img', widths: '400, 600, 800, 1000, 1200, 1600', sizes: '(min-width: 821px) 46vw, 100vw', loading: 'eager', decoding: 'async', alt: first_alt }}
+            {% endif %}
+          {% else %}
+            <div class="tending-placeholder" role="img" aria-label="Replaceable product image placeholder"><span>Product image</span></div>
+          {% endif %}
+        </div>
+        <div class="tending-product__gallery-row">
+          <div class="tending-product__thumbs">
+            {% for variant in product.variants %}
+              {% assign set_image = blank %}
+              {% case variant.title %}
+                {% when 'Blush Pink' %}{% assign set_image = section.settings.color_image_blush_pink %}
+                {% when 'Powder Blue' %}{% assign set_image = section.settings.color_image_powder_blue %}
+                {% when 'Soft Lilac' %}{% assign set_image = section.settings.color_image_soft_lilac %}
+                {% when 'Sage Green' %}{% assign set_image = section.settings.color_image_sage_green %}
+                {% when 'Butter Yellow' %}{% assign set_image = section.settings.color_image_butter_yellow %}
+              {% endcase %}
+              {% if set_image != blank %}
+                {% assign set_thumb = set_image | image_url: width: 200 %}
+              {% else %}
+                {% assign set_thumb = fallback_thumb %}
+              {% endif %}
+              <button
+                type="button"
+                class="tending-product__thumb{% if forloop.first %} is-active{% endif %}"
+                data-color="{{ variant.title | escape }}"
+                {% if forloop.first %}aria-current="true"{% endif %}
+                aria-label="Show {{ variant.title | escape }} gift set"
+              >
+                {% if set_thumb != blank %}
+                <img
+                  src="{{ set_thumb }}"
+                  alt=""
+                  width="72"
+                  height="72"
+                  loading="lazy"
+                  decoding="async"
+                >
+                {% endif %}
+              </button>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="tending-product__summary" aria-live="polite">
+        <p class="tending-product__label">Your gift</p>
+        <div class="tending-product__summary-body">
+          {% if first_small != blank %}
+            <img class="tending-product__summary-img" src="{{ first_small }}" alt="" width="56" height="56" loading="lazy" decoding="async">
+          {% endif %}
+          <dl class="tending-product__summary-list">
+            <div>
+              <dt>Cosmetic Bag Color</dt>
+              <dd data-summary="color">{% if product.variants.first %}{{ product.variants.first.title }}{% endif %}</dd>
+            </div>
+            <div>
+              <dt>Cosmetic Bag</dt>
+              <dd data-summary="embroidery">Not selected</dd>
+            </div>
+            <div>
+              <dt>Initial</dt>
+              <dd data-summary="initial">Not selected</dd>
+            </div>
+            <div>
+              <dt>Birth Month</dt>
+              <dd data-summary="month">Not selected</dd>
+            </div>
+            <div>
+              <dt>Gift Note</dt>
+              <dd data-summary="note">Not added</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+      </div>
+
+      <div class="tending-product__col tending-product__col--right">
+      <div class="tending-product__text">
+        <p class="tending-eyebrow">{{ product_eyebrow }}</p>
+        <h1 class="tending-display">{{ product.title }}</h1>
+        <p class="tending-product__subtitle">{{ product_subtitle }}</p>
+        <p class="tending-product__price-line">
+          <span class="tending-product__price">{{ product.price | money_without_trailing_zeros }}</span>
+          <span class="tending-product__price-note">({{ price_note }})</span>
+        </p>
+      </div>
+
+      <fieldset class="tending-product__fieldset tending-product__fieldset--color">
+        <legend class="tending-product__label">Cosmetic Bag Color</legend>
+        <div class="tending-product__swatches">
+          {% for variant in product.variants %}
+            {% assign set_image = blank %}
+            {% case variant.title %}
+              {% when 'Blush Pink' %}{% assign swatch_hex = '#DDB9BD' %}{% assign set_image = section.settings.color_image_blush_pink %}
+              {% when 'Powder Blue' %}{% assign swatch_hex = '#C6D9E5' %}{% assign set_image = section.settings.color_image_powder_blue %}
+              {% when 'Soft Lilac' %}{% assign swatch_hex = '#E7DFF0' %}{% assign set_image = section.settings.color_image_soft_lilac %}
+              {% when 'Sage Green' %}{% assign swatch_hex = '#C5D2BD' %}{% assign set_image = section.settings.color_image_sage_green %}
+              {% when 'Butter Yellow' %}{% assign swatch_hex = '#F5EBD0' %}{% assign set_image = section.settings.color_image_butter_yellow %}
+              {% else %}{% assign swatch_hex = '#DEDBD5' %}
+            {% endcase %}
+            {% if set_image != blank %}
+              {% assign set_full = set_image | image_url: width: 1200 %}
+              {% assign set_small = set_image | image_url: width: 120 %}
+              {% capture set_srcset %}{{ set_image | image_url: width: 400 }} 400w, {{ set_image | image_url: width: 600 }} 600w, {{ set_image | image_url: width: 800 }} 800w, {{ set_image | image_url: width: 1000 }} 1000w, {{ set_image | image_url: width: 1200 }} 1200w, {{ set_image | image_url: width: 1600 }} 1600w{% endcapture %}
+              {% assign set_alt = set_image.alt %}
+              {% if set_alt == blank %}{% capture set_alt %}The First Tending Gift Box — {{ variant.title }} gift set{% endcapture %}{% endif %}
+              {% assign set_own = 'true' %}
+            {% else %}
+              {% assign set_full = fallback_full %}
+              {% assign set_small = fallback_small %}
+              {% capture set_srcset %}{{ main_media | image_url: width: 400 }} 400w, {{ main_media | image_url: width: 600 }} 600w, {{ main_media | image_url: width: 800 }} 800w, {{ main_media | image_url: width: 1000 }} 1000w, {{ main_media | image_url: width: 1200 }} 1200w, {{ main_media | image_url: width: 1600 }} 1600w{% endcapture %}
+              {% assign set_alt = main_alt %}
+              {% assign set_own = 'false' %}
+            {% endif %}
+            <label class="tending-product__swatch">
+              <input class="tending-visually-hidden" type="radio" name="id" value="{{ variant.id }}" data-color="{{ variant.title | escape }}" data-full="{{ set_full }}" data-srcset="{{ set_srcset | escape }}" data-small="{{ set_small }}" data-alt="{{ set_alt | escape }}" data-own="{{ set_own }}"{% if forloop.first %} checked{% endif %}>
+              <span class="tending-product__swatch-dot" aria-hidden="true" style="background: {{ swatch_hex }}"></span>
+              <span class="tending-product__swatch-name">{{ variant.title }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <div class="tending-product__overview" aria-label="What's included">
+        <ul>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7.5" width="18" height="11.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M5.5 10.5h10" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/><path d="m16.2 10.5 2 2.6" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Personalized Cosmetic Bag</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 8.5a9 9 0 0 1 10 0" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/><path d="M12 12.5v3.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/><circle cx="12" cy="18.5" r="2" fill="none" stroke="currentColor" stroke-width="1.25"/></svg>
+            <span>Birthstone Initial Necklace</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="8" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.25"/><circle cx="16" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M11.5 12h1M4.5 12H2.5M19.5 12h2" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+            <span>Silk Eye Mask</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.25"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.25"/></svg>
+            <span>Silk Scrunchie</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5C7.5 16 5 13.2 5 10a4.2 4.2 0 0 1 7.8-2.3A4.2 4.2 0 0 1 20.6 10c0 3.2-2.5 6-7.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg>
+            <span>Rose Quartz Gua Sha Tool</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 9.5 3.5 19.5h17L19 9.5z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/><path d="M5 9.5h14M9 9.5 10 6.5a2 2 0 0 1 4 0l1 3" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+            <span>Drawstring Pouch</span>
+          </li>
+        </ul>
+      </div>
+
+      <fieldset class="tending-product__fieldset tending-product__fieldset--bag">
+        <legend class="tending-product__label">Cosmetic bag</legend>
+        <div class="tending-product__seg" role="radiogroup" aria-label="Embroidery option">
+          <label class="tending-product__seg-opt">
+            <input class="tending-visually-hidden" type="radio" name="embroidery-choice" value="Add Embroidery" checked>
+            <span>Add Embroidery</span>
+          </label>
+          <label class="tending-product__seg-opt">
+            <input class="tending-visually-hidden" type="radio" name="embroidery-choice" value="No Embroidery">
+            <span>No Embroidery</span>
+          </label>
+        </div>
+        <label class="tending-product__field-label" for="tending-emb-input-{{ section.id }}">Embroidery text</label>
+        <div class="tending-product__embroidery-field">
+          <input
+            type="text"
+            id="tending-emb-input-{{ section.id }}"
+            name="properties[Embroidery Text]"
+            maxlength="15"
+            autocomplete="off"
+            aria-describedby="tending-emb-helper-{{ section.id }} tending-emb-counter-{{ section.id }}"
+          >
+          <span class="tending-product__counter" id="tending-emb-counter-{{ section.id }}">0 / 15</span>
+        </div>
+        <p class="tending-product__helper" id="tending-emb-helper-{{ section.id }}">Up to 15 characters, including spaces. For the clearest embroidery, we recommend 12 characters or fewer.</p>
+        <p class="tending-product__error" id="tending-emb-error-{{ section.id }}" role="alert" hidden>Please enter your embroidery text.</p>
+        <input type="hidden" name="properties[Embroidery Choice]" value="Add Embroidery" id="tending-emb-choice-{{ section.id }}">
+      </fieldset>
+
+      <fieldset class="tending-product__fieldset tending-product__fieldset--necklace">
+        <legend class="tending-product__label">Necklace</legend>
+        <div class="tending-product__selects">
+          <div>
+            <label class="tending-product__field-label" for="tending-initial-{{ section.id }}">Initial Letter</label>
+            <select id="tending-initial-{{ section.id }}" name="properties[Initial Letter]">
+              <option value="" selected>Select</option>
+              <option>A</option>
+              <option>B</option>
+              <option>C</option>
+              <option>D</option>
+              <option>E</option>
+              <option>F</option>
+              <option>G</option>
+              <option>H</option>
+              <option>I</option>
+              <option>J</option>
+              <option>K</option>
+              <option>L</option>
+              <option>M</option>
+              <option>N</option>
+              <option>O</option>
+              <option>P</option>
+              <option>Q</option>
+              <option>R</option>
+              <option>S</option>
+              <option>T</option>
+              <option>U</option>
+              <option>V</option>
+              <option>W</option>
+              <option>X</option>
+              <option>Y</option>
+              <option>Z</option>
+            </select>
+            <p class="tending-product__error" id="tending-initial-error-{{ section.id }}" role="alert" hidden>Please choose an initial letter.</p>
+          </div>
+          <div>
+            <label class="tending-product__field-label" for="tending-month-{{ section.id }}">BIRTH MONTH / BIRTHSTONE COLOR</label>
+            <select id="tending-month-{{ section.id }}" name="properties[Birth Month]">
+              <option value="" selected>Select</option>
+              <option>{{ birthstone_1 }}</option>
+              <option>{{ birthstone_2 }}</option>
+              <option>{{ birthstone_3 }}</option>
+              <option>{{ birthstone_4 }}</option>
+              <option>{{ birthstone_5 }}</option>
+              <option>{{ birthstone_6 }}</option>
+              <option>{{ birthstone_7 }}</option>
+              <option>{{ birthstone_8 }}</option>
+              <option>{{ birthstone_9 }}</option>
+              <option>{{ birthstone_10 }}</option>
+              <option>{{ birthstone_11 }}</option>
+              <option>{{ birthstone_12 }}</option>
+            </select>
+            <p class="tending-product__error" id="tending-month-error-{{ section.id }}" role="alert" hidden>Please choose a birth month and birthstone.</p>
+          </div>
+        </div>
+        <p class="tending-product__helper">Stone names refer to traditional birth-month colors; the heart charm is birthstone-inspired.</p>
+      </fieldset>
+
+      <div class="tending-product__gift-note">
+        <button type="button" class="tending-product__gift-note-toggle" id="tending-gift-note-toggle-{{ section.id }}" aria-expanded="false" aria-controls="tending-gift-note-panel-{{ section.id }}">
+          <span class="tending-product__gift-note-label">+ Add a gift note</span>
+        </button>
+        <div class="tending-product__gift-note-panel" id="tending-gift-note-panel-{{ section.id }}" role="region" aria-labelledby="tending-gift-note-toggle-{{ section.id }}" hidden>
+          <label class="tending-product__field-label" for="tending-note-{{ section.id }}">Gift note (optional)</label>
+          <textarea
+            id="tending-note-{{ section.id }}"
+            name="properties[Gift Note]"
+            maxlength="{{ section.settings.gift_note_max }}"
+            rows="4"
+          ></textarea>
+          <p class="tending-product__note-counter" id="tending-note-counter-{{ section.id }}">0 / {{ section.settings.gift_note_max }}</p>
+        </div>
+      </div>
+
+      <div class="tending-product__qty-row">
+        <label class="tending-product__field-label" for="tending-qty-{{ section.id }}">Quantity</label>
+        <div class="tending-product__qty">
+          <button type="button" data-qty="-1" aria-label="Decrease quantity">−</button>
+          <input type="number" id="tending-qty-{{ section.id }}" name="quantity" value="1" min="1" inputmode="numeric" aria-label="Quantity">
+          <button type="button" data-qty="1" aria-label="Increase quantity">+</button>
+        </div>
+      </div>
+
+      <button type="submit" class="tending-product__atc">Add to cart</button>
+      <div class="tending-product__form-errors">
+        {{ form.errors | default_errors }}
+      </div>
+      </div>
+    {% endform %}
+  </section>
+
+  <section class="tending-product__assurance" aria-label="Gift assurance">
+    <ul>
+      <li>
+        <h3>{{ assurance_1_title }}</h3>
+        <p>{{ assurance_1_text }}</p>
+      </li>
+      <li>
+        <h3>{{ assurance_2_title }}</h3>
+        <p>{{ assurance_2_text }}</p>
+      </li>
+      <li>
+        <h3>{{ assurance_3_title }}</h3>
+        <p>{{ assurance_3_text }}</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="tending-product__inside" aria-labelledby="tending-inside-title-{{ section.id }}">
+    <div class="tending-product__inside-head">
+      <p class="tending-eyebrow">{{ inside_eyebrow }}</p>
+      <h2 id="tending-inside-title-{{ section.id }}" class="tending-display">{{ inside_heading }}</h2>
+    </div>
+    <div class="tending-product__inside-media">
+      {% if section.settings.inside_image != blank %}
+        {{ section.settings.inside_image | image_url: width: 1400 | image_tag: class: 'tending-product__inside-img', widths: '400, 600, 800, 1000, 1200, 1400', sizes: '(min-width: 861px) 48vw, 100vw', loading: 'lazy', decoding: 'async', alt: section.settings.inside_image.alt | default: 'The First Tending Gift Box, opened with all six pieces' }}
+      {% else %}
+        <div class="tending-placeholder" role="img" aria-label="Replaceable open gift box image placeholder"><span>Open gift box image</span></div>
+      {% endif %}
+    </div>
+    <ul class="tending-product__pieces">
+      <li>
+        <div class="tending-product__piece-thumb" aria-hidden="true">{% if section.settings.inside_thumb_1 != blank %}{{ section.settings.inside_thumb_1 | image_url: width: 192 | image_tag: class: 'tending-product__piece-thumb-img', widths: '96, 128, 192', sizes: '96px', loading: 'lazy', decoding: 'async', alt: '' }}{% endif %}</div>
+        <div class="tending-product__piece-copy">
+          <h3>{{ inside_item_1_name }}</h3>
+          <p>{{ inside_item_1_desc }}</p>
+        </div>
+      </li>
+      <li>
+        <div class="tending-product__piece-thumb" aria-hidden="true">{% if section.settings.inside_thumb_2 != blank %}{{ section.settings.inside_thumb_2 | image_url: width: 192 | image_tag: class: 'tending-product__piece-thumb-img', widths: '96, 128, 192', sizes: '96px', loading: 'lazy', decoding: 'async', alt: '' }}{% endif %}</div>
+        <div class="tending-product__piece-copy">
+          <h3>{{ inside_item_2_name }}</h3>
+          <p>{{ inside_item_2_desc }}</p>
+        </div>
+      </li>
+      <li>
+        <div class="tending-product__piece-thumb" aria-hidden="true">{% if section.settings.inside_thumb_3 != blank %}{{ section.settings.inside_thumb_3 | image_url: width: 192 | image_tag: class: 'tending-product__piece-thumb-img', widths: '96, 128, 192', sizes: '96px', loading: 'lazy', decoding: 'async', alt: '' }}{% endif %}</div>
+        <div class="tending-product__piece-copy">
+          <h3>{{ inside_item_3_name }}</h3>
+          <p>{{ inside_item_3_desc }}</p>
+        </div>
+      </li>
+      <li>
+        <div class="tending-product__piece-thumb" aria-hidden="true">{% if section.settings.inside_thumb_4 != blank %}{{ section.settings.inside_thumb_4 | image_url: width: 192 | image_tag: class: 'tending-product__piece-thumb-img', widths: '96, 128, 192', sizes: '96px', loading: 'lazy', decoding: 'async', alt: '' }}{% endif %}</div>
+        <div class="tending-product__piece-copy">
+          <h3>{{ inside_item_4_name }}</h3>
+          <p>{{ inside_item_4_desc }}</p>
+        </div>
+      </li>
+      <li>
+        <div class="tending-product__piece-thumb" aria-hidden="true">{% if section.settings.inside_thumb_5 != blank %}{{ section.settings.inside_thumb_5 | image_url: width: 192 | image_tag: class: 'tending-product__piece-thumb-img', widths: '96, 128, 192', sizes: '96px', loading: 'lazy', decoding: 'async', alt: '' }}{% endif %}</div>
+        <div class="tending-product__piece-copy">
+          <h3>{{ inside_item_5_name }}</h3>
+          <p>{{ inside_item_5_desc }}</p>
+        </div>
+      </li>
+      <li>
+        <div class="tending-product__piece-thumb" aria-hidden="true">{% if section.settings.inside_thumb_6 != blank %}{{ section.settings.inside_thumb_6 | image_url: width: 192 | image_tag: class: 'tending-product__piece-thumb-img', widths: '96, 128, 192', sizes: '96px', loading: 'lazy', decoding: 'async', alt: '' }}{% endif %}</div>
+        <div class="tending-product__piece-copy">
+          <h3>{{ inside_item_6_name }}</h3>
+          <p>{{ inside_item_6_desc }}</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section class="tending-product__duo" aria-label="Made personal and chosen to be kept">
+    <div class="tending-product__duo-col tending-product__duo-col--personal">
+      <div class="tending-product__section-head">
+        <p class="tending-eyebrow">{{ personal_eyebrow }}</p>
+        <h2 id="tending-personal-title-{{ section.id }}" class="tending-display">{{ personal_heading }}</h2>
+      </div>
+      <div class="tending-product__cards">
+        <article class="tending-product__card">
+          <div class="tending-product__card-media">
+            {% if section.settings.personal_image_1 != blank %}
+              {{ section.settings.personal_image_1 | image_url: width: 1000 | image_tag: class: 'tending-product__card-img', widths: '400, 600, 800, 1000', sizes: '(min-width: 861px) 22vw, 100vw', loading: 'lazy', decoding: 'async', alt: section.settings.personal_image_1.alt | default: 'Close-up of custom embroidery on the cosmetic bag' }}
+            {% else %}
+              <div class="tending-placeholder" role="img" aria-label="Replaceable embroidery close-up image placeholder"><span>Embroidery detail image</span></div>
+            {% endif %}
+          </div>
+          <div class="tending-product__card-body">
+            <h3>{{ personal_card_1_name }}</h3>
+            <p>{{ personal_card_1_text }}</p>
+          </div>
+        </article>
+        <article class="tending-product__card">
+          <div class="tending-product__card-media">
+            {% if section.settings.personal_image_2 != blank %}
+              {{ section.settings.personal_image_2 | image_url: width: 1000 | image_tag: class: 'tending-product__card-img', widths: '400, 600, 800, 1000', sizes: '(min-width: 861px) 22vw, 100vw', loading: 'lazy', decoding: 'async', alt: section.settings.personal_image_2.alt | default: 'Close-up of the initial and birthstone necklace in its jewelry box' }}
+            {% else %}
+              <div class="tending-placeholder" role="img" aria-label="Replaceable necklace close-up image placeholder"><span>Necklace detail image</span></div>
+            {% endif %}
+          </div>
+          <div class="tending-product__card-body">
+            <h3>{{ personal_card_2_name }}</h3>
+            <p>{{ personal_card_2_text }}</p>
+          </div>
+        </article>
+      </div>
+      <p class="tending-product__hint">Your selections can be made above.</p>
+    </div>
+
+    <div class="tending-product__duo-col tending-product__duo-col--kept">
+      <div class="tending-product__section-head">
+        <p class="tending-eyebrow">{{ kept_eyebrow }}</p>
+        <h2 id="tending-kept-title-{{ section.id }}" class="tending-display">{{ kept_heading }}</h2>
+      </div>
+      <div class="tending-product__kept-grid">
+        <div class="tending-product__kept-unit">
+          <div class="tending-product__kept-media">
+            {% if section.settings.kept_image_1 != blank %}
+              {{ section.settings.kept_image_1 | image_url: width: 800 | image_tag: class: 'tending-product__kept-img', widths: '400, 600, 800', sizes: '(min-width: 861px) 16vw, 100vw', loading: 'lazy', decoding: 'async', alt: section.settings.kept_image_1.alt | default: 'The silk eye mask in everyday use' }}
+            {% else %}
+              <div class="tending-placeholder" role="img" aria-label="Replaceable tested-in-real-life image placeholder"><span>Tested in real life image</span></div>
+            {% endif %}
+          </div>
+          <h3>{{ kept_unit_1_title }}</h3>
+          <p>{{ kept_unit_1_text }}</p>
+        </div>
+        <div class="tending-product__kept-unit tending-product__kept-unit--list">
+          <div class="tending-product__kept-media">
+            {% if section.settings.kept_image_2 != blank %}
+              {{ section.settings.kept_image_2 | image_url: width: 800 | image_tag: class: 'tending-product__kept-img', widths: '400, 600, 800', sizes: '(min-width: 861px) 16vw, 100vw', loading: 'lazy', decoding: 'async', alt: section.settings.kept_image_2.alt | default: 'Close-up of the materials used across the pieces' }}
+            {% else %}
+              <div class="tending-placeholder" role="img" aria-label="Replaceable materials close-up image placeholder"><span>Materials close-up image</span></div>
+            {% endif %}
+          </div>
+          <h3>{{ kept_unit_2_title }}</h3>
+          <ul>
+            <li>{{ kept_material_1 }}</li>
+            <li>{{ kept_material_3 }}</li>
+          </ul>
+        </div>
+        <div class="tending-product__kept-unit">
+          <div class="tending-product__kept-media">
+            {% if section.settings.kept_image_3 != blank %}
+              {{ section.settings.kept_image_3 | image_url: width: 800 | image_tag: class: 'tending-product__kept-img', widths: '400, 600, 800', sizes: '(min-width: 861px) 16vw, 100vw', loading: 'lazy', decoding: 'async', alt: section.settings.kept_image_3.alt | default: 'The cosmetic bag and gua sha tool packed for everyday use' }}
+            {% else %}
+              <div class="tending-placeholder" role="img" aria-label="Replaceable made-for-everyday-use image placeholder"><span>Made for everyday use image</span></div>
+            {% endif %}
+          </div>
+          <h3>{{ kept_unit_3_title }}</h3>
+          <p>{{ kept_unit_3_text }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tending-product__ready" aria-labelledby="tending-ready-title-{{ section.id }}">
+    <div class="tending-product__ready-main">
+      {% if section.settings.ready_image != blank %}
+        {{ section.settings.ready_image | image_url: width: 1800 | image_tag: class: 'tending-product__ready-img', widths: '600, 900, 1200, 1500, 1800', sizes: '(min-width: 861px) 56vw, 100vw', loading: 'lazy', decoding: 'async', alt: section.settings.ready_image.alt | default: 'The First Tending Gift Box, fully packaged and ready to give' }}
+      {% else %}
+        <div class="tending-placeholder" role="img" aria-label="Replaceable packaged gift box image placeholder"><span>Packaged gift box image</span></div>
+      {% endif %}
+      <div class="tending-product__ready-overlay">
+        <div class="tending-product__ready-head">
+          <p class="tending-eyebrow">{{ ready_eyebrow }}</p>
+          <h2 id="tending-ready-title-{{ section.id }}" class="tending-display">{{ ready_heading }}</h2>
+        </div>
+        <div class="tending-product__ready-body">
+          <p>{{ ready_paragraph_1 }}</p>
+          <p>{{ ready_paragraph_2 }}</p>
+        </div>
+      </div>
+    </div>
+
+    <section class="tending-product__accordion" aria-label="Questions to help you choose">
+      <h2 class="tending-display tending-product__qa-heading" id="questions-to-help-you-choose">Questions to Help You Choose</h2>
+
+      <div class="tending-product__acc-item">
+        <h3>
+          <button type="button" class="tending-product__acc-btn" id="tending-acc-btn-qa1-{{ section.id }}" aria-expanded="false" aria-controls="tending-acc-panel-qa1-{{ section.id }}">
+            <span class="tending-product__acc-label">What does momme tell you about silk?</span>
+            <svg class="tending-product__acc-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5l4 4 4-4"/></svg>
+          </button>
+        </h3>
+        <div class="tending-product__acc-panel" id="tending-acc-panel-qa1-{{ section.id }}" role="region" aria-labelledby="tending-acc-btn-qa1-{{ section.id }}" hidden>
+          <p>Momme describes the weight and density of silk fabric. In this gift box, the eye mask is made with 22-momme mulberry silk on both sides, while the scrunchie has a 19-momme mulberry silk outer.</p>
+          <p>A higher momme can indicate a denser silk fabric, but it does not by itself guarantee softness, comfort or durability. Construction, filling, seams and how the item is used also matter.</p>
+        </div>
+      </div>
+
+      <div class="tending-product__acc-item">
+        <h3>
+          <button type="button" class="tending-product__acc-btn" id="tending-acc-btn-qa2-{{ section.id }}" aria-expanded="false" aria-controls="tending-acc-panel-qa2-{{ section.id }}">
+            <span class="tending-product__acc-label">How many details should I personalize?</span>
+            <svg class="tending-product__acc-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5l4 4 4-4"/></svg>
+          </button>
+        </h3>
+        <div class="tending-product__acc-panel" id="tending-acc-panel-qa2-{{ section.id }}" role="region" aria-labelledby="tending-acc-btn-qa2-{{ section.id }}" hidden>
+          <p>One meaningful detail can be enough.</p>
+          <p>You can add embroidery to the cosmetic bag, choose an initial and birth month for the necklace, and include a printed gift note. You do not need to use every option. Choose the detail that says something specific about her or the reason you are giving the gift.</p>
+          <p>Embroidery supports up to 15 characters, including spaces.</p>
+        </div>
+      </div>
+
+      <div class="tending-product__acc-item">
+        <h3>
+          <button type="button" class="tending-product__acc-btn" id="tending-acc-btn-qa3-{{ section.id }}" aria-expanded="false" aria-controls="tending-acc-panel-qa3-{{ section.id }}">
+            <span class="tending-product__acc-label">What do “18K gold-plated” and “birthstone-inspired” mean?</span>
+            <svg class="tending-product__acc-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5l4 4 4-4"/></svg>
+          </button>
+        </h3>
+        <div class="tending-product__acc-panel" id="tending-acc-panel-qa3-{{ section.id }}" role="region" aria-labelledby="tending-acc-btn-qa3-{{ section.id }}" hidden>
+          <p>The necklace has a brass base with 18K gold plating on the chain, pendant frame, connecting rings and lobster clasp.</p>
+          <p>“Birthstone-inspired” describes the color and design reference associated with each birth month. It does not claim that the accent is a natural gemstone or identify its specific material.</p>
+        </div>
+      </div>
+
+      <div class="tending-product__acc-item">
+        <h3>
+          <button type="button" class="tending-product__acc-btn" id="tending-acc-btn-qa4-{{ section.id }}" aria-expanded="false" aria-controls="tending-acc-panel-qa4-{{ section.id }}">
+            <span class="tending-product__acc-label">What affects how a silk eye mask feels and fits?</span>
+            <svg class="tending-product__acc-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5l4 4 4-4"/></svg>
+          </button>
+        </h3>
+        <div class="tending-product__acc-panel" id="tending-acc-panel-qa4-{{ section.id }}" role="region" aria-labelledby="tending-acc-btn-qa4-{{ section.id }}" hidden>
+          <p>Comfort depends on more than the silk fabric and its momme weight.</p>
+          <p>This eye mask has a flat profile, a gently curved line at the nose, bound edges and a non-adjustable elastic band. It measures approximately 20 × 9 cm and weighs approximately 18 g.</p>
+          <p>These details can help you understand its construction, but fit and comfort may still vary from person to person.</p>
+        </div>
+      </div>
+
+      <div class="tending-product__acc-item">
+        <h3>
+          <button type="button" class="tending-product__acc-btn" id="tending-acc-btn-qa5-{{ section.id }}" aria-expanded="false" aria-controls="tending-acc-panel-qa5-{{ section.id }}">
+            <span class="tending-product__acc-label">Which materials and details matter for items that touch the skin?</span>
+            <svg class="tending-product__acc-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5l4 4 4-4"/></svg>
+          </button>
+        </h3>
+        <div class="tending-product__acc-panel" id="tending-acc-panel-qa5-{{ section.id }}" role="region" aria-labelledby="tending-acc-btn-qa5-{{ section.id }}" hidden>
+          <p>Look at the materials used at the actual points of contact rather than relying on a single description for the whole item.</p>
+          <p>The eye mask uses 22-momme 100% mulberry silk on both sides, with silk-cotton filling inside. The scrunchie has a 19-momme 100% mulberry silk outer over an elastic core. The necklace uses a brass base with 18K gold plating on the components listed above.</p>
+          <p>Individual sensitivity and comfort can vary, so these material details should inform the choice without being presented as a medical, hypoallergenic or universal comfort guarantee.</p>
+        </div>
+      </div>
+
+      <div class="tending-product__acc-item">
+        <h3>
+          <button type="button" class="tending-product__acc-btn" id="tending-acc-btn-qa6-{{ section.id }}" aria-expanded="false" aria-controls="tending-acc-panel-qa6-{{ section.id }}">
+            <span class="tending-product__acc-label">What makes a gift box truly ready to give?</span>
+            <svg class="tending-product__acc-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5l4 4 4-4"/></svg>
+          </button>
+        </h3>
+        <div class="tending-product__acc-panel" id="tending-acc-panel-qa6-{{ section.id }}" role="region" aria-labelledby="tending-acc-btn-qa6-{{ section.id }}" hidden>
+          <p>The six pieces arrive arranged together in a ribbon-tied gift box, with tissue paper, honeycomb paper and individual protective packaging where needed. No additional wrapping is required.</p>
+          <p>If you add a gift note, it will be printed and placed inside the box. Purchase documents are sent by email rather than included with the gift, so the box can be shipped directly to the recipient.</p>
+        </div>
+      </div>
+
+    </section>
+  </section>
+
+  <section class="tending-product__recall" id="tending-recall-{{ section.id }}" aria-labelledby="tending-recall-title-{{ section.id }}" data-recall-section>
+    <div class="tending-product__recall-band">
+      {% if section.settings.recall_image != blank %}
+        {{ section.settings.recall_image | image_url: width: 2400 | image_tag: class: 'tending-product__recall-img', widths: '900, 1200, 1600, 2000, 2400', sizes: '100vw', loading: 'lazy', decoding: 'async', alt: section.settings.recall_image.alt | default: 'Softly lit packaging details with silk, ribbon and a gift box' }}
+      {% else %}
+        <div class="tending-product__recall-bg" aria-hidden="true"></div>
+      {% endif %}
+      <div class="tending-product__recall-inner">
+        <h2 id="tending-recall-title-{{ section.id }}" class="tending-display">{{ recall_heading }}</h2>
+        <p class="tending-product__recall-line">{{ recall_line }}</p>
+        <button type="button" class="tending-product__cta" data-recall-cta>{{ recall_button }}</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="tending-product__sticky" data-sticky>
+    <div class="tending-product__sticky-inner">
+      <p class="tending-product__sticky-price">{{ product.price | money_without_trailing_zeros }}</p>
+      <button type="button" class="tending-product__sticky-btn" data-sticky-btn>Choose options</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var root = document.getElementById('tending-product-{{ section.id }}');
+      if (!root) return;
+      var formId = 'tending-product-form-{{ section.id }}';
+      var form = document.getElementById(formId);
+      if (!form) return;
+
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var behavior = reduced ? 'auto' : 'smooth';
+
+      /* ---- gallery: the hero image follows the selected Cosmetic Bag Color ---- */
+      var mainImg = root.querySelector('.tending-product__main img');
+      var summaryImg = root.querySelector('.tending-product__summary-img');
+      var thumbs = [].slice.call(root.querySelectorAll('.tending-product__thumb'));
+
+      function applyColor(radio) {
+        if (!radio) return;
+        var color = radio.getAttribute('data-color');
+        var full = radio.getAttribute('data-full');
+        if (mainImg && full) {
+          mainImg.src = full;
+          mainImg.alt = radio.getAttribute('data-alt') || '';
+          var srcset = radio.getAttribute('data-srcset');
+          if (srcset) mainImg.setAttribute('srcset', srcset);
+          else mainImg.removeAttribute('srcset');
+        }
+        if (summaryImg && radio.getAttribute('data-small')) {
+          summaryImg.src = radio.getAttribute('data-small');
+        }
+        thumbs.forEach(function (t) {
+          var active = t.getAttribute('data-color') === color;
+          t.classList.toggle('is-active', active);
+          if (active) t.setAttribute('aria-current', 'true');
+          else t.removeAttribute('aria-current');
+        });
+      }
+
+      /* ---- controls ---- */
+      var swatchInputs = [].slice.call(root.querySelectorAll('input[name="id"][type="radio"]'));
+      var embAdd = root.querySelector('input[name="embroidery-choice"][value="Add Embroidery"]');
+      var embNo = root.querySelector('input[name="embroidery-choice"][value="No Embroidery"]');
+      var embInput = root.querySelector('input[name="properties[Embroidery Text]"]');
+      var embChoice = root.querySelector('input[name="properties[Embroidery Choice]"]');
+      var embCounter = root.querySelector('[id$="-emb-counter-{{ section.id }}"]');
+      var initialSelect = root.querySelector('select[name="properties[Initial Letter]"]');
+      var monthSelect = root.querySelector('select[name="properties[Birth Month]"]');
+      var noteInput = root.querySelector('textarea[name="properties[Gift Note]"]');
+      var noteCounter = root.querySelector('[id$="-note-counter-{{ section.id }}"]');
+      var qtyInput = root.querySelector('input[name="quantity"]');
+
+      function updateEmbroidery() {
+        var add = embAdd && embAdd.checked;
+        if (embInput) embInput.disabled = !add;
+        if (!add && embInput) embInput.value = '';
+        if (embChoice) embChoice.value = add ? 'Add Embroidery' : 'No Embroidery';
+        updateCounter();
+        updateSummary();
+        updateSticky();
+      }
+
+      function updateCounter() {
+        if (!embCounter || !embInput) return;
+        embCounter.textContent = embInput.value.length + ' / ' + (embInput.maxLength || 15);
+      }
+
+      function updateSummary() {
+        var checked = null;
+        for (var i = 0; i < swatchInputs.length; i++) { if (swatchInputs[i].checked) checked = swatchInputs[i]; }
+        var colorEl = root.querySelector('[data-summary="color"]');
+        if (colorEl && checked) colorEl.textContent = checked.getAttribute('data-color') || '';
+
+        var embEl = root.querySelector('[data-summary="embroidery"]');
+        if (embEl) {
+          if (embAdd && embAdd.checked) {
+            var text = embInput ? embInput.value.trim() : '';
+            embEl.textContent = text ? '“' + text + '”' : 'Not selected';
+          } else {
+            embEl.textContent = 'No Embroidery';
+          }
+        }
+
+        var initialEl = root.querySelector('[data-summary="initial"]');
+        if (initialEl) initialEl.textContent = (initialSelect && initialSelect.value) ? initialSelect.value : 'Not selected';
+        var monthEl = root.querySelector('[data-summary="month"]');
+        if (monthEl) monthEl.textContent = (monthSelect && monthSelect.value) ? monthSelect.value : 'Not selected';
+        var noteEl = root.querySelector('[data-summary="note"]');
+        if (noteEl) noteEl.textContent = (noteInput && noteInput.value.trim()) ? 'Added' : 'Not added';
+      }
+
+      function updateNoteCounter() {
+        if (!noteCounter || !noteInput) return;
+        noteCounter.textContent = noteInput.value.length + ' / ' + (noteInput.maxLength || '');
+      }
+
+      /* ---- validation ---- */
+      var embError = root.querySelector('[id$="-emb-error-{{ section.id }}"]');
+      var initialError = root.querySelector('[id$="-initial-error-{{ section.id }}"]');
+      var monthError = root.querySelector('[id$="-month-error-{{ section.id }}"]');
+      function setError(input, errorEl, show) {
+        if (input) input.classList.toggle('tending-product__input-invalid', show);
+        if (errorEl) errorEl.hidden = !show;
+      }
+      function clearErrors() {
+        setError(embInput, embError, false);
+        setError(initialSelect, initialError, false);
+        setError(monthSelect, monthError, false);
+      }
+      function firstIncomplete() {
+        if (embAdd && embAdd.checked && embInput && !embInput.value.trim()) return embInput;
+        if (initialSelect && !initialSelect.value) return initialSelect;
+        if (monthSelect && !monthSelect.value) return monthSelect;
+        return null;
+      }
+      function validate(show) {
+        clearErrors();
+        var first = null;
+        if (embAdd && embAdd.checked && embInput && !embInput.value.trim()) {
+          if (show) setError(embInput, embError, true);
+          if (!first) first = embInput;
+        }
+        if (initialSelect && !initialSelect.value) {
+          if (show) setError(initialSelect, initialError, true);
+          if (!first) first = initialSelect;
+        }
+        if (monthSelect && !monthSelect.value) {
+          if (show) setError(monthSelect, monthError, true);
+          if (!first) first = monthSelect;
+        }
+        return first;
+      }
+      function isComplete() { return !validate(false); }
+
+      function focusControl(el) {
+        if (!el) return;
+        try { el.scrollIntoView({ block: 'center', behavior: behavior }); } catch (e) { el.scrollIntoView(); }
+        el.focus();
+      }
+
+      form.addEventListener('submit', function (e) {
+        var first = validate(true);
+        if (first) {
+          e.preventDefault();
+          focusControl(first);
+          return;
+        }
+        /* blank gift note must not be submitted as an empty property */
+        if (noteInput && !noteInput.value.trim()) noteInput.name = '';
+      });
+
+      /* ---- listeners ---- */
+      [embAdd, embNo].forEach(function (r) { if (r) r.addEventListener('change', updateEmbroidery); });
+      if (embInput) embInput.addEventListener('input', function () { updateCounter(); updateSummary(); updateSticky(); setError(embInput, embError, false); });
+      if (initialSelect) initialSelect.addEventListener('change', function () { updateSummary(); updateSticky(); setError(initialSelect, initialError, false); });
+      if (monthSelect) monthSelect.addEventListener('change', function () { updateSummary(); updateSticky(); setError(monthSelect, monthError, false); });
+      if (noteInput) noteInput.addEventListener('input', function () {
+        updateNoteCounter();
+        updateSummary();
+        if (noteInput.value.trim()) noteInput.name = 'properties[Gift Note]';
+      });
+      swatchInputs.forEach(function (r) { r.addEventListener('change', function () { updateSummary(); applyColor(r); }); });
+      thumbs.forEach(function (t) {
+        t.addEventListener('click', function () {
+          var color = t.getAttribute('data-color');
+          var radio = null;
+          for (var i = 0; i < swatchInputs.length; i++) {
+            if (swatchInputs[i].getAttribute('data-color') === color) { radio = swatchInputs[i]; break; }
+          }
+          if (!radio || radio.checked) return;
+          radio.checked = true;
+          radio.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      });
+      /* preload every color image so switching is instant and never shows a blank frame */
+      swatchInputs.forEach(function (r) {
+        var full = r.getAttribute('data-full');
+        if (full) { var pre = new Image(); pre.src = full; }
+      });
+      if (qtyInput) {
+        root.querySelectorAll('[data-qty]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var v = parseInt(qtyInput.value, 10);
+            if (isNaN(v) || v < 1) v = 1;
+            qtyInput.value = Math.max(1, v + parseInt(btn.getAttribute('data-qty'), 10));
+          });
+        });
+      }
+
+      /* ---- accordion (one panel open at a time) ---- */
+      root.querySelectorAll('.tending-product__acc-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var panel = document.getElementById(btn.getAttribute('aria-controls'));
+          if (!panel) return;
+          var expanded = btn.getAttribute('aria-expanded') === 'true';
+          root.querySelectorAll('.tending-product__acc-btn').forEach(function (other) {
+            if (other === btn) return;
+            other.setAttribute('aria-expanded', 'false');
+            var otherPanel = document.getElementById(other.getAttribute('aria-controls'));
+            if (otherPanel) otherPanel.hidden = true;
+          });
+          btn.setAttribute('aria-expanded', String(!expanded));
+          panel.hidden = expanded;
+        });
+      });
+
+      /* ---- collapsible gift note ---- */
+      var noteToggle = root.querySelector('.tending-product__gift-note-toggle');
+      var notePanel = root.querySelector('.tending-product__gift-note-panel');
+      var noteToggleLabel = root.querySelector('.tending-product__gift-note-label');
+      if (noteToggle && notePanel) {
+        noteToggle.addEventListener('click', function () {
+          var open = noteToggle.getAttribute('aria-expanded') === 'true';
+          noteToggle.setAttribute('aria-expanded', String(!open));
+          notePanel.hidden = open;
+          if (noteToggleLabel) noteToggleLabel.textContent = open ? '+ Add a gift note' : '− Hide gift note';
+        });
+      }
+
+      /* ---- recall: smooth-scroll back to the top purchase area ---- */
+      var recallCta = root.querySelector('[data-recall-cta]');
+      if (recallCta) {
+        recallCta.addEventListener('click', function () {
+          try { form.scrollIntoView({ block: 'start', behavior: behavior }); } catch (e) { form.scrollIntoView(); }
+          var target = firstIncomplete() || swatchInputs[0] || embAdd;
+          if (target) {
+            try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
+          }
+        });
+      }
+
+      /* ---- mobile sticky bar ---- */
+      var sticky = root.querySelector('[data-sticky]');
+      var stickyBtn = root.querySelector('[data-sticky-btn]');
+      var recallSection = root.querySelector('[data-recall-section]');
+      var mqMobile = window.matchMedia('(max-width: 820px)');
+      var recallVisible = false;
+      function updateSticky() {
+        if (!sticky || !stickyBtn) return;
+        var complete = isComplete();
+        stickyBtn.textContent = complete ? 'Add to cart' : 'Choose options';
+        if (complete) {
+          stickyBtn.type = 'submit';
+          stickyBtn.setAttribute('form', formId);
+        } else {
+          stickyBtn.type = 'button';
+          stickyBtn.removeAttribute('form');
+        }
+        sticky.classList.toggle('is-visible', mqMobile.matches && !recallVisible);
+      }
+      if (stickyBtn) {
+        stickyBtn.addEventListener('click', function () {
+          if (stickyBtn.type === 'submit') return; /* native submit runs the form validation */
+          focusControl(firstIncomplete());
+        });
+      }
+      if (recallSection && 'IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          recallVisible = entries[0].isIntersecting;
+          updateSticky();
+        });
+        io.observe(recallSection);
+      }
+      if (mqMobile.addEventListener) mqMobile.addEventListener('change', updateSticky);
+
+      /* ---- init ---- */
+      updateCounter();
+      updateNoteCounter();
+      updateSummary();
+      var checkedRadio = null;
+      for (var i = 0; i < swatchInputs.length; i++) { if (swatchInputs[i].checked) checkedRadio = swatchInputs[i]; }
+      applyColor(checkedRadio);
+      updateSticky();
+    })();
+  </script>
+</div>
+
+{% endunless %}
+{% stylesheet %}
+  .tending-product { --ivory: #f7f3ec; --charcoal: #2b2a28; --gray: #d4d0c9; --blue: #aabac4; --yellow: #e5d59b; --tending-serif: 'Tending Serif', 'Cormorant Garamond', Georgia, 'Times New Roman', serif; background: var(--ivory); color: var(--charcoal); font-family: var(--font-body--family); }
+  .tending-product *, .tending-product *::before, .tending-product *::after { box-sizing: border-box; }
+  .tending-product h1, .tending-product h2, .tending-product h3, .tending-product h4 { font-family: var(--font-heading--family); font-weight: 500; letter-spacing: -0.035em; line-height: 1.02; margin: 0; text-wrap: balance; }
+  .tending-product .tending-display { font-family: var(--tending-serif); font-style: italic; font-weight: 600; letter-spacing: 0.01em; }
+  .tending-product .tending-eyebrow { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.16em; line-height: 1.3; margin: 0 0 12px; text-transform: uppercase; }
+  .tending-product .tending-placeholder { align-items: center; aspect-ratio: 4 / 3; background: #dedbd5; border: 1px solid #c6c2bb; color: #5c5a56; display: flex; flex-direction: column; font-size: 0.78rem; gap: 8px; justify-content: center; letter-spacing: 0.09em; min-height: 180px; padding: 24px; text-align: center; text-transform: uppercase; }
+  .tending-product .tending-visually-hidden { clip: rect(0 0 0 0); clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
+  .tending-product :focus-visible { outline: 2px solid var(--charcoal); outline-offset: 2px; }
+  .tending-product p { line-height: 1.65; }
+
+  /* ---- hero: the form is the two-column grid; each column is an independent chain so the shorter one never stretches to match the taller ---- */
+  .tending-product__hero { padding: clamp(28px, 3vw, 40px) clamp(24px, 6vw, 90px); }
+  .tending-product__form { align-items: start; column-gap: clamp(24px, 4%, 56px); display: grid; grid-template-columns: minmax(0, 56fr) minmax(0, 40fr); scroll-margin-top: 20px; }
+  .tending-product__col { display: flex; flex-direction: column; min-width: 0; }
+  .tending-product__col--left { grid-column: 1; }
+  .tending-product__col--right { grid-column: 2; }
+  .tending-product__text { margin: 0 0 24px; }
+  .tending-product__text .tending-eyebrow { font-size: 0.75rem; letter-spacing: 0.18em; }
+  .tending-product h1 { font-size: clamp(1.75rem, 2.65vw, 3rem); line-height: 1.08; }
+  .tending-product__subtitle { color: #4a4743; font-size: clamp(1rem, 1.05vw, 1.0625rem); line-height: 1.5; margin: 10px 0 0; max-width: 32em; }
+  .tending-product__price-line { align-items: baseline; display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 14px 0 0; }
+  .tending-product__price { font-family: var(--tending-serif); font-size: clamp(1.5rem, 1.9vw, 1.875rem); font-style: italic; font-weight: 600; letter-spacing: 0.01em; line-height: 1.1; }
+  .tending-product__price-note { color: #5b5955; font-size: 0.8125rem; line-height: 1.5; }
+
+  .tending-product__main { aspect-ratio: 1 / 1; background: #eeeae3; overflow: hidden; width: 100%; }
+  .tending-product__main img { display: block; height: 100%; object-fit: cover; width: 100%; }
+  .tending-product__main .tending-placeholder { aspect-ratio: 1 / 1; border: 0; height: 100%; min-height: 0; width: 100%; }
+  .tending-product__gallery-row { align-items: stretch; display: flex; gap: 10px; margin-top: 12px; }
+  .tending-product__thumbs { display: flex; flex: 1; gap: 10px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .tending-product__thumbs::-webkit-scrollbar { display: none; }
+  .tending-product__thumb { background: #eeeae3; border: 1.5px solid transparent; cursor: pointer; flex: 0 0 auto; height: 72px; padding: 0; width: 72px; }
+  .tending-product__thumb img { display: block; height: 100%; object-fit: cover; opacity: 0.72; transition: opacity 160ms ease; width: 100%; }
+  .tending-product__thumb.is-active { border-color: var(--color-inner-dusty-rose); }
+  .tending-product__thumb.is-active img { opacity: 1; }
+
+  /* ---- purchase form ---- */
+  .tending-product__fieldset { border: 0; margin: 0 0 24px; padding: 0; }
+  .tending-product__label { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.16em; margin: 0 0 10px; text-transform: uppercase; }
+  .tending-product__swatches { display: flex; flex-wrap: wrap; gap: 8px 10px; }
+  .tending-product__swatch { align-items: center; border: 1px solid #cfcbc4; cursor: pointer; display: inline-flex; gap: 8px; padding: 6px 12px 6px 7px; }
+  .tending-product__swatch:hover { border-color: #a8a39a; }
+  .tending-product__swatch:has(input:checked) { border-color: var(--charcoal); }
+  .tending-product__swatch:has(input:focus-visible) { outline: 2px solid var(--charcoal); outline-offset: 2px; }
+  .tending-product__swatch-dot { border-radius: 50%; display: inline-block; height: 22px; width: 22px; }
+  .tending-product__swatch input:checked ~ .tending-product__swatch-dot { outline: 1.5px solid var(--charcoal); outline-offset: 2px; }
+  .tending-product__swatch-name { font-size: 0.8125rem; letter-spacing: 0.01em; }
+  .tending-product__swatch input:checked ~ .tending-product__swatch-name { font-weight: 600; }
+
+  .tending-product__fieldset--color { margin-bottom: 18px; }
+  .tending-product__overview { margin: 0 0 28px; }
+  .tending-product__overview ul { display: grid; gap: 12px 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+  .tending-product__overview li { align-items: center; display: flex; gap: 8px; min-width: 0; }
+  .tending-product__overview svg { color: #6f6c66; flex: 0 0 auto; height: 22px; width: 22px; }
+  .tending-product__overview span { font-size: 0.8125rem; line-height: 1.35; }
+
+  .tending-product__seg { border: 1px solid #cfcbc4; display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 12px; }
+  .tending-product__seg-opt { cursor: pointer; }
+  .tending-product__seg-opt + .tending-product__seg-opt { border-left: 1px solid #cfcbc4; }
+  .tending-product__seg-opt span { display: block; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.01em; padding: 10px 14px; text-align: center; }
+  .tending-product__seg-opt:has(input:checked) { background: var(--charcoal); }
+  .tending-product__seg-opt:has(input:checked) span { color: var(--ivory); }
+  .tending-product__seg-opt:has(input:focus-visible) { outline: 2px solid var(--charcoal); outline-offset: 2px; }
+
+  .tending-product__field-label { display: block; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.01em; margin: 0 0 8px; }
+  .tending-product__embroidery-field { align-items: center; display: flex; gap: 12px; }
+  .tending-product__embroidery-field input { background: #fdfbf7; border: 1px solid #cfcbc4; border-radius: 0; color: var(--charcoal); flex: 1; font-size: 0.9375rem; line-height: 1.45; margin: 0; min-width: 0; padding: 10px 12px; }
+  .tending-product__embroidery-field input:disabled { background: #efede8; color: #8b877f; cursor: not-allowed; }
+  .tending-product__counter { color: #6f6c66; flex: 0 0 auto; font-size: 0.75rem; }
+  .tending-product__helper { color: #6f6c66; font-size: 0.75rem; line-height: 1.5; margin: 8px 0 0; }
+  .tending-product__error { color: var(--color-inner-dusty-rose-hover); font-size: 0.8125rem; line-height: 1.4; margin: 8px 0 0; }
+  .tending-product__input-invalid { border-color: var(--color-inner-dusty-rose-hover) !important; }
+
+  .tending-product__selects { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+  .tending-product__selects select { appearance: none; -webkit-appearance: none; background-color: #fdfbf7; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%232b2a28' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-position: right 14px center; background-repeat: no-repeat; border: 1px solid #cfcbc4; border-radius: 0; color: var(--charcoal); font-size: 0.9375rem; line-height: 1.4; margin: 0; padding: 10px 36px 10px 12px; width: 100%; }
+
+  .tending-product__summary { background: var(--color-inner-blush-surface); margin: 22px 0 0; padding: 14px 16px; }
+  .tending-product__summary .tending-product__label { margin: 0 0 12px; }
+  .tending-product__summary-body { align-items: flex-start; display: flex; gap: 16px; }
+  .tending-product__summary-img { background: #eeeae3; flex: 0 0 auto; height: 56px; object-fit: cover; width: 56px; }
+  .tending-product__summary-list { flex: 1; margin: 0; min-width: 0; }
+  .tending-product__summary-list div { display: flex; gap: 12px; justify-content: space-between; padding: 3px 0; }
+  .tending-product__summary-list dt { color: #6f6c66; flex: 0 0 auto; font-size: 0.75rem; }
+  .tending-product__summary-list dd { font-size: 0.8125rem; font-weight: 600; margin: 0; min-width: 0; text-align: right; }
+
+  .tending-product__qty-row { align-items: center; display: flex; gap: 16px; justify-content: space-between; margin: 0 0 14px; }
+  .tending-product__qty-row .tending-product__field-label { margin: 0; }
+  .tending-product__qty { border: 1px solid #cfcbc4; display: flex; }
+  .tending-product__qty button { background: transparent; border: 0; cursor: pointer; font-size: 1.0625rem; line-height: 1; padding: 0 14px; }
+  .tending-product__qty button:hover { background: #f1ede5; }
+  .tending-product__qty input { appearance: textfield; -moz-appearance: textfield; -webkit-appearance: none; background: #fdfbf7; border: 0; border-left: 1px solid #cfcbc4; border-right: 1px solid #cfcbc4; border-radius: 0; color: var(--charcoal); font-size: 0.9375rem; height: 44px; margin: 0; padding: 0; text-align: center; width: 56px; }
+  .tending-product__qty input::-webkit-outer-spin-button, .tending-product__qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  .tending-product__atc { background: var(--charcoal); border: 0; border-radius: 0; color: var(--ivory); cursor: pointer; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.1em; padding: 0 24px; text-transform: uppercase; width: 100%; height: 50px; }
+  .tending-product__atc:hover { background: #1f1e1c; }
+  .tending-product__form-errors { margin-top: 14px; }
+  .tending-product__form-errors ul { color: var(--color-inner-dusty-rose-hover); font-size: 0.8125rem; line-height: 1.5; list-style: none; margin: 0; padding: 0; }
+
+  /* ---- assurance ---- */
+  .tending-product__assurance { background: var(--color-inner-dusty-rose); border-bottom: 1px solid #e6e2db; border-top: 1px solid #e6e2db; padding: clamp(18px, 1.4vw, 21px) clamp(24px, 6vw, 90px); }
+  .tending-product__assurance ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+  .tending-product__assurance li { padding: 0 28px; text-align: center; }
+  .tending-product__assurance li + li { border-left: 1px solid #b49390; }
+  .tending-product__assurance h3 { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.14em; line-height: 1.25; margin: 0 0 8px; text-transform: uppercase; }
+  .tending-product__assurance p { color: #2b2a28; font-size: 0.875rem; line-height: 1.35; margin: 0; }
+
+  /* ---- shared section shells ---- */
+  .tending-product__section-head { margin-bottom: 28px; max-width: 840px; }
+  .tending-product__section-head .tending-eyebrow { font-size: 0.75rem; letter-spacing: 0.18em; }
+  .tending-product h2 { font-size: clamp(1.625rem, 2.6vw, 3rem); line-height: 1.1; white-space: pre-line; }
+
+  /* ---- inside the gift ---- */
+  .tending-product__inside { display: grid; gap: clamp(24px, 2.4vw, 32px) 5%; grid-template-columns: minmax(0, 52fr) minmax(0, 43fr); padding: clamp(50px, 3.6vw, 67px) clamp(24px, 6vw, 90px) 0; }
+  .tending-product__inside-head { grid-column: 1 / -1; margin-bottom: clamp(20px, 1.8vw, 26px); }
+  .tending-product__inside-head .tending-eyebrow { font-size: 0.75rem; letter-spacing: 0.18em; margin: 0 0 10px; }
+  .tending-product__inside-media { align-self: start; aspect-ratio: 4 / 3; max-height: 500px; min-width: 0; overflow: hidden; width: 100%; }
+  .tending-product__inside-media .tending-placeholder { aspect-ratio: 4 / 3; height: 100%; min-height: 0; width: 100%; }
+  .tending-product__inside-img { display: block; height: 100%; object-fit: cover; object-position: center; width: 100%; }
+  @media (min-width: 821px) {
+    .tending-product__inside-media { align-self: stretch; aspect-ratio: auto; max-height: none; position: relative; }
+    .tending-product__inside-media .tending-placeholder, .tending-product__inside-img { inset: 0; position: absolute; height: 100%; width: 100%; }
+  }
+  .tending-product__pieces { align-self: start; list-style: none; margin: 0; min-width: 0; padding: 0; }
+  .tending-product__pieces li { align-items: center; border-bottom: 1px solid #e6e2db; display: flex; gap: clamp(18px, 1.6vw, 24px); padding: 12px 0; }
+  .tending-product__pieces li:first-child { padding-top: 0; }
+  .tending-product__pieces li:last-child { border-bottom: 0; }
+  .tending-product__piece-thumb { background: #eeeae3; border: 1px solid #d8d4cc; border-radius: 6px; flex: 0 0 auto; height: clamp(64px, 5vw, 76px); overflow: hidden; width: clamp(82px, 6.6vw, 96px); }
+  .tending-product__piece-thumb-img { display: block; height: 100%; object-fit: cover; width: 100%; }
+  .tending-product__piece-copy { min-width: 0; }
+  .tending-product__pieces h3 { font-family: var(--font-body--family); font-size: clamp(1rem, 1.05vw, 1.1875rem); font-weight: 600; letter-spacing: 0.01em; line-height: 1.2; margin: 0 0 3px; }
+  .tending-product__pieces p { color: #5b5955; font-size: 0.9375rem; line-height: 1.4; margin: 0; max-width: 44em; }
+
+  /* ---- made personal + chosen to be kept (two framed boxes) ---- */
+  .tending-product__duo { --tending-duo-media-h: clamp(180px, 15vw, 220px); display: grid; gap: 0 clamp(24px, 2.2vw, 32px); grid-template-columns: minmax(0, 44fr) minmax(0, 53fr); padding: clamp(56px, 4vw, 72px) clamp(24px, 6vw, 90px) 0; }
+  .tending-product__duo-col { background: var(--color-inner-blush-surface); border-radius: 6px; min-width: 0; padding: clamp(28px, 2.4vw, 36px); }
+  .tending-product__duo .tending-product__section-head { margin-bottom: 16px; }
+  .tending-product__duo .tending-eyebrow { margin: 0 0 8px; }
+  .tending-product__duo-col--personal h2 { font-size: clamp(1rem, 1.8vw, 2.25rem); white-space: nowrap; }
+  .tending-product__duo-col--kept h2 { font-size: clamp(0.9375rem, 1.6vw, 2rem); line-height: 1.24; }
+  .tending-product__cards { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+  .tending-product__card { display: flex; flex-direction: column; min-width: 0; }
+  .tending-product__card-media { aspect-ratio: auto; height: var(--tending-duo-media-h); overflow: hidden; width: 100%; }
+  .tending-product__card-media .tending-placeholder { height: 100%; min-height: 0; width: 100%; }
+  .tending-product__card-img { display: block; height: 100%; object-fit: cover; width: 100%; }
+  .tending-product__card-body { padding: 10px 0 0; }
+  .tending-product__card-body h3 { font-family: var(--font-body--family); font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.01em; line-height: 1.2; margin: 0 0 4px; }
+  .tending-product__card-body p { color: #5b5955; font-size: 0.8125rem; line-height: 1.45; margin: 0; }
+  .tending-product__hint { color: #6f6c66; font-family: var(--tending-serif); font-size: 0.8125rem; font-style: italic; line-height: 1.5; margin: 16px 0 0; text-align: center; }
+
+  .tending-product__kept-grid { display: grid; gap: clamp(14px, 1.6vw, 22px); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tending-product__kept-unit { min-width: 0; }
+  .tending-product__kept-media { aspect-ratio: auto; height: var(--tending-duo-media-h); overflow: hidden; width: 100%; }
+  .tending-product__kept-media .tending-placeholder { height: 100%; min-height: 0; width: 100%; }
+  .tending-product__kept-img { display: block; height: 100%; object-fit: cover; width: 100%; }
+  .tending-product__kept-unit h3 { font-family: var(--font-body--family); font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.01em; line-height: 1.25; margin: 12px 0 8px; }
+  .tending-product__kept-unit p { color: #4a4743; font-size: 0.8125rem; line-height: 1.45; margin: 0; }
+  .tending-product__kept-unit--list ul { border: 0; list-style: none; margin: 0; padding: 0; }
+  .tending-product__kept-unit--list li { align-items: flex-start; border: 0; color: #4a4743; display: flex; font-size: 0.8125rem; gap: 10px; line-height: 1.45; margin: 0; padding: 0; }
+  .tending-product__kept-unit--list li + li { margin-top: 10px; }
+  .tending-product__kept-unit--list li::before { content: '\2713'; flex: 0 0 1em; }
+
+  /* ---- ready to give + service information ---- */
+  .tending-product__ready { align-items: start; display: grid; gap: 0 clamp(48px, 4vw, 64px); grid-template-columns: minmax(0, 62fr) minmax(0, 35fr); padding: clamp(72px, 5vw, 96px) clamp(24px, 6vw, 90px) 0; }
+  .tending-product__ready-main { min-height: clamp(330px, 26vw, 400px); min-width: 0; overflow: hidden; position: relative; }
+  .tending-product__ready-main .tending-placeholder, .tending-product__ready-img { inset: 0; position: absolute; height: 100%; width: 100%; }
+  .tending-product__ready-main .tending-placeholder { min-height: 0; }
+  .tending-product__ready-img { display: block; object-fit: cover; object-position: 62% center; }
+  .tending-product__ready-overlay { background: linear-gradient(90deg, rgba(247, 243, 236, 0.94) 0%, rgba(247, 243, 236, 0.82) 46%, rgba(247, 243, 236, 0) 78%); display: flex; flex-direction: column; inset: 0; justify-content: center; padding: clamp(28px, 3vw, 48px); position: absolute; }
+  .tending-product__ready-head { margin: 0; max-width: 56%; }
+  .tending-product__ready-head .tending-eyebrow { font-size: 0.75rem; letter-spacing: 0.18em; margin: 0 0 12px; }
+  .tending-product__ready h2 { font-size: clamp(1.5rem, 2.2vw, 2.25rem); line-height: 1.12; }
+  .tending-product__ready-body { margin: 14px 0 0; max-width: 56%; }
+  .tending-product__ready-body p { color: #4a4743; font-size: 0.875rem; line-height: 1.55; margin: 0; }
+  .tending-product__ready-body p + p { margin-top: 8px; }
+
+  /* ---- accordion (inside the ready section) ---- */
+  /* r133: the column sits lower so its heading starts near the left eyebrow
+     instead of the image top. r134: the heading carries the same
+     .tending-display class as the left title, so font, size, weight, italics
+     and line-height are identical — only the spacing below is column-specific.
+     r135: per review the heading stays on ONE line (no wrap) and the column
+     returns to the top so the left image's top and bottom edges align with
+     the heading and the last question; the cqw cap keeps the single line
+     inside the column at every width. */
+  .tending-product__accordion { container-type: inline-size; display: flex; flex-direction: column; min-width: 0; }
+  .tending-product__ready .tending-product__qa-heading {
+    font-size: clamp(1.5rem, 2.2vw, 2.25rem); /* same scale as the left title */
+    font-size: min(clamp(1.5rem, 2.2vw, 2.25rem), 7.25cqw);
+    margin: 0 0 18px;
+    scroll-margin-top: 104px;
+    white-space: nowrap;
+  }
+  .tending-product__acc-item { border-top: 1px solid #ddd8cf; display: flex; flex-direction: column; }
+  .tending-product__acc-item:last-child { border-bottom: 1px solid #ddd8cf; }
+  .tending-product__acc-item h3 { display: flex; flex: 1; margin: 0; }
+  .tending-product__acc-btn { align-items: center; background: none; border: 0; color: var(--charcoal); cursor: pointer; display: flex; flex: 1; font-size: 0.875rem; font-weight: 500; gap: 12px; letter-spacing: 0.02em; line-height: 1.55; padding: 11px 0; text-align: left; width: 100%; }
+  .tending-product__acc-label { flex: 1; min-width: 0; }
+  .tending-product__acc-icon { flex: 0 0 auto; height: 12px; transition: transform 180ms ease; width: 12px; }
+  .tending-product__acc-btn[aria-expanded="true"] .tending-product__acc-icon { transform: rotate(180deg); }
+  .tending-product__acc-panel { padding: 2px 0 16px; }
+  .tending-product__acc-panel p { color: #4a4743; font-size: 0.875rem; line-height: 1.55; margin: 0 0 12px; max-width: 60ch; }
+  .tending-product__acc-panel p:last-child { margin-bottom: 0; }
+  .tending-product__acc-list { list-style: none; margin: 0; padding: 0; }
+  .tending-product__acc-list li { border-bottom: 1px solid #e6e2db; color: #4a4743; font-size: 0.875rem; line-height: 1.55; padding: 8px 0; }
+  .tending-product__acc-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .tending-product__gift-note { margin: 0 0 24px; }
+  .tending-product__gift-note-toggle { background: none; border: 0; border-bottom: 1px solid #cfcbc4; color: var(--charcoal); cursor: pointer; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.02em; margin: 0; padding: 8px 0; text-align: left; width: 100%; }
+  .tending-product__gift-note-toggle:hover { border-bottom-color: var(--charcoal); }
+  .tending-product__gift-note-panel { padding: 12px 0 0; }
+  .tending-product__gift-note-panel textarea { background: #fdfbf7; border: 1px solid #cfcbc4; border-radius: 0; color: var(--charcoal); font-size: 0.9375rem; line-height: 1.5; margin: 0; min-height: 110px; padding: 12px 14px; resize: vertical; width: 100%; }
+  .tending-product__note-counter { color: #6f6c66; font-size: 0.75rem; line-height: 1.5; margin: 6px 0 0; text-align: right; }
+
+  /* ---- recall ---- */
+  .tending-product__recall { margin: clamp(64px, 5vw, 88px) auto 0; }
+  .tending-product__recall-band { align-items: center; background: var(--color-inner-blush-surface); display: flex; justify-content: center; min-height: clamp(280px, 24vw, 340px); overflow: hidden; padding: clamp(56px, 5vw, 72px) clamp(24px, 6vw, 90px); position: relative; }
+  .tending-product__recall-bg { background: var(--color-inner-blush-surface); inset: 0; position: absolute; }
+  .tending-product__recall-img { display: block; height: 100%; inset: 0; object-fit: cover; object-position: center; position: absolute; width: 100%; }
+  .tending-product__recall-inner { align-items: center; display: flex; flex-direction: column; max-width: 820px; position: relative; text-align: center; z-index: 1; }
+  .tending-product__recall h2 { line-height: 1; text-wrap: auto; white-space: pre-line; }
+  .tending-product__recall-line { color: #5f5b54; font-size: 0.875rem; font-weight: 700; letter-spacing: 0.16em; line-height: 1.4; margin: 20px 0 0; text-transform: uppercase; }
+  .tending-product__cta { background: var(--color-inner-dusty-rose); border: 0; border-radius: 0; color: var(--color-text-primary); cursor: pointer; font-size: 0.9375rem; font-weight: 700; height: 56px; letter-spacing: 0.1em; margin-top: 20px; padding: 0 44px; text-transform: uppercase; }
+  .tending-product__cta:hover { background: var(--color-inner-dusty-rose-hover); color: var(--color-page-ivory); }
+
+  /* ---- mobile sticky bar ---- */
+  .tending-product__sticky { background: var(--ivory); border-top: 1px solid #e6e2db; bottom: 0; display: none; left: 0; padding: 10px 16px; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); position: fixed; right: 0; z-index: 60; }
+  .tending-product__sticky.is-visible { display: block; }
+  .tending-product__sticky-inner { align-items: center; display: flex; gap: 16px; justify-content: space-between; margin: 0 auto; max-width: 560px; }
+  .tending-product__sticky-price { font-family: var(--tending-serif); font-size: 1.25rem; font-style: italic; font-weight: 600; letter-spacing: 0.01em; line-height: 1.1; margin: 0; }
+  .tending-product__sticky-btn { background: var(--charcoal); border: 0; border-radius: 0; color: var(--ivory); cursor: pointer; font-size: 0.8125rem; font-weight: 700; height: 44px; letter-spacing: 0.08em; padding: 0 24px; text-transform: uppercase; }
+  .tending-product__sticky-btn:hover { background: #1f1e1c; }
+
+  /* ---- responsive ---- */
+  @media (min-width: 821px) {
+    .tending-product h1 { white-space: nowrap; }
+  }
+  @media (min-width: 821px) and (max-width: 1100px) {
+    .tending-product__form { column-gap: clamp(24px, 3.5vw, 40px); }
+    .tending-product h1 { font-size: clamp(1.375rem, 2.55vw, 2.75rem); }
+  }
+  @media (max-width: 820px) {
+    .tending-product__hero { padding: clamp(24px, 6vw, 32px) 24px; }
+    .tending-product__form { align-items: stretch; column-gap: 0; display: flex; flex-direction: column; }
+    .tending-product__col { display: contents; }
+    .tending-product__gallery { order: 1; }
+    .tending-product__text { order: 2; }
+    .tending-product__overview { order: 3; }
+    .tending-product__fieldset--color { order: 4; }
+    .tending-product__fieldset--bag { order: 5; }
+    .tending-product__fieldset--necklace { order: 6; }
+    .tending-product__gift-note { order: 7; }
+    .tending-product__summary { order: 8; }
+    .tending-product__qty-row { order: 9; }
+    .tending-product__atc { order: 10; }
+    .tending-product__form-errors { order: 11; }
+    .tending-product__main { aspect-ratio: 1 / 1; }
+    .tending-product__assurance { padding: 18px 24px; }
+    .tending-product__assurance ul { grid-template-columns: 1fr; }
+    .tending-product__assurance li { padding: 9px 0; }
+    .tending-product__assurance li + li { border-left: 0; border-top: 1px solid #b49390; }
+    .tending-product__assurance h3 { font-size: 0.75rem; letter-spacing: 0.12em; margin: 0 0 7px; }
+    .tending-product__assurance p { font-size: 0.75rem; line-height: 1.3; }
+    .tending-product__inside { gap: 24px; grid-template-columns: 1fr; padding: clamp(36px, 8vw, 48px) 24px 0; }
+    .tending-product__inside-head { grid-column: auto; margin-bottom: 0; }
+    .tending-product__inside-media { max-height: none; }
+    .tending-product__piece-thumb { height: 58px; width: 72px; }
+    .tending-product__duo { --tending-duo-media-h: clamp(150px, 40vw, 200px); }
+    .tending-product__duo, .tending-product__ready { gap: 28px 0; grid-template-columns: 1fr; padding: clamp(48px, 7vw, 64px) 24px 0; }
+    .tending-product__duo-col { padding: 24px; }
+    .tending-product__recall-band { padding: clamp(40px, 10vw, 48px) 24px; }
+    .tending-product__recall h2 { font-size: clamp(2.25rem, 9.5vw, 2.625rem); }
+    .tending-product__cards { grid-template-columns: 1fr; }
+    .tending-product__kept-grid { grid-template-columns: 1fr; }
+    .tending-product__ready-main { min-height: 0; }
+    .tending-product__ready-overlay { background: rgba(247, 243, 236, 0.8); padding: 24px; position: relative; }
+    .tending-product__ready-head, .tending-product__ready-body { max-width: none; }
+    .tending-product__ready-body p { font-size: 0.8125rem; }
+    .tending-product__accordion { display: block; }
+    .tending-product__ready .tending-product__qa-heading { margin-bottom: 20px; }
+    .tending-product__acc-btn { font-size: 0.8125rem; padding: 14px 0; }
+    .tending-product__acc-panel p { font-size: 0.8125rem; }
+    .tending-product__acc-item, .tending-product__acc-item h3 { display: block; }
+    .tending-product__acc-btn { padding: 14px 0; }
+    .tending-product__selects { grid-template-columns: 1fr; }
+    .tending-product__overview ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tending-product__summary { margin-top: 20px; }
+    .tending-product__thumb { height: 60px; width: 60px; }
+  }
+  @media (max-width: 600px) {
+    .tending-product__overview ul { gap: 12px 14px; }
+    .tending-product__overview svg { height: 20px; width: 20px; }
+    .tending-product__overview span { font-size: 0.75rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tending-product__thumb img, .tending-product__acc-icon { transition: none; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Tending product",
+  "settings": [
+    { "type": "header", "content": "Hero" },
+    { "type": "text", "id": "product_eyebrow", "label": "Eyebrow", "default": "First curated gift box" },
+    { "type": "textarea", "id": "product_subtitle", "label": "Short description", "default": "A complete gift, chosen to be used long after it is opened." },
+    { "type": "text", "id": "price_note", "label": "Price note", "default": "Introductory price · Regular price $69" },
+    { "type": "header", "content": "Gift set images by color" },
+    { "type": "image_picker", "id": "color_image_blush_pink", "label": "Blush Pink — full gift set image", "info": "Hero image shown while the Blush Pink color is selected. Leave empty to fall back to the first product image." },
+    { "type": "image_picker", "id": "color_image_powder_blue", "label": "Powder Blue — full gift set image", "info": "Hero image shown while the Powder Blue color is selected." },
+    { "type": "image_picker", "id": "color_image_soft_lilac", "label": "Soft Lilac — full gift set image", "info": "Hero image shown while the Soft Lilac color is selected." },
+    { "type": "image_picker", "id": "color_image_sage_green", "label": "Sage Green — full gift set image", "info": "Hero image shown while the Sage Green color is selected." },
+    { "type": "image_picker", "id": "color_image_butter_yellow", "label": "Butter Yellow — full gift set image", "info": "Hero image shown while the Butter Yellow color is selected." },
+    { "type": "header", "content": "Assurance bar" },
+    { "type": "text", "id": "assurance_1_title", "label": "Item 1 title", "default": "Personalized for her" },
+    { "type": "text", "id": "assurance_1_text", "label": "Item 1 text", "default": "Custom embroidery, initial and birth month" },
+    { "type": "text", "id": "assurance_2_title", "label": "Item 2 title", "default": "Personally tested" },
+    { "type": "text", "id": "assurance_2_text", "label": "Item 2 text", "default": "Each piece selected and used before release" },
+    { "type": "text", "id": "assurance_3_title", "label": "Item 3 title", "default": "Ready to give" },
+    { "type": "text", "id": "assurance_3_text", "label": "Item 3 text", "default": "Presented together in one coordinated gift box" },
+    { "type": "header", "content": "Inside the gift" },
+    { "type": "text", "id": "inside_eyebrow", "label": "Eyebrow", "default": "Inside the gift" },
+    { "type": "text", "id": "inside_heading", "label": "Heading", "default": "Six Pieces, One Complete Gesture." },
+    { "type": "image_picker", "id": "inside_image", "label": "Open gift box image" },
+    { "type": "text", "id": "inside_item_1_name", "label": "Item 1 name", "default": "Personalized Cosmetic Bag" },
+    { "type": "textarea", "id": "inside_item_1_desc", "label": "Item 1 description", "default": "Textured polyester seersucker, finished with custom embroidery." },
+    { "type": "text", "id": "inside_item_2_name", "label": "Item 2 name", "default": "Heart-Shaped Rose Quartz Gua Sha Tool" },
+    { "type": "textarea", "id": "inside_item_2_desc", "label": "Item 2 description", "default": "A smooth, heart-shaped rose quartz gua sha tool for a quiet daily ritual." },
+    { "type": "text", "id": "inside_item_3_name", "label": "Item 3 name", "default": "Birthstone Initial Necklace" },
+    { "type": "textarea", "id": "inside_item_3_desc", "label": "Item 3 description", "default": "An 18K gold-plated necklace personalized with her initial and birth month." },
+    { "type": "text", "id": "inside_item_4_name", "label": "Item 4 name", "default": "100% Mulberry Silk Eye Mask" },
+    { "type": "textarea", "id": "inside_item_4_desc", "label": "Item 4 description", "default": "22-momme mulberry silk with soft silk-cotton filling." },
+    { "type": "text", "id": "inside_item_5_name", "label": "Item 5 name", "default": "100% Mulberry Silk Scrunchie" },
+    { "type": "textarea", "id": "inside_item_5_desc", "label": "Item 5 description", "default": "19-momme mulberry silk, gentle on hair for everyday wear." },
+    { "type": "text", "id": "inside_item_6_name", "label": "Item 6 name", "default": "Drawstring Pouch" },
+    { "type": "textarea", "id": "inside_item_6_desc", "label": "Item 6 description", "default": "A soft drawstring pouch for storing the smaller pieces." },
+    { "type": "image_picker", "id": "inside_thumb_1", "label": "Item 1 thumbnail", "info": "Personalized Cosmetic Bag (r109 image round)" },
+    { "type": "image_picker", "id": "inside_thumb_2", "label": "Item 2 thumbnail", "info": "Rose Quartz Gua Sha Tool" },
+    { "type": "image_picker", "id": "inside_thumb_3", "label": "Item 3 thumbnail", "info": "Birthstone Initial Necklace" },
+    { "type": "image_picker", "id": "inside_thumb_4", "label": "Item 4 thumbnail", "info": "Silk Eye Mask" },
+    { "type": "image_picker", "id": "inside_thumb_5", "label": "Item 5 thumbnail", "info": "Silk Scrunchie" },
+    { "type": "image_picker", "id": "inside_thumb_6", "label": "Item 6 thumbnail", "info": "Drawstring Pouch" },
+    { "type": "header", "content": "Made personal" },
+    { "type": "text", "id": "personal_eyebrow", "label": "Eyebrow", "default": "Made personal" },
+    { "type": "text", "id": "personal_heading", "label": "Heading", "default": "Two Details Chosen Just for Her." },
+    { "type": "image_picker", "id": "personal_image_1", "label": "Embroidery detail image" },
+    { "type": "text", "id": "personal_card_1_name", "label": "Card 1 name", "default": "Personalized Cosmetic Bag" },
+    { "type": "textarea", "id": "personal_card_1_text", "label": "Card 1 text", "default": "Add her name or a meaningful word to make an everyday essential uniquely hers." },
+    { "type": "image_picker", "id": "personal_image_2", "label": "Necklace detail image" },
+    { "type": "text", "id": "personal_card_2_name", "label": "Card 2 name", "default": "Birthstone Initial Necklace" },
+    { "type": "textarea", "id": "personal_card_2_text", "label": "Card 2 text", "default": "Choose an initial and birth month for a meaningful, personal detail." },
+    { "type": "header", "content": "Chosen to be kept" },
+    { "type": "text", "id": "kept_eyebrow", "label": "Eyebrow", "default": "Chosen to be kept" },
+    { "type": "text", "id": "kept_heading", "label": "Heading", "default": "Beautiful for the Moment. Useful Long After." },
+    { "type": "image_picker", "id": "kept_image_1", "label": "Tested in real life image" },
+    { "type": "text", "id": "kept_unit_1_title", "label": "Unit 1 title", "default": "Tested in Real Life" },
+    { "type": "textarea", "id": "kept_unit_1_text", "label": "Unit 1 text", "default": "Each piece is personally tested for quality, comfort and everyday use." },
+    { "type": "text", "id": "kept_unit_2_title", "label": "Unit 2 title", "default": "Materials That Feel Good" },
+    { "type": "image_picker", "id": "kept_image_2", "label": "Materials close-up image" },
+    { "type": "text", "id": "kept_material_1", "label": "Material line 1", "default": "100% mulberry silk — eye mask and scrunchie" },
+    { "type": "text", "id": "kept_material_3", "label": "Material line 2", "default": "Rose quartz — heart-shaped gua sha tool" },
+    { "type": "image_picker", "id": "kept_image_3", "label": "Made for everyday use image" },
+    { "type": "text", "id": "kept_unit_3_title", "label": "Unit 3 title", "default": "Made for Everyday Use" },
+    { "type": "textarea", "id": "kept_unit_3_text", "label": "Unit 3 text", "default": "Thoughtfully selected to fit into her daily routine—at home, while traveling and long after the occasion." },
+    { "type": "header", "content": "Ready to give" },
+    { "type": "text", "id": "ready_eyebrow", "label": "Eyebrow", "default": "Ready to give" },
+    { "type": "text", "id": "ready_heading", "label": "Heading", "default": "Arriving as a Complete Gesture." },
+    { "type": "image_picker", "id": "ready_image", "label": "Packaged gift box image" },
+    { "type": "textarea", "id": "ready_paragraph_1", "label": "Paragraph 1", "default": "All six pieces are arranged together in one coordinated gift box, with individual protective packaging where needed." },
+    { "type": "textarea", "id": "ready_paragraph_2", "label": "Paragraph 2", "default": "No extra wrapping is required—it arrives ready to give." },
+    { "type": "header", "content": "Birthstone colors" },
+    { "type": "text", "id": "birthstone_1", "label": "January", "default": "January — Garnet" },
+    { "type": "text", "id": "birthstone_2", "label": "February", "default": "February — Amethyst" },
+    { "type": "text", "id": "birthstone_3", "label": "March", "default": "March — Aquamarine" },
+    { "type": "text", "id": "birthstone_4", "label": "April", "default": "April — Diamond" },
+    { "type": "text", "id": "birthstone_5", "label": "May", "default": "May — Emerald" },
+    { "type": "text", "id": "birthstone_6", "label": "June", "default": "June — Alexandrite", "info": "Stone name pending supplier confirmation." },
+    { "type": "text", "id": "birthstone_7", "label": "July", "default": "July — Ruby" },
+    { "type": "text", "id": "birthstone_8", "label": "August", "default": "August — Peridot" },
+    { "type": "text", "id": "birthstone_9", "label": "September", "default": "September — Sapphire" },
+    { "type": "text", "id": "birthstone_10", "label": "October", "default": "October — Pink Tourmaline", "info": "Stone name pending supplier confirmation." },
+    { "type": "text", "id": "birthstone_11", "label": "November", "default": "November — Citrine" },
+    { "type": "text", "id": "birthstone_12", "label": "December", "default": "December — Blue Topaz", "info": "Stone name pending supplier confirmation." },
+    { "type": "header", "content": "Closing recall" },
+    { "type": "textarea", "id": "recall_heading", "label": "Heading", "default": "A Gift Chosen for the Moment—\nand for What Comes After." },
+    { "type": "text", "id": "recall_line", "label": "Line below the heading", "default": "The First Tending Gift Box · $59 Introductory Price" },
+    { "type": "image_picker", "id": "recall_image", "label": "Background image" },
+    { "type": "text", "id": "recall_button", "label": "Button label", "default": "Choose your gift" },
+    { "type": "header", "content": "Gift note" },
+    { "type": "range", "id": "gift_note_max", "label": "Gift note character limit", "min": 50, "max": 550, "step": 5, "default": 255 }
+  ],
+  "presets": [{ "name": "Tending product" }]
+}
+{% endschema %}

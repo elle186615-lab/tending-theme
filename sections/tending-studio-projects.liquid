@@ -1,0 +1,162 @@
+{% comment %}
+  Tending Studio lower page (r68b, r83) — internal section, never edited directly.
+
+  Renders the lower bands of the Studio page (How Studio works + philosophy +
+  newsletter) through snippets/tending-studio-content.liquid, using THIS
+  section's settings. Sits below the new Studio Collections section in
+  templates/page.json, so the live /pages/studio order is:
+  hero -> Made for You band -> Studio Collections -> How -> philosophy ->
+  newsletter.
+
+  r83: the old locally scoped studio_project blocks are gone — the Studio
+  Projects card list was replaced by the collection-driven Studio
+  Collections section (tending-studio-collections.liquid). The block schema
+  was removed with it so the Theme Editor no longer offers the old list.
+
+  Self-guarding: renders only on the Studio page handles, so every other
+  page that uses templates/page.json (the default page template) is
+  untouched.
+{% endcomment %}
+
+{% if page.handle == 'studio' or page.handle == 'tending-studio' %}
+  {% render 'tending-studio-content', settings: section.settings, bands: 'bottom' %}
+{% endif %}
+
+{% schema %}
+{
+  "name": "Tending Studio lower page",
+  "class": "section-wrapper",
+  "disabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "How Studio Works"
+    },
+    {
+      "type": "text",
+      "id": "how_title",
+      "label": "Heading",
+      "default": "How Studio Works"
+    },
+    {
+      "type": "text",
+      "id": "how_step1_title",
+      "label": "Step 1 title",
+      "default": "Choose a project"
+    },
+    {
+      "type": "textarea",
+      "id": "how_step1_desc",
+      "label": "Step 1 description",
+      "default": "Find a single design, a curated set or a complete collection."
+    },
+    {
+      "type": "text",
+      "id": "how_step2_title",
+      "label": "Step 2 title",
+      "default": "See what is available"
+    },
+    {
+      "type": "textarea",
+      "id": "how_step2_desc",
+      "label": "Step 2 description",
+      "default": "Each project offers only the formats that make sense for it."
+    },
+    {
+      "type": "text",
+      "id": "how_step3_title",
+      "label": "Step 3 title",
+      "default": "Make it or keep it"
+    },
+    {
+      "type": "textarea",
+      "id": "how_step3_desc",
+      "label": "Step 3 description",
+      "default": "Follow the pattern, begin with a prepared kit, or choose the finished work."
+    },
+    {
+      "type": "header",
+      "content": "Philosophy"
+    },
+    {
+      "type": "image_picker",
+      "id": "philosophy_image_1",
+      "label": "Image 1 (left)"
+    },
+    {
+      "type": "image_picker",
+      "id": "philosophy_image_2",
+      "label": "Image 2 (right)"
+    },
+    {
+      "type": "text",
+      "id": "philosophy_title",
+      "label": "Heading",
+      "default": "Making changes the way we value things."
+    },
+    {
+      "type": "textarea",
+      "id": "philosophy_body",
+      "label": "Body",
+      "default": "When we understand the time, materials and judgment behind an object, we begin to see it differently. Tending Studio exists to bring that process a little closer—whether you make the piece yourself or choose one made with care."
+    },
+    {
+      "type": "url",
+      "id": "philosophy_link",
+      "label": "Article link"
+    },
+    {
+      "type": "text",
+      "id": "philosophy_link_label",
+      "label": "Article link label",
+      "default": "Read: The Hands Behind the Gift"
+    },
+    {
+      "type": "header",
+      "content": "Newsletter"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_heading",
+      "label": "Heading",
+      "default": "A new project, now and then."
+    },
+    {
+      "type": "textarea",
+      "id": "newsletter_description",
+      "label": "Description",
+      "default": "Occasional tutorials, studio notes and new pieces—shared when there is something worth making."
+    },
+    {
+      "type": "text",
+      "id": "newsletter_note",
+      "label": "Note",
+      "default": "No noise. Just considered notes from Tending."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Subscribe"
+    },
+    {
+      "type": "header",
+      "content": "Newsletter background (r114v2)"
+    },
+    {
+      "type": "image_picker",
+      "id": "newsletter_bg_image",
+      "label": "Desktop background image",
+      "info": "Photo background for the existing bottom newsletter block (2400 x 1000 recommended). Leave empty to keep the solid blush background."
+    },
+    {
+      "type": "image_picker",
+      "id": "newsletter_bg_image_mobile",
+      "label": "Mobile background image",
+      "info": "Used on screens up to 749px (1000 x 1250 recommended). Falls back to the desktop image when empty."
+    }
+  ]
+}
+{% endschema %}

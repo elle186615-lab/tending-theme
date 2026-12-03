@@ -1,0 +1,106 @@
+{% comment %}
+  Tending closing CTA content (r112 section, r114 snippet) — the reusable
+  full-width closing banner, one implementation for every host:
+
+    * sections/tending-closing-cta.liquid renders it with the section's own
+      settings (standalone, unused templates can adopt it later).
+    * the Studio lower bands render it right before the newsletter with the
+      studio-projects section's cta_* settings (r114).
+    * the Journal page renders it right before the newsletter with the
+      journal_cta_* settings (r114).
+
+  Visual language mirrors the approved Gifts recall banner on the gift box
+  PDP (absolute cover image, centered copy band, dusty-rose button).
+  No full-image mask is applied when cta_overlay is 'none'; the text block
+  carries only a very soft text-shadow for local contrast (Elle, r113/114).
+{% endcomment %}
+
+{%- liquid
+  if cta_alignment == 'left'
+    assign tcc_align_items = 'flex-start'
+  elsif cta_alignment == 'right'
+    assign tcc_align_items = 'flex-end'
+  else
+    assign tcc_align_items = 'center'
+  endif
+  if cta_image != blank and cta_image.alt == blank
+    capture tcc_alt
+      echo cta_heading | default: 'Tending'
+    endcapture
+  else
+    assign tcc_alt = cta_image.alt
+  endif
+-%}
+
+<section
+  class="tcc"
+  aria-label="{{ cta_heading | default: 'Continue with Tending' | escape }}"
+  style="--tcc-min-h: {{ cta_min_height }}px; --tcc-align: {{ cta_alignment }}; --tcc-align-items: {{ tcc_align_items }}; --tcc-pad-top: {{ cta_pad_top }}px; --tcc-pad-bottom: {{ cta_pad_bottom }}px;"
+>
+  <div class="tcc__band">
+    {% if cta_image != blank %}
+      <picture class="tcc__media">
+        {% if cta_mobile_image != blank %}
+          <source
+            media="(max-width: 749px)"
+            srcset="{{ cta_mobile_image | image_url: width: 600 }} 600w, {{ cta_mobile_image | image_url: width: 900 }} 900w, {{ cta_mobile_image | image_url: width: 1200 }} 1200w"
+          >
+        {% endif %}
+        {{ cta_image | image_url: width: 2400 | image_tag: class: 'tcc__img', widths: '900, 1200, 1600, 2000, 2400', sizes: '100vw', loading: 'lazy', decoding: 'async', alt: tcc_alt }}
+      </picture>
+    {% else %}
+      <div class="tcc__placeholder" role="img" aria-label="Closing banner image placeholder">
+        <span>Closing banner image</span>
+      </div>
+    {% endif %}
+    {% if cta_overlay != 'none' %}
+      <div class="tcc__wash tcc__wash--{{ cta_overlay }} tcc__wash--text-{{ cta_text_color }}" aria-hidden="true"></div>
+    {% endif %}
+    <div class="tcc__inner tcc__inner--{{ cta_text_color }}">
+      {% if cta_eyebrow != blank %}
+        <p class="tcc__eyebrow">{{ cta_eyebrow }}</p>
+      {% endif %}
+      {% if cta_heading != blank %}
+        <h2 class="tcc__heading">{{ cta_heading }}</h2>
+      {% endif %}
+      {% if cta_subheading != blank %}
+        <p class="tcc__subheading">{{ cta_subheading }}</p>
+      {% endif %}
+      {% if cta_button_label != blank %}
+        {% if cta_button_link != blank %}
+          <a class="tcc__btn" href="{{ cta_button_link }}">{{ cta_button_label }}</a>
+        {% else %}
+          <span class="tcc__btn">{{ cta_button_label }}</span>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<style>
+  .tcc { --tcc-blush: #f4e9e7; --tcc-rose: #c7a3a0; --tcc-rose-hover: #9e5a54; --tcc-ink: #2b2a28; --tcc-ivory: #f7f3ec; padding: var(--tcc-pad-top, 0) 0 var(--tcc-pad-bottom, 0); }
+  .tcc__band { align-items: center; background: var(--tcc-blush); display: flex; justify-content: center; min-height: var(--tcc-min-h, 320px); overflow: hidden; padding: clamp(56px, 6vw, 84px) clamp(24px, 6vw, 90px); position: relative; }
+  .tcc__media, .tcc__img { inset: 0; height: 100%; position: absolute; width: 100%; }
+  .tcc__img { display: block; object-fit: cover; object-position: center; }
+  .tcc__placeholder { align-items: center; background: linear-gradient(135deg, #f4e9e7 0%, #ead9d3 55%, #f0e4de 100%); display: flex; inset: 0; justify-content: center; position: absolute; }
+  .tcc__placeholder span { border: 1px dashed rgba(43, 42, 40, 0.28); color: rgba(43, 42, 40, 0.55); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.16em; padding: 14px 22px; text-transform: uppercase; }
+  .tcc__wash { inset: 0; pointer-events: none; position: absolute; }
+  .tcc__wash--soft.tcc__wash--text-dark { background: rgba(247, 243, 236, 0.34); }
+  .tcc__wash--strong.tcc__wash--text-dark { background: rgba(247, 243, 236, 0.58); }
+  .tcc__wash--soft.tcc__wash--text-light { background: rgba(43, 42, 40, 0.30); }
+  .tcc__wash--strong.tcc__wash--text-light { background: rgba(43, 42, 40, 0.55); }
+  .tcc__inner { align-items: var(--tcc-align-items, center); display: flex; flex-direction: column; max-width: 860px; position: relative; text-align: var(--tcc-align, center); z-index: 1; }
+  .tcc__inner--dark { color: var(--tcc-ink); text-shadow: 0 1px 14px rgba(247, 243, 236, 0.5); }
+  .tcc__inner--light { color: var(--tcc-ivory); text-shadow: 0 1px 16px rgba(43, 42, 40, 0.45); }
+  .tcc__eyebrow { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.16em; margin: 0 0 16px; text-transform: uppercase; }
+  .tcc__heading { font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; font-size: clamp(1.875rem, 3.4vw, 3.25rem); font-style: italic; font-weight: 600; letter-spacing: 0.01em; line-height: 1.08; margin: 0; text-wrap: balance; white-space: pre-line; }
+  .tcc__subheading { font-size: clamp(0.9rem, 1.15vw, 1.05rem); letter-spacing: 0.08em; line-height: 1.6; margin: 18px 0 0; max-width: 34em; }
+  .tcc__btn { background: var(--tcc-rose); border: 0; border-radius: 0; color: var(--tcc-ink); display: inline-block; font-size: 0.9375rem; font-weight: 700; height: 56px; letter-spacing: 0.1em; line-height: 56px; margin-top: 28px; padding: 0 44px; text-decoration: none; text-transform: uppercase; transition: background 180ms ease, color 180ms ease; }
+  a.tcc__btn:hover, a.tcc__btn:focus-visible { background: var(--tcc-rose-hover); color: var(--tcc-ivory); }
+  a.tcc__btn:focus-visible { outline: 2px solid var(--tcc-ink); outline-offset: 2px; }
+  @media (max-width: 749px) {
+    .tcc__band { min-height: max(var(--tcc-min-h, 320px), 420px); padding: clamp(48px, 12vw, 64px) 24px; }
+    .tcc__heading { font-size: clamp(1.75rem, 7.6vw, 2.4rem); }
+    .tcc__btn { height: 52px; line-height: 52px; margin-top: 24px; padding: 0 32px; }
+  }
+</style>

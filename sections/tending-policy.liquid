@@ -1,0 +1,597 @@
+{% comment %}
+  Tending Policy layer — unified design for the native Shopify policy pages
+  (/policies/privacy-policy, /policies/terms-of-service, /policies/refund-policy).
+
+  Architecture note: this engine has no `policy` template type (a templates/policy
+  file is never routed — Shopify always renders its built-in shopify-policy
+  container into content_for_layout). So this section is rendered statically from
+  layout/theme.liquid on policy pages, and its script moves the built-in container
+  (the official, admin-editable body from Settings > Policies) into the body slot
+  below. The legal text is never copied, rewritten or hardcoded here, and admin
+  updates flow through automatically. All supporting copy (hero line, At a glance,
+  contact card, last-updated line) lives in the global "Policy pages" theme
+  settings group (config/settings_schema.json) — editable, empty = hidden, so
+  nothing is ever invented.
+{% endcomment %}
+
+{% assign policy_eyebrow = settings.policy_eyebrow | default: 'Legal & Policies' %}
+{% assign policy_last_updated = settings.policy_last_updated | default: '' %}
+{% assign policy_digital_note = '' %}
+
+{% case request.path %}
+  {% when '/policies/privacy-policy' %}
+    {% assign policy_hero = settings.policy_hero_privacy | default: 'How we collect, use, and protect your information when you shop with Tending.' %}
+    {% assign policy_glance = settings.policy_glance_privacy | default: 'This policy explains what information we collect, how we use it, and the choices available to you.' %}
+    {% assign policy_contact_title = settings.policy_contact_title_privacy | default: 'Have a privacy question?' %}
+  {% when '/policies/terms-of-service' %}
+    {% assign policy_hero = settings.policy_hero_terms | default: 'The rules that apply when you use our website or shop with Tending.' %}
+    {% assign policy_glance = settings.policy_glance_terms | default: 'These terms explain the rules that apply when you use our website or shop with Tending.' %}
+    {% assign policy_contact_title = settings.policy_contact_title_terms | default: 'Questions about these terms?' %}
+  {% when '/policies/refund-policy' %}
+    {% assign policy_hero = settings.policy_hero_refund | default: 'How cancellations, replacements, returns and refunds work when you shop with Tending.' %}
+    {% assign policy_glance = settings.policy_glance_refund | default: 'This policy explains when cancellations, replacements, returns, or refunds may be available.' %}
+    {% assign policy_contact_title = settings.policy_contact_title_refund | default: 'Questions about refunds?' %}
+    {% assign policy_digital_note = settings.policy_digital_note_refund | default: '' %}
+  {% else %}
+    {% comment %} Any other native policy the merchant creates later: no confirmed copy, so the optional blocks stay hidden. {% endcomment %}
+    {% assign policy_hero = '' %}
+    {% assign policy_glance = '' %}
+    {% assign policy_contact_title = 'Have a question?' %}
+{% endcase %}
+
+{% assign policy_contact_body = settings.policy_contact_body | default: 'We’re here to help. Reach out and we’ll get back to you as soon as we can.' %}
+{% assign policy_contact_email = settings.policy_contact_email | default: '' %}
+{% assign policy_contact_btn_text = settings.policy_contact_btn_text | default: 'Contact us' %}
+{% assign policy_contact_btn_url = settings.policy_contact_btn_url | default: '/pages/contact' %}
+
+<style>
+  html { scroll-behavior: smooth; }
+  .page-wrapper { scroll-behavior: smooth; }
+  .tending-policy {
+    --tending-serif: 'Tending Serif', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    background: var(--color-page-ivory);
+    color: var(--color-text-primary);
+    font-family: var(--font-body--family);
+  }
+  .tending-policy *, .tending-policy *::before, .tending-policy *::after { box-sizing: border-box; }
+  .tending-policy :focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 2px; }
+
+  /* The built-in policy container starts below this section in the DOM and is
+     moved into the body slot by the script. Hide it in place until moved so the
+     page never shows it twice; if the script never runs (no JS) it stays visible
+     and the page degrades to the plain native layout. */
+  .tending-policy-js main > .shopify-policy__container { display: none; }
+
+  /* ---- compact hero ----
+     r46: hero reuses the contact card's blush-surface token (the established
+     mid-tier brand pink) instead of the lightest blush-light, so the hero reads
+     as the top of the page hierarchy while At a glance below keeps the lighter
+     tier. Same token as the contact card — no new color introduced. */
+  .tending-policy__hero {
+    background: var(--color-inner-blush-surface);
+    border-bottom: 1px solid var(--color-border-soft);
+    padding: clamp(40px, 4.5vw, 60px) clamp(24px, 6vw, 90px) clamp(36px, 4vw, 52px);
+    text-align: center;
+  }
+  .tending-policy__hero-inner { margin-inline: auto; max-width: 720px; }
+  .tending-policy .tending-policy__eyebrow {
+    color: var(--color-inner-dusty-rose-hover);
+    font-size: clamp(0.875rem, 1vw, 1rem);
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    line-height: 1.3;
+    margin: 0 0 10px;
+    text-transform: uppercase;
+  }
+  .tending-policy h1 {
+    font-family: var(--tending-serif);
+    font-size: clamp(2.125rem, 3.4vw, 2.75rem);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.08;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .tending-policy .tending-policy__hero-desc {
+    color: var(--color-text-secondary);
+    font-size: 1rem;
+    line-height: 1.6;
+    margin: 12px auto 0;
+    max-width: 620px;
+  }
+  .tending-policy .tending-policy__updated {
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+    margin: 10px auto 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---- toc + body layout ----
+     r44: container 1240px -> 1360px so the right column lands in the ~900-960px
+     band at 1440+ viewports (content = 1360-120 padding = 1240; right column =
+     1240 x (1 - 19% toc - 5.5% gap) = ~936px). The TOC keeps its 19% share and
+     the gap stays 5.5%; below 1360px the container tracks the viewport exactly
+     as before, so tablet/mobile behavior is unchanged. */
+  .tending-policy__layout {
+    align-items: start;
+    column-gap: 5.5%;
+    display: grid;
+    grid-template-columns: 19% minmax(0, 1fr);
+    margin: 0 auto;
+    max-width: 1360px;
+    padding: clamp(40px, 4.5vw, 56px) clamp(24px, 5vw, 60px) clamp(56px, 6vw, 72px);
+  }
+  .tending-policy__toc { position: sticky; top: 96px; }
+  .tending-policy__toc-title,
+  .tending-policy__others-title,
+  .tending-policy__glance-title {
+    color: var(--color-inner-dusty-rose-hover);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    line-height: 1.4;
+    margin: 0 0 10px;
+    text-transform: uppercase;
+  }
+  .tending-policy__toc ul { display: flex; flex-direction: column; gap: 2px; list-style: none; margin: 0; padding: 0; }
+  .tending-policy__toc a {
+    border-left: 2px solid transparent;
+    color: var(--color-text-secondary);
+    display: block;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    padding: 6px 12px;
+    text-decoration: none;
+  }
+  .tending-policy__toc a:hover { color: var(--color-text-primary); }
+  .tending-policy__toc a.tending-policy__is-active { border-left-color: var(--color-inner-dusty-rose); color: var(--color-text-primary); font-weight: 600; }
+  .tending-policy__toc li.tending-policy__toc-li--sub a { font-size: 0.875rem; padding-left: 26px; }
+
+  /* ---- mobile "On this page" jump control (hidden on desktop) ---- */
+  .tending-policy__jump { display: none; }
+  @media (max-width: 820px) {
+    .tending-policy__jump { background: var(--color-page-ivory); border: 1px solid var(--color-border-soft); border-radius: 12px; display: block; margin: 0 0 24px; }
+    .tending-policy__jump-btn {
+      align-items: center;
+      background: none;
+      border: 0;
+      color: var(--color-text-primary);
+      cursor: pointer;
+      display: flex;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      justify-content: space-between;
+      letter-spacing: 0.04em;
+      line-height: 1.4;
+      padding: 15px 18px;
+      text-align: left;
+      width: 100%;
+    }
+    .tending-policy__jump-btn svg { color: var(--color-inner-dusty-rose-hover); flex: 0 0 auto; height: 16px; margin-left: 12px; transition: transform 0.2s ease; width: 16px; }
+    .tending-policy__jump-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .tending-policy__jump-panel { border-top: 1px solid var(--color-border-soft); padding: 8px 10px 12px; }
+    .tending-policy__jump-panel ul { display: flex; flex-direction: column; gap: 2px; list-style: none; margin: 0; padding: 0; }
+    .tending-policy__jump-panel a {
+      border-left: 2px solid transparent;
+      color: var(--color-text-secondary);
+      display: block;
+      font-size: 0.9375rem;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+      padding: 9px 12px;
+      text-decoration: none;
+    }
+    .tending-policy__jump-panel a:hover { color: var(--color-text-primary); }
+    .tending-policy__jump-panel li.tending-policy__toc-li--sub a { padding-left: 26px; }
+  }
+
+  /* ---- right column ---- */
+  .tending-policy__content { min-width: 0; }
+
+  .tending-policy__glance {
+    /* r48b: the card now carries the dusty-rose fill itself — the exact same
+       token as the Contact us button below (solid #c7a3a0), matching the
+       assurance belt on Shipping & Returns. The 1px border keeps the same
+       tone and blends into the fill; radius/padding/fonts untouched. */
+    background: var(--color-inner-dusty-rose);
+    border: 1px solid var(--color-inner-dusty-rose);
+    border-radius: 14px;
+    margin: 0 0 clamp(28px, 3vw, 36px);
+    padding: clamp(20px, 2.4vw, 28px) clamp(20px, 2.8vw, 32px);
+  }
+  .tending-policy__glance p {
+    color: var(--color-text-primary);
+    font-size: clamp(0.9375rem, 0.9vw, 1rem);
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  /* ---- official policy body (the built-in container, moved here by JS) ----
+     r44: no max-width — the body spans the full right column so the glance
+     card, body, contact card and other-policies list all share one width.
+     Shopify's built-in policy stylesheet (platform-injected on /policies/*
+     pages, not a theme asset) caps .shopify-policy__container at 65ch
+     (~574px at 14px) and centers it — cleared here or the wider column is
+     wasted. Its 20px side padding is kept so body text aligns with the
+     card insets. */
+  .tending-policy__body-slot { overflow-wrap: break-word; }
+  .tending-policy__body-slot .shopify-policy__container { padding-block: 0; max-width: none; }
+  .tending-policy__body-slot .shopify-policy__title { display: none; }
+  /* Scoped via .rte so these win over the base.css built-in policy typography. */
+  .tending-policy__body-slot .rte h2 {
+    border-top: 1px solid var(--color-border-soft);
+    font-size: clamp(1.25rem, 1.5vw, 1.5rem);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.25;
+    margin: clamp(32px, 3.5vw, 44px) 0 14px;
+    padding-top: clamp(24px, 2.6vw, 32px);
+    scroll-margin-top: 104px;
+    text-wrap: balance;
+  }
+  .tending-policy__body-slot .rte h3 {
+    font-size: clamp(1.0625rem, 1.1vw, 1.125rem);
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 24px 0 10px;
+    scroll-margin-top: 104px;
+    text-wrap: balance;
+  }
+  .tending-policy__body-slot .rte p {
+    font-size: clamp(0.9375rem, 0.9vw, 1rem);
+    line-height: 1.7;
+    margin: 0;
+  }
+  .tending-policy__body-slot .rte p + p { margin-top: 12px; }
+  .tending-policy__body-slot .rte ul, .tending-policy__body-slot .rte ol { margin: 12px 0 0; padding-left: 1.5em; }
+  .tending-policy__body-slot .rte li {
+    font-size: clamp(0.9375rem, 0.9vw, 1rem);
+    line-height: 1.7;
+    margin: 0;
+  }
+  .tending-policy__body-slot .rte li + li { margin-top: 8px; }
+  .tending-policy__body-slot .rte a {
+    color: var(--color-inner-dusty-rose-hover);
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .tending-policy__body-slot .rte a:hover { color: var(--color-text-primary); }
+  .tending-policy__body-slot .rte blockquote {
+    border-left: 2px solid var(--color-inner-dusty-rose);
+    color: var(--color-text-secondary);
+    margin: 16px 0 0;
+    padding-left: 16px;
+  }
+  .tending-policy__body-slot .rte hr { border: 0; border-top: 1px solid var(--color-border-soft); margin: 28px 0; }
+
+  /* ---- digital products entry (Refund Policy only) ----
+     A reserved pointer to the Digital Pattern & Use Policy that lives on
+     each digital product page. Copy comes from the "Policy pages" theme
+     settings group; empty = the whole band hides. It deliberately does
+     not restate or rewrite the refund terms. */
+  .tending-policy__digital {
+    background: var(--color-inner-blush-light);
+    border: 1px solid var(--color-border-soft);
+    border-radius: 14px;
+    margin-top: clamp(28px, 3vw, 36px);
+    padding: clamp(18px, 2.2vw, 24px) clamp(20px, 2.6vw, 28px);
+  }
+  .tending-policy__digital-title {
+    color: var(--color-inner-dusty-rose-hover);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    line-height: 1.4;
+    margin: 0 0 8px;
+    text-transform: uppercase;
+  }
+  .tending-policy__digital-text {
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  /* ---- contact card ---- */
+  .tending-policy__contact {
+    background: var(--color-inner-blush-surface);
+    border-radius: 14px;
+    margin-top: clamp(36px, 4vw, 48px);
+    padding: clamp(24px, 2.8vw, 32px) clamp(24px, 3vw, 36px);
+  }
+  .tending-policy__contact h2 {
+    font-family: var(--tending-serif);
+    font-size: clamp(1.375rem, 1.7vw, 1.625rem);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.15;
+    margin: 0 0 8px;
+    text-wrap: balance;
+  }
+  .tending-policy__contact p {
+    color: var(--color-text-primary);
+    font-size: clamp(0.9375rem, 0.9vw, 1rem);
+    line-height: 1.6;
+    margin: 0;
+    max-width: 56ch;
+  }
+  .tending-policy__contact-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    margin-top: 18px;
+  }
+  .tending-policy__contact-btn {
+    align-items: center;
+    background: var(--color-inner-dusty-rose);
+    border: 0;
+    color: var(--color-text-primary);
+    display: inline-flex;
+    font-size: 0.875rem;
+    font-weight: 700;
+    justify-content: center;
+    letter-spacing: 0.1em;
+    min-height: 46px;
+    padding: 0 28px;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .tending-policy__contact-btn:hover { background: var(--color-inner-dusty-rose-hover); color: var(--color-page-ivory); }
+  .tending-policy__contact-email {
+    color: var(--color-inner-dusty-rose-hover);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    text-underline-offset: 3px;
+  }
+
+  /* ---- other policies ---- */
+  .tending-policy__others {
+    border-top: 1px solid var(--color-border-soft);
+    margin-top: clamp(40px, 4.5vw, 52px);
+    padding-top: 24px;
+  }
+  .tending-policy__others ul { display: flex; flex-direction: column; gap: 10px; list-style: none; margin: 0; padding: 0; }
+  .tending-policy__others a {
+    align-items: center;
+    background: var(--color-page-ivory);
+    border: 1px solid var(--color-border-soft);
+    border-radius: 10px;
+    color: var(--color-text-primary);
+    display: flex;
+    font-size: clamp(0.9375rem, 0.9vw, 1rem);
+    font-weight: 600;
+    justify-content: space-between;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    padding: 14px 18px;
+    text-decoration: none;
+  }
+  .tending-policy__others a:hover { background: var(--color-inner-blush-light); border-color: var(--color-inner-dusty-rose); }
+  .tending-policy__others a span { color: var(--color-inner-dusty-rose-hover); flex: 0 0 auto; margin-left: 16px; }
+
+  /* ---- mobile ---- */
+  @media (max-width: 820px) {
+    .tending-policy__hero { padding: clamp(36px, 9vw, 44px) 24px clamp(28px, 7vw, 36px); }
+    .tending-policy h1 { font-size: clamp(1.875rem, 8.5vw, 2.25rem); }
+    .tending-policy__layout { grid-template-columns: minmax(0, 1fr); padding: clamp(32px, 8vw, 40px) 24px clamp(48px, 12vw, 56px); }
+    .tending-policy__toc { display: none; }
+    .tending-policy__body-slot .rte h2, .tending-policy__body-slot .rte h3 { scroll-margin-top: 88px; }
+    .tending-policy__body-slot .rte p, .tending-policy__body-slot .rte li { line-height: 1.65; }
+    .tending-policy__contact-btn { width: 100%; }
+  }
+</style>
+
+<div class="tending-policy" data-tending-policy>
+  <div class="tending-policy__hero">
+    <div class="tending-policy__hero-inner">
+      <p class="tending-policy__eyebrow">{{ policy_eyebrow }}</p>
+      {% comment %}
+        This engine keeps the `policy` object inside its built-in renderer — the
+        theme's Liquid scope has no policy title to print. The h1 below starts
+        hidden and the script copies the title text from the built-in container
+        (the same admin-editable title) before unhiding it. Without JS the empty
+        h1 stays hidden and the native title below remains the page's h1.
+      {% endcomment %}
+      <h1 class="tending-policy__title" data-tending-policy-title hidden></h1>
+      {% if policy_hero != blank %}
+        <p class="tending-policy__hero-desc">{{ policy_hero }}</p>
+      {% endif %}
+      {% if policy_last_updated != blank %}
+        <p class="tending-policy__updated">Last updated: {{ policy_last_updated }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="tending-policy__layout">
+    <nav class="tending-policy__toc" aria-label="Policy sections">
+      <p class="tending-policy__toc-title">On this page</p>
+      <ul class="tending-policy__toc-list"></ul>
+    </nav>
+
+    <div class="tending-policy__content">
+      <div class="tending-policy__jump">
+        <button type="button" class="tending-policy__jump-btn" id="tending-policy-jump-btn" aria-expanded="false" aria-controls="tending-policy-jump-panel">
+          On this page
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+            <path d="m4 6 4 4 4-4" />
+          </svg>
+        </button>
+        <div class="tending-policy__jump-panel" id="tending-policy-jump-panel" hidden>
+          <ul class="tending-policy__toc-list"></ul>
+        </div>
+      </div>
+
+      {% if policy_glance != blank %}
+        <div class="tending-policy__glance">
+          <p class="tending-policy__glance-title">At a glance</p>
+          <p>{{ policy_glance }}</p>
+        </div>
+      {% endif %}
+
+      <div class="tending-policy__body-slot" data-tending-policy-body-slot></div>
+
+      {% if policy_digital_note != blank %}
+        <aside class="tending-policy__digital" aria-label="Digital products">
+          <p class="tending-policy__digital-title">Digital products</p>
+          <p class="tending-policy__digital-text">{{ policy_digital_note }}</p>
+        </aside>
+      {% endif %}
+
+      <div class="tending-policy__contact">
+        <h2>{{ policy_contact_title }}</h2>
+        <p>{{ policy_contact_body }}</p>
+        <div class="tending-policy__contact-actions">
+          <a class="tending-policy__contact-btn" href="{{ policy_contact_btn_url }}">{{ policy_contact_btn_text }}</a>
+          {% if policy_contact_email != blank %}
+            <a class="tending-policy__contact-email" href="mailto:{{ policy_contact_email }}">{{ policy_contact_email }}</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <nav class="tending-policy__others" aria-label="Other policies">
+        <p class="tending-policy__others-title">Other policies</p>
+        <ul>
+          {% unless request.path == '/policies/privacy-policy' %}
+            <li><a href="/policies/privacy-policy">Privacy Policy<span aria-hidden="true">→</span></a></li>
+          {% endunless %}
+          {% unless request.path == '/policies/terms-of-service' %}
+            <li><a href="/policies/terms-of-service">Terms of Service<span aria-hidden="true">→</span></a></li>
+          {% endunless %}
+          {% unless request.path == '/policies/refund-policy' %}
+            <li><a href="/policies/refund-policy">Refund Policy<span aria-hidden="true">→</span></a></li>
+          {% endunless %}
+        </ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    // Flag the page as JS-enhanced BEFORE the built-in container is parsed, so it
+    // is hidden in place (CSS) from first paint and never shown twice. If the
+    // script fails or no container exists, the flag is removed and the native
+    // layout stays fully visible.
+    document.documentElement.classList.add('tending-policy-js');
+
+    var init = function () {
+      var layer = document.querySelector('.tending-policy[data-tending-policy]');
+      var slot = document.querySelector('.tending-policy__body-slot');
+      var container = document.querySelector('main > .shopify-policy__container');
+      if (!layer || !slot || !container) {
+        document.documentElement.classList.remove('tending-policy-js');
+        if (layer) layer.remove();
+        return;
+      }
+      slot.appendChild(container);
+
+      // Copy the admin-editable policy title from the built-in container into
+      // the hero h1 (the theme's Liquid scope can't read `policy` on this
+      // engine), then unhide it. r46: title-cased for display ("Privacy policy"
+      // -> "Privacy Policy"); minor words stay lowercase, text is untouched
+      // otherwise.
+      var heroTitle = document.querySelector('[data-tending-policy-title]');
+      var nativeTitle = container.querySelector('.shopify-policy__title h1');
+      if (heroTitle && nativeTitle) {
+        var minor = ['a', 'an', 'and', 'as', 'at', 'by', 'for', 'in', 'of', 'on', 'or', 'to', 'with'];
+        heroTitle.textContent = nativeTitle.textContent.trim().replace(/[A-Za-z0-9]+/g, function (word, i) {
+          if (i > 0 && minor.indexOf(word.toLowerCase()) !== -1) return word.toLowerCase();
+          return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+        });
+        heroTitle.hidden = false;
+      }
+
+      var heads = Array.prototype.slice.call(slot.querySelectorAll('h2, h3'));
+      var build = function (list) {
+        if (!list) return [];
+        var links = [];
+        heads.forEach(function (h, i) {
+          h.id = 'tending-policy-h' + (i + 1);
+          var li = document.createElement('li');
+          var a = document.createElement('a');
+          a.href = '#' + h.id;
+          a.textContent = h.textContent.trim();
+          if (h.tagName === 'H3') li.className = 'tending-policy__toc-li--sub';
+          li.appendChild(a);
+          list.appendChild(li);
+          links.push(a);
+        });
+        return links;
+      };
+      var tocLinks = build(document.querySelector('.tending-policy__toc .tending-policy__toc-list'));
+      var jumpLinks = build(document.querySelector('.tending-policy__jump .tending-policy__toc-list'));
+
+      // Fewer than two headings: hide both TOCs rather than show a dead one.
+      if (heads.length < 2) {
+        var toc = document.querySelector('.tending-policy__toc');
+        var jump = document.querySelector('.tending-policy__jump');
+        if (toc) toc.style.display = 'none';
+        if (jump) jump.style.display = 'none';
+      }
+
+      // Mobile "On this page" collapsible.
+      var btn = document.getElementById('tending-policy-jump-btn');
+      var panel = document.getElementById('tending-policy-jump-panel');
+      if (btn && panel) {
+        var setOpen = function (open) {
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          panel.hidden = !open;
+        };
+        btn.addEventListener('click', function () { setOpen(panel.hidden); });
+        panel.addEventListener('click', function (e) {
+          if (e.target.closest('a')) setOpen(false);
+        });
+        var esc = function (e) {
+          if (e.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); }
+        };
+        btn.addEventListener('keydown', esc);
+        panel.addEventListener('keydown', esc);
+      }
+
+      // Scrollspy: mark the section in view as active (desktop list; the jump
+      // list mirrors it so both stay in sync).
+      if (tocLinks.length && 'IntersectionObserver' in window) {
+        var visible = [];
+        var currentId = heads[0].id;
+        var allLinks = tocLinks.concat(jumpLinks);
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              if (visible.indexOf(entry.target.id) === -1) visible.push(entry.target.id);
+            } else {
+              visible = visible.filter(function (id) { return id !== entry.target.id; });
+            }
+          });
+          if (visible.length) currentId = visible[0];
+          allLinks.forEach(function (a) {
+            a.classList.toggle('tending-policy__is-active', a.getAttribute('href') === '#' + currentId);
+          });
+        }, { rootMargin: '-25% 0px -65% 0px', threshold: 0 });
+        heads.forEach(function (h) { observer.observe(h); });
+      }
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Tending policy layer",
+  "settings": []
+}
+{% endschema %}

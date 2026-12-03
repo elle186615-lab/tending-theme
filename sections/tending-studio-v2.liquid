@@ -1,0 +1,1972 @@
+{% comment %}
+  Tending Studio v2 product page (r91) — one reusable template for every
+  Studio product type. This section is the whole product page.
+
+  Model (all admin-editable, nothing hardcoded):
+    * One Shopify product = one Studio project. Variants are
+      Design/Set/Sign (option 1) x Format (option 2).
+    * Designs come from option-1 values on real variants; formats from
+      option-2 values. A format that has no variant simply never renders
+      and leaves no gap.
+    * Design thumbnails = variant featured images (native Shopify media);
+      the hero main image and its detail strip follow the selected design.
+    * Per-product copy and imagery live in product metafields
+      (namespace: studio) plus two metaobjects:
+        studio_content      — one entry per product: category, intro,
+                              Project at a Glance, Design Story and
+                              Project in Use copy + images.
+        studio_gallery_item — reusable gallery entries (image, name, short
+                              description, target design) referenced by
+                              the product's studio.gallery list.
+    * Purchase formats are never hardcoded: each format's behavior
+      (digital / kit / finished) is detected from its option value
+      ("digital"/"pdf"/"pattern", "kit", "finished"), so new format names
+      keep working. When every variant title is keywordless (legacy
+      'Default Title' products), the product handle supplies the format
+      ('pattern'/'digital'/'tutorial' -> digital, 'kit' -> kit,
+      'finished'/'piece' -> finished). Buttons and notes follow. Single-format products merge
+      the format summary and the price box into one module (r94).
+
+  Page order (r96): hero (design + format + buy; the purchase column ends
+  at Add to Bag) -> Project at a Glance (the only belt) -> Design Story +
+  Project in Use -> Gallery (Meet the Patterns / Inside the Collection /
+  Meet the Twelve: one uploadable editorial image that links back to the
+  purchase panel, r94) -> More from the Studio -> Newsletter. The format
+  notice and the Digital Pattern & Use Policy <details> live in one single
+  copy inside the hero form: on desktop it sits under the left gallery
+  (same width as the main image, r96), on mobile it follows Add to Bag
+  naturally. The notice text follows the selected format (digital / kit,
+  switching live without a reload) and both notice and policy hide
+  entirely for finished. The old Ways to Make It Yours waistband is
+  removed (r96); Project at a Glance remains the only belt, its desktop
+  title about 10% smaller while staying a fixed two-line heading.
+
+  Kept from the existing Studio page (r74-r82): hero proportions (38/62,
+  388px main), the Glance dusty belt, the Design Story / Project in Use
+  dual-card system, the related-projects track and the newsletter block.
+  The old Choose Your Way comparison is replaced by the slim waistband.
+
+  Existing templates (product.studio-*.json, product.json) and the live
+  theme are untouched; this template ships standalone and Studio products
+  move to it one by one after acceptance.
+{% endcomment %}
+
+{%- capture nl %}
+{% endcapture -%}
+
+{%- capture policy_body_default -%}
+This listing is for a digital crochet tutorial in PDF format. No physical product, materials or finished piece will be shipped.
+
+Due to the nature of digital products, purchases cannot be returned, exchanged or cancelled once the file has been accessed or downloaded, except where required by applicable law or where the file is defective or materially different from its description.
+
+The pattern, written instructions, charts, photographs and supporting materials are protected by copyright and licensed to the original purchaser only. They may not be copied, shared, resold, redistributed, uploaded, translated or reproduced in whole or in part.
+
+Copyright © Tending. All rights reserved.
+{%- endcapture -%}
+
+{%- liquid
+  assign s = section.settings
+  assign root_id = 'tsv2-' | append: section.id
+  assign form_id = 'tsv2-form-' | append: section.id
+
+  # ---- product metafields (namespace: studio) ----
+  assign meta = product.metafields.studio
+  assign mode = meta.mode.value
+  if mode == blank
+    assign mode = 'pattern'
+  endif
+  assign cat = meta.category.value
+  if cat == blank
+    assign cat = 'CROCHET PROJECT'
+  endif
+  assign intro = meta.intro.value
+  assign design_label = meta.design_label.value
+  if design_label == blank
+    case mode
+      when 'collection'
+        assign design_label = 'Choose Your Set'
+      when 'zodiac'
+        assign design_label = 'Choose Your Sign'
+      else
+        assign design_label = 'Choose Your Design'
+    endcase
+  endif
+  assign format_label = meta.format_label.value
+  if format_label == blank
+    assign format_label = 'Choose Your Format'
+  endif
+  assign digital_note = meta.digital_note.value
+  if digital_note == blank
+    assign digital_note = 'Your PDF tutorial will be available after purchase. No physical item will be shipped.'
+  endif
+  assign digital_notice = meta.digital_notice.value
+  if digital_notice == blank
+    assign digital_notice = 'Digital PDF tutorial only. No physical item will be shipped. Your file will be available after purchase. Digital purchases are final once access or download begins, except where required by law or if the file is defective.'
+  endif
+  assign kit_notice = meta.kit_notice.value
+  if kit_notice == blank
+    assign kit_notice = 'A physical kit will be shipped, and the digital tutorial will be delivered after purchase. The digital portion is subject to the Digital Pattern & Use Policy.'
+  endif
+  assign policy_title = meta.policy_title.value
+  if policy_title == blank
+    assign policy_title = 'Digital Pattern & Use Policy'
+  endif
+  assign policy_body = meta.policy_body.value
+  if policy_body == blank
+    assign policy_body = policy_body_default
+  endif
+  assign lead_time = meta.lead_time.value
+  if lead_time == blank
+    assign lead_time = 'Made to order.'
+  endif
+  assign collection_price_note = meta.collection_price_note.value
+  if collection_price_note == blank
+    assign collection_price_note = 'This price is for the complete collection.'
+  endif
+  assign free_ship_note = meta.free_shipping_note.value
+  if free_ship_note == blank
+    assign free_ship_note = 'Free U.S. shipping on orders $59+.'
+  endif
+  assign show_free_ship = meta.show_free_shipping.value
+  if show_free_ship == blank
+    assign show_free_ship = true
+  endif
+
+  # ---- per-format copy (keyword-grouped, editable) ----
+  assign desc_digital = meta.desc_digital.value
+  if desc_digital == blank
+    assign desc_digital = 'PDF tutorial'
+  endif
+  assign desc_kit = meta.desc_kit.value
+  if desc_kit == blank
+    assign desc_kit = 'Materials and guidance'
+  endif
+  assign desc_finished = meta.desc_finished.value
+  if desc_finished == blank
+    assign desc_finished = 'Handmade and ready to keep'
+  endif
+  assign btn_digital = meta.btn_digital.value
+  if btn_digital == blank
+    assign btn_digital = 'Add Digital Tutorial to Bag'
+  endif
+  assign btn_kit = meta.btn_kit.value
+  if btn_kit == blank
+    assign btn_kit = 'Add Kit to Bag'
+  endif
+  assign btn_finished = meta.btn_finished.value
+  if btn_finished == blank
+    assign btn_finished = 'Add Finished Piece to Bag'
+  endif
+  assign btn_finished_collection = meta.btn_finished_collection.value
+  if btn_finished_collection == blank
+    assign btn_finished_collection = 'Add Finished Collection to Bag'
+  endif
+  assign way_digital = meta.way_digital.value
+  if way_digital == blank
+    assign way_digital = 'Download the tutorial and make it with your own materials.'
+  endif
+  assign way_kit = meta.way_kit.value
+  if way_kit == blank
+    assign way_kit = 'Receive the materials and digital guidance.'
+  endif
+  assign way_finished = meta.way_finished.value
+  if way_finished == blank
+    assign way_finished = 'Receive the completed handmade work.'
+  endif
+  assign info_skill = meta.info_skill_level.value
+  assign info_language = meta.info_language.value
+  assign info_need = meta.info_what_you_need.value
+  assign info_making = meta.info_making_time.value
+  assign info_size = meta.info_size.value
+  assign info_handmade = meta.info_handmade.value
+  assign info_delivery = meta.info_delivery.value
+  assign single_suffix_digital = s.single_suffix_digital
+  if single_suffix_digital == blank
+    assign single_suffix_digital = ' · PDF'
+  endif
+  assign single_suffix_finished = s.single_suffix_finished
+  if single_suffix_finished == blank
+    assign single_suffix_finished = ' ONLY'
+  endif
+  assign single_format_label = s.single_format_label
+  if single_format_label == blank
+    assign single_format_label = 'Format'
+  endif
+  assign glance_title = s.glance_title
+  if glance_title == blank
+    assign glance_title = 'Project at a Glance'
+  endif
+
+  # ---- single-format merged module copy (r94): short format description
+  # (left column) and delivery lines (right column, under the price) ----
+  assign single_desc_digital = meta.single_desc_digital.value
+  if single_desc_digital == blank
+    assign single_desc_digital = 'PDF pattern and guidance delivered after purchase.'
+  endif
+  assign single_desc_finished = meta.single_desc_finished.value
+  if single_desc_finished == blank
+    assign single_desc_finished = 'Handmade and ready to keep.'
+  endif
+  assign single_delivery_digital = meta.single_delivery_digital.value
+  if single_delivery_digital == blank
+    capture single_delivery_digital_default
+      echo 'Instant digital delivery.'
+      echo nl
+      echo 'No physical item will be shipped.'
+    endcapture
+    assign single_delivery_digital = single_delivery_digital_default
+  endif
+
+  # ---- format fallback for keywordless variant titles (astra r1) ----
+  # Legacy Individual products carry a single 'Default Title' variant, so
+  # the keyword detection below has nothing to match and they would all
+  # classify as finished. When every format value is keywordless, classify
+  # from the product handle instead ('pattern'/'digital'/'tutorial' ->
+  # digital, 'kit' -> kit, 'finished'/'piece' -> finished); products whose
+  # handles carry no keyword keep the original behavior.
+  assign handle_dn = product.handle | downcase
+  assign fallback_ftype = ''
+  if handle_dn contains 'pattern' or handle_dn contains 'digital'
+    assign fallback_ftype = 'digital'
+  elsif handle_dn contains 'kit'
+    assign fallback_ftype = 'kit'
+  elsif handle_dn contains 'tutorial'
+    assign fallback_ftype = 'digital'
+  elsif handle_dn contains 'finished' or handle_dn contains 'piece'
+    assign fallback_ftype = 'finished'
+  endif
+
+  # ---- designs and formats: derived strictly from real variants ----
+  assign design_names = ''
+  assign format_names = ''
+  for v in product.variants
+    assign vopts = v.options
+    if vopts.size >= 2
+      assign vd = vopts[0]
+      assign vf = vopts[1]
+    else
+      assign vd = ''
+      assign vf = v.title
+    endif
+    assign dkey = '|' | append: vd | append: '|'
+    unless design_names contains dkey
+      assign design_names = design_names | append: dkey
+    endunless
+    assign fkey = '|' | append: vf | append: '|'
+    unless format_names contains fkey
+      assign format_names = format_names | append: fkey
+    endunless
+  endfor
+  assign dlist = design_names | split: '|'
+  assign flist = format_names | split: '|'
+  assign design_count = 0
+  for d in dlist
+    if d != blank
+      assign design_count = design_count | plus: 1
+    endif
+  endfor
+  assign format_count = 0
+  assign has_digital = false
+  assign has_kit = false
+  assign keywordless_formats = 0
+  for f in flist
+    if f != blank
+      assign format_count = format_count | plus: 1
+      assign fdown = f | downcase
+      if fdown contains 'digital' or fdown contains 'pattern' or fdown contains 'pdf'
+        assign has_digital = true
+      elsif fdown contains 'kit'
+        assign has_kit = true
+      else
+        assign keywordless_formats = keywordless_formats | plus: 1
+      endif
+    endif
+  endfor
+  if keywordless_formats == format_count and fallback_ftype != blank
+    if fallback_ftype == 'digital'
+      assign has_digital = true
+    elsif fallback_ftype == 'kit'
+      assign has_kit = true
+    endif
+  endif
+
+  # ---- single-format line (shared by the buy box and the glance belt) ----
+  assign only_f = ''
+  for f in flist
+    if f != blank and only_f == blank
+      assign only_f = f
+    endif
+  endfor
+  assign only_type = ''
+  assign only_btn = ''
+  assign only_is_piece = false
+  if only_f != blank
+    assign ofdown = only_f | downcase
+    if ofdown contains 'digital' or ofdown contains 'pattern' or ofdown contains 'pdf'
+      assign only_type = 'digital'
+      assign only_btn = btn_digital
+    elsif ofdown contains 'kit'
+      assign only_type = 'kit'
+      assign only_btn = btn_kit
+    else
+      if fallback_ftype == 'digital'
+        assign only_type = 'digital'
+        assign only_btn = btn_digital
+      elsif fallback_ftype == 'kit'
+        assign only_type = 'kit'
+        assign only_btn = btn_kit
+      else
+        assign only_type = 'finished'
+        if ofdown contains 'collection' or ofdown contains 'set'
+          assign only_btn = btn_finished_collection
+        else
+          assign only_btn = btn_finished
+          assign only_is_piece = true
+        endif
+      endif
+    endif
+  endif
+  if keywordless_formats == format_count and fallback_ftype != blank
+    if fallback_ftype == 'digital'
+      assign only_line = 'DIGITAL PATTERN · PDF'
+    elsif fallback_ftype == 'kit'
+      assign only_line = 'KIT + TUTORIAL'
+    else
+      assign only_line = 'FINISHED PIECE ONLY'
+    endif
+  else
+    assign only_line = only_f | upcase
+    if only_type == 'digital'
+      assign only_line = only_line | append: single_suffix_digital
+    elsif only_is_piece
+      assign only_line = only_line | append: single_suffix_finished
+    endif
+  endif
+
+  # ---- glance belt: format value (single-format line or joined short names) ----
+  assign ga_format_value = ''
+  if format_count == 1
+    assign ga_format_value = only_line
+  elsif format_count > 1
+    capture ga_formats
+      for f in flist
+        if f != blank
+          assign fdown = f | downcase
+          if fdown contains 'digital' or fdown contains 'pattern' or fdown contains 'pdf'
+            echo 'Digital'
+          elsif fdown contains 'kit'
+            echo 'Kit'
+          elsif fdown contains 'finished'
+            echo 'Finished'
+          else
+            echo f
+          endif
+          unless forloop.last
+            echo ' · '
+          endunless
+        endif
+      endfor
+    endcapture
+    assign ga_format_value = ga_formats
+  endif
+
+  # ---- glance belt: per-item availability (unconfigured items hide) + count ----
+  assign ga_delivery = info_delivery
+  if ga_delivery == blank
+    if format_count == 1 and only_type == 'digital'
+      assign ga_delivery = 'Instant digital delivery.'
+    else
+      assign ga_delivery = lead_time
+    endif
+  endif
+  assign ga_has_format = false
+  if ga_format_value != blank
+    assign ga_has_format = true
+  endif
+  assign ga_has_designs = false
+  if design_count > 0
+    assign ga_has_designs = true
+  endif
+  assign ga_has_skill = false
+  if info_skill != blank
+    assign ga_has_skill = true
+  endif
+  assign ga_has_language = false
+  if info_language != blank
+    assign ga_has_language = true
+  endif
+  assign ga_has_need = false
+  if info_need != blank
+    assign ga_has_need = true
+  endif
+  assign ga_has_making = false
+  if info_making != blank
+    assign ga_has_making = true
+  endif
+  assign ga_has_size = false
+  if info_size != blank
+    assign ga_has_size = true
+  endif
+  assign ga_has_handmade = false
+  if info_handmade != blank
+    assign ga_has_handmade = true
+  endif
+  assign ga_has_delivery = false
+  if ga_delivery != blank
+    assign ga_has_delivery = true
+  endif
+  assign ga_count = 0
+  if mode == 'collection'
+    if ga_has_format
+      assign ga_count = ga_count | plus: 1
+    endif
+    if ga_has_designs
+      assign ga_count = ga_count | plus: 1
+    endif
+    if ga_has_skill
+      assign ga_count = ga_count | plus: 1
+    endif
+    if ga_has_making
+      assign ga_count = ga_count | plus: 1
+    endif
+    if ga_has_delivery
+      assign ga_count = ga_count | plus: 1
+    endif
+  elsif mode == 'zodiac'
+    if ga_has_format
+      assign ga_count = ga_count | plus: 1
+    endif
+    if ga_has_size
+      assign ga_count = ga_count | plus: 1
+    endif
+    if ga_has_handmade
+      assign ga_count = ga_count | plus: 1
+    endif
+    if ga_has_making
+      assign ga_count = ga_count | plus: 1
+    endif
+    if ga_has_delivery
+      assign ga_count = ga_count | plus: 1
+    endif
+  else
+    if ga_has_format
+      assign ga_count = ga_count | plus: 1
+    endif
+    if ga_has_skill
+      assign ga_count = ga_count | plus: 1
+    endif
+    if ga_has_language
+      assign ga_count = ga_count | plus: 1
+    endif
+    if ga_has_need
+      assign ga_count = ga_count | plus: 1
+    endif
+    if ga_has_delivery
+      assign ga_count = ga_count | plus: 1
+    endif
+  endif
+
+  # ---- default selection: URL variant if it belongs here, else first available ----
+  assign default_v = product.selected_or_first_available_variant
+  if default_v == blank
+    assign default_v = product.variants.first
+  endif
+  if default_v != blank
+    assign dvopts = default_v.options
+    if dvopts.size >= 2
+      assign default_d = dvopts[0]
+      assign default_f = dvopts[1]
+    else
+      assign default_d = ''
+      assign default_f = default_v.title
+    endif
+  endif
+  assign dfdown = default_f | downcase
+  if dfdown contains 'digital' or dfdown contains 'pattern' or dfdown contains 'pdf'
+    assign default_ftype = 'digital'
+  elsif dfdown contains 'kit'
+    assign default_ftype = 'kit'
+  elsif fallback_ftype != blank
+    assign default_ftype = fallback_ftype
+  else
+    assign default_ftype = 'finished'
+  endif
+  if default_ftype == 'digital'
+    assign default_btn = btn_digital
+  elsif default_ftype == 'kit'
+    assign default_btn = btn_kit
+  else
+    if dfdown contains 'collection' or dfdown contains 'set'
+      assign default_btn = btn_finished_collection
+    else
+      assign default_btn = btn_finished
+    endif
+  endif
+
+  # ---- gallery + content metaobjects ----
+  assign content_meta = blank
+  if product.metafields.studio.content != blank
+    assign content_meta = product.metafields.studio.content.value
+  endif
+
+  # ---- gallery (r94): one editorial image module, no multi-card grid.
+  # Desktop image is required; mobile image overrides it on small screens
+  # and falls back to the desktop image when unconfigured. No image at all
+  # -> the whole gallery section (heading included) stays hidden. ----
+  assign gallery_img = meta.gallery_image_desktop.value
+  assign gallery_img_mobile = meta.gallery_image_mobile.value
+  assign gallery_img_alt = meta.gallery_image_alt.value
+  if gallery_img_alt == blank
+    assign gallery_img_alt = product.title
+  endif
+  assign gallery_anchor = meta.gallery_anchor.value
+  if gallery_anchor == blank
+    assign gallery_anchor = '#studio-purchase'
+  endif
+  assign gallery_hint = meta.gallery_hint.value
+  if gallery_hint == blank
+    assign gallery_hint = 'Choose a design ↑'
+  endif
+  assign gallery_title = meta.gallery_title.value
+  if gallery_title == blank
+    case mode
+      when 'collection'
+        assign gallery_title = 'Inside the Collection'
+      when 'zodiac'
+        assign gallery_title = 'Meet the Twelve'
+      else
+        assign gallery_title = 'Meet the Patterns'
+    endcase
+  endif
+  assign gallery_subtitle = meta.gallery_subtitle.value
+  if gallery_subtitle == blank
+    case mode
+      when 'collection'
+        assign gallery_subtitle = 'The individual pieces that come together as a set.'
+      when 'zodiac'
+        assign gallery_subtitle = 'Twelve signs, each formed with a character of its own.'
+      else
+        assign gallery_subtitle = 'A closer look at every design in the collection.'
+    endcase
+  endif
+
+  # ---- merged format+price module copy per single format (r94) ----
+  assign merged_desc = ''
+  assign merged_delivery = ''
+  if format_count == 1
+    if only_type == 'digital'
+      assign merged_desc = single_desc_digital
+      assign merged_delivery = single_delivery_digital
+    elsif only_type == 'kit'
+      assign merged_desc = way_kit
+      assign merged_delivery = ga_delivery
+    else
+      assign merged_desc = single_desc_finished
+      assign merged_delivery = ga_delivery
+    endif
+  endif
+
+  # ---- related products: explicit metafield list first, fallback collection ----
+  assign related_products = blank
+  if product.metafields.studio.related != blank
+    assign related_products = product.metafields.studio.related.value
+  endif
+  if related_products == blank and s.fallback_collection != blank
+    assign rel_coll = collections[s.fallback_collection]
+    if rel_coll != blank
+      assign related_products = rel_coll.products
+    endif
+  endif
+  assign rel_has_any = false
+  if related_products != blank
+    for rp in related_products
+      if rp.id != product.id
+        assign rel_has_any = true
+      endif
+    endfor
+  endif
+-%}
+
+<div id="{{ root_id }}" class="tsv2" data-mode="{{ mode }}">
+  <style>
+    @font-face { font-family: 'Tending Serif'; font-style: italic; font-weight: 500; font-display: swap; size-adjust: 128%; src: url('{{ 'cormorant-garamond-italic.woff2' | asset_url }}') format('woff2'); }
+    @font-face { font-family: 'Tending Serif'; font-style: italic; font-weight: 600; font-display: swap; size-adjust: 128%; src: url('{{ 'cormorant-garamond-italic.woff2' | asset_url }}') format('woff2'); }
+    @font-face { font-family: 'Tending Serif'; font-style: normal; font-weight: 500; font-display: swap; size-adjust: 128%; src: url('{{ 'cormorant-garamond-regular.woff2' | asset_url }}') format('woff2'); }
+    @font-face { font-family: 'Tending Serif'; font-style: normal; font-weight: 600; font-display: swap; size-adjust: 128%; src: url('{{ 'cormorant-garamond-regular.woff2' | asset_url }}') format('woff2'); }
+  </style>
+  <style>
+    .tsv2 {
+      --tsv2-serif: 'Tending Serif', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      background: var(--color-page-ivory);
+      color: var(--color-text-primary);
+      font-family: var(--font-body--family);
+    }
+    .tsv2 *, .tsv2 *::before, .tsv2 *::after { box-sizing: border-box; }
+    .tsv2 :focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 2px; }
+    .tsv2 [hidden] { display: none !important; }
+    .tsv2__container { margin: 0 auto; max-width: 1240px; padding: 0 clamp(24px, 5vw, 60px); }
+    html { scroll-behavior: smooth; }
+    #studio-purchase { scroll-margin-top: 20px; }
+    .tsv2__visually-hidden {
+      clip: rect(0 0 0 0);
+      clip-path: inset(50%);
+      height: 1px;
+      overflow: hidden;
+      position: absolute;
+      white-space: nowrap;
+      width: 1px;
+    }
+    .tsv2__kicker {
+      color: var(--color-inner-dusty-rose-hover);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      line-height: 1.3;
+      margin: 0 0 8px;
+      text-transform: uppercase;
+    }
+
+    /* ---- 1. hero: gallery + purchase panel (same 38/62 split and 388px
+       main as the existing Studio page) ---- */
+    .tsv2__hero { padding: clamp(24px, 3vw, 36px) 0 clamp(32px, 3.6vw, 44px); }
+    .tsv2__form { column-gap: clamp(24px, 2.8vw, 44px); display: grid; grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); scroll-margin-top: 20px; }
+    .tsv2__left { min-width: 0; }
+    .tsv2__gallery-col { min-width: 0; }
+    .tsv2__main { aspect-ratio: 1 / 1; background: #eeeae3; margin: 0 auto; max-width: 388px; overflow: hidden; width: 100%; }
+    .tsv2__main-img { display: block; height: 100%; object-fit: cover; object-position: center; width: 100%; }
+    .tsv2__placeholder { align-items: center; background: #dedbd5; border: 1px solid #c6c2bb; color: #5c5a56; display: flex; font-size: 0.78rem; justify-content: center; letter-spacing: 0.09em; min-height: 220px; padding: 24px; text-align: center; text-transform: uppercase; }
+    .tsv2__thumbs { display: flex; gap: 10px; margin: 10px auto 0; max-width: 388px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .tsv2__thumbs::-webkit-scrollbar { display: none; }
+    .tsv2__thumb { background: var(--color-page-ivory); border: 1px solid transparent; cursor: pointer; flex: 0 0 auto; margin: 0; padding: 0; }
+    .tsv2__thumb img { display: block; height: 96px; object-fit: cover; object-position: center; width: 96px; }
+    .tsv2__thumb:hover { border-color: var(--color-border-soft); }
+    .tsv2__thumb--active { border-color: var(--color-inner-dusty-rose); }
+
+    .tsv2__info-col { display: flex; flex-direction: column; min-width: 0; }
+    .tsv2__title {
+      font-family: var(--tsv2-serif);
+      font-size: clamp(1.875rem, 2.6vw, 2.75rem);
+      font-style: italic;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 1.08;
+      margin: 0;
+      text-wrap: pretty;
+    }
+    .tsv2__intro { color: #4a4743; font-size: 0.8125rem; line-height: 1.6; margin: 10px 0 0; }
+
+    /* ---- 4. Choose Your Design / Set / Sign: compact image radio cards.
+       r94: natural wrapping — cards flow left to right at a stable width
+       and wrap only when the row is truly full; no fixed column count, no
+       forced break after the fifth card. Mobile: 2 per row under 480px,
+       3 per row from 481-820px. ---- */
+    .tsv2__picker { border: 0; margin: clamp(14px, 1.8vw, 18px) 0 0; min-width: 0; padding: 0; }
+    .tsv2__picker + .tsv2__picker { margin-top: clamp(12px, 1.6vw, 16px); }
+    .tsv2__picker legend {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      margin: 0 0 8px;
+      text-transform: uppercase;
+    }
+    .tsv2__design-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tsv2__design-card { cursor: pointer; display: block; flex: 0 0 auto; position: relative; width: clamp(84px, 8vw, 88px); }
+    .tsv2__design-card input { position: absolute; opacity: 0; }
+    .tsv2__design-card-inner {
+      background: var(--color-page-ivory);
+      border: 1px solid var(--color-border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      height: 100%;
+      padding: 5px;
+    }
+    .tsv2__design-card:hover .tsv2__design-card-inner { border-color: #a8a39a; }
+    .tsv2__design-card:has(input:checked) .tsv2__design-card-inner { background: var(--color-inner-blush-light); border-color: var(--color-inner-dusty-rose); }
+    .tsv2__design-card:has(input:focus-visible) .tsv2__design-card-inner { outline: 2px solid var(--color-text-primary); outline-offset: 2px; }
+    .tsv2__design-media { aspect-ratio: 1 / 1; background: #eeeae3; display: block; overflow: hidden; }
+    .tsv2__design-media img { display: block; height: 100%; object-fit: cover; object-position: center; width: 100%; }
+    .tsv2__design-name {
+      align-items: center;
+      display: flex;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      gap: 5px;
+      justify-content: center;
+      letter-spacing: 0.01em;
+      line-height: 1.3;
+      min-height: 2.2em;
+      text-align: center;
+    }
+    .tsv2__design-dot {
+      border: 1px solid #b7b2aa;
+      border-radius: 50%;
+      flex: 0 0 auto;
+      height: 8px;
+      width: 8px;
+    }
+    .tsv2__design-card:has(input:checked) .tsv2__design-dot { background: var(--color-inner-dusty-rose); border-color: var(--color-inner-dusty-rose); }
+
+    /* ---- 5. Choose Your Format: compact radio cards, name + one-line
+       description + price; equal heights, clear selected state, no images ---- */
+    .tsv2__format-grid { display: grid; gap: 8px; grid-template-columns: repeat(var(--tsv2-fcols, 3), minmax(0, 1fr)); }
+    .tsv2__format-card { cursor: pointer; display: block; position: relative; }
+    .tsv2__format-card input { position: absolute; opacity: 0; }
+    .tsv2__format-card-inner {
+      background: var(--color-page-ivory);
+      border: 1px solid var(--color-border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      height: 100%;
+      padding: 12px 14px;
+    }
+    .tsv2__format-card:hover .tsv2__format-card-inner { border-color: #a8a39a; }
+    .tsv2__format-card:has(input:checked) .tsv2__format-card-inner { background: var(--color-inner-blush-light); border-color: var(--color-inner-dusty-rose); }
+    .tsv2__format-card:has(input:focus-visible) .tsv2__format-card-inner { outline: 2px solid var(--color-text-primary); outline-offset: 2px; }
+    .tsv2__format-card:has(input:disabled) { cursor: not-allowed; }
+    .tsv2__format-card:has(input:disabled) .tsv2__format-card-inner { background: var(--color-sand-surface); color: var(--color-text-secondary); }
+    .tsv2__format-name { font-size: 0.875rem; font-weight: 700; letter-spacing: 0.02em; line-height: 1.3; }
+    .tsv2__format-desc { color: var(--color-text-secondary); font-size: 0.75rem; line-height: 1.45; }
+    .tsv2__format-price { font-family: var(--tsv2-serif); font-size: 0.9375rem; font-style: italic; font-weight: 600; letter-spacing: 0.01em; line-height: 1.2; }
+
+    /* single-format products (r94): one compact module merging the format
+       summary and the price box — two columns, thin divider, vertically
+       centered, one shared background and border. Quantity (when it
+       applies) and Add to Bag sit directly below. */
+    .tsv2__merged {
+      align-items: center;
+      background: var(--color-inner-blush-light);
+      border: 1px solid var(--color-border-soft);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      margin: clamp(14px, 1.8vw, 18px) 0 0;
+    }
+    .tsv2__merged-col { min-width: 0; padding: clamp(14px, 1.8vw, 20px); }
+    .tsv2__merged-col--buy { border-left: 1px solid var(--color-border-soft); }
+    .tsv2__merged-label { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.16em; margin: 0 0 8px; text-transform: uppercase; }
+    .tsv2__merged-line { font-size: 0.9375rem; line-height: 1.5; margin: 0; }
+    .tsv2__merged-desc { color: var(--color-text-secondary); font-size: 0.8125rem; line-height: 1.55; margin: 8px 0 0; }
+    .tsv2__merged-price { font-family: var(--tsv2-serif); font-size: 1.5rem; font-style: italic; font-weight: 600; letter-spacing: 0.01em; line-height: 1.15; margin: 0; }
+    .tsv2__merged-avail { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.01em; margin: 6px 0 0; }
+    .tsv2__merged-notes { margin: 8px 0 0; }
+    .tsv2__merged-note { font-size: 0.8125rem; line-height: 1.55; margin: 0; }
+    .tsv2__merged-note + .tsv2__merged-note { margin-top: 4px; }
+    .tsv2__merged-note--soft { color: var(--color-text-secondary); }
+
+    /* ---- 6. buy box: current price, availability and delivery notes ---- */
+    .tsv2__buy { background: var(--color-inner-blush-light); margin: clamp(14px, 1.8vw, 18px) 0 0; padding: clamp(12px, 1.6vw, 16px); }
+    .tsv2__buy-row { align-items: baseline; display: flex; gap: 12px; justify-content: space-between; }
+    .tsv2__buy-label { color: var(--color-text-secondary); font-size: 0.625rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+    .tsv2__buy-price { font-family: var(--tsv2-serif); font-size: 1.375rem; font-style: italic; font-weight: 600; letter-spacing: 0.01em; line-height: 1.15; margin: 0; }
+    .tsv2__buy-avail { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.01em; margin: 0; }
+    .tsv2__buy-avail-dot { background: var(--color-inner-dusty-rose); border-radius: 50%; display: inline-block; height: 8px; margin-right: 6px; vertical-align: 1px; width: 8px; }
+    .tsv2__buy-notes { margin: 10px 0 0; }
+    .tsv2__buy-note { font-size: 0.8125rem; line-height: 1.55; margin: 0; }
+    .tsv2__buy-note + .tsv2__buy-note { margin-top: 4px; }
+    .tsv2__buy-note--soft { color: var(--color-text-secondary); }
+    .tsv2__qty-row { align-items: center; border-top: 1px solid var(--color-border-soft); display: flex; gap: 16px; justify-content: space-between; margin: 12px 0 0; padding-top: 12px; }
+    .tsv2__field-label { display: block; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.01em; }
+    .tsv2__qty { border: 1px solid #cfcbc4; display: flex; }
+    .tsv2__qty button { background: transparent; border: 0; color: var(--color-text-primary); cursor: pointer; font-size: 1.0625rem; line-height: 1; padding: 0 14px; }
+    .tsv2__qty button:hover { background: var(--color-sand-surface); }
+    .tsv2__qty input { appearance: textfield; -moz-appearance: textfield; -webkit-appearance: none; background: #fdfbf7; border: 0; border-left: 1px solid #cfcbc4; border-right: 1px solid #cfcbc4; border-radius: 0; color: var(--color-text-primary); font-size: 0.9375rem; height: 42px; margin: 0; padding: 0; text-align: center; width: 56px; }
+    .tsv2__qty input::-webkit-outer-spin-button, .tsv2__qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+    /* ---- 12. Format notice + policy (r96b): one single copy. On desktop it
+       is pinned to the bottom of the left flex column, so the policy's
+       bottom edge lines up with Add to Bag; the 18px minimum gap above it
+       comes from the gallery column's desktop bottom padding and the
+       margin-top: auto absorbs the leftover row height. Opening the policy
+       accordion grows the shared row downward and the button follows. On
+       mobile the wrapper becomes display: contents and the notices are
+       ordered after the purchase column (Add to Bag first). The notice text
+       follows the selected format (digital / kit); finished hides notice,
+       policy and the whole wrapper. ---- */
+    .tsv2__notices { margin: auto auto 0; max-width: 388px; min-width: 0; width: 100%; }
+    .tsv2__notice { border-top: 1px solid var(--color-border-soft); padding-top: 12px; }
+    .tsv2__notice-title { color: var(--color-inner-dusty-rose-hover); font-size: 0.625rem; font-weight: 700; letter-spacing: 0.16em; margin: 0 0 6px; text-transform: uppercase; }
+    .tsv2__notice-text { color: var(--color-text-secondary); font-size: 0.75rem; line-height: 1.55; margin: 0; }
+
+    /* ---- 13. Digital Pattern & Use Policy: native details, soft accordion ---- */
+    .tsv2__policy { border-top: 1px solid var(--color-border-soft); margin: 12px 0 0; padding-top: 4px; }
+    .tsv2__policy summary {
+      align-items: center;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      display: flex;
+      font-size: 0.75rem;
+      font-weight: 700;
+      gap: 8px;
+      justify-content: space-between;
+      letter-spacing: 0.12em;
+      list-style: none;
+      padding: 10px 0;
+      text-transform: uppercase;
+    }
+    .tsv2__policy summary::-webkit-details-marker { display: none; }
+    .tsv2__policy summary::after { content: '+'; flex: 0 0 auto; font-size: 0.9375rem; font-weight: 600; }
+    .tsv2__policy[open] summary::after { content: '–'; }
+    .tsv2__policy-body { border-top: 1px solid var(--color-border-soft); color: var(--color-text-secondary); font-size: 0.75rem; line-height: 1.6; padding: 10px 0 2px; }
+    .tsv2__policy-body p { margin: 0 0 10px; }
+
+    /* ---- 2. Project at a Glance: the existing dusty-rose belt, the only
+       belt left after the purchase area (r96 removed the Ways waistband) ---- */
+    .tsv2__glance { background: var(--color-inner-dusty-rose); padding: clamp(20px, 2.4vw, 30px) 0; }
+    /* r94: a wider title column and a slightly smaller title keep the
+       belt heading at a fixed two-line layout ("Project at" / "a Glance")
+       without making the belt taller; r96: about 10% smaller again while
+       the hard break keeps the two lines stable */
+    .tsv2__editorial { align-items: center; column-gap: clamp(28px, 3vw, 40px); display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); }
+    .tsv2__editorial-title {
+      color: var(--color-text-primary);
+      font-family: var(--tsv2-serif);
+      font-size: clamp(1.375rem, 1.9vw, 1.8rem);
+      font-style: italic;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 1.3;
+      margin: 0;
+      text-transform: uppercase;
+    }
+    .tsv2__glance-items { column-gap: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 0; }
+    .tsv2__glance-cell { border-left: 1px solid rgba(43, 42, 40, 0.22); min-width: 0; padding: 0 clamp(10px, 1.2vw, 14px); text-align: center; }
+    .tsv2__glance-cell:first-child { border-left: 0; }
+    .tsv2__glance-cell dt { color: var(--color-text-primary); font-size: 0.9375rem; font-weight: 700; letter-spacing: 0.14em; line-height: 1.4; text-transform: uppercase; }
+    .tsv2__glance-icon { color: rgba(43, 42, 40, 0.78); display: block; margin: 0 auto 10px; width: 32px; }
+    .tsv2__glance-icon svg { height: 32px; width: 32px; }
+    .tsv2__glance-cell dd { color: var(--color-text-primary); font-size: 0.9375rem; line-height: 1.6; margin: 8px 0 0; }
+
+    /* ---- 9. Design Story + Project in Use: the existing dual-card system
+       (40:60, five 1:1 squares, subgrid rows on desktop) ---- */
+    .tsv2__duo { padding: clamp(36px, 4.5vw, 56px) 0; }
+    .tsv2__duo-grid { display: grid; gap: 0 clamp(24px, 2.2vw, 32px); grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+    .tsv2__duo-card { background: var(--color-inner-blush-light); border-radius: 6px; display: flex; flex-direction: column; min-width: 0; padding: clamp(28px, 2.4vw, 36px); }
+    .tsv2__duo-head { margin: 0 0 16px; }
+    .tsv2__duo-eyebrow { color: var(--color-inner-dusty-rose-hover); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.18em; line-height: 1.3; margin: 0 0 8px; text-transform: uppercase; }
+    .tsv2__duo-title {
+      color: var(--color-text-primary);
+      font-family: var(--tsv2-serif);
+      font-size: clamp(1rem, 1.8vw, 2.25rem);
+      font-style: italic;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 1.15;
+      margin: 0;
+      text-wrap: balance;
+    }
+    .tsv2__duo-story-media { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tsv2__duo-inuse-media { display: grid; gap: clamp(14px, 1.6vw, 22px); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tsv2__duo-media { aspect-ratio: 1 / 1; background: #eeeae3; height: auto; margin: 0; overflow: hidden; width: 100%; }
+    .tsv2__duo-media img { display: block; height: 100%; object-fit: cover; object-position: center; width: 100%; }
+    .tsv2__duo-placeholder {
+      align-items: center;
+      aspect-ratio: 1 / 1;
+      background: #dedbd5;
+      border: 1px solid #c6c2bb;
+      color: #5c5a56;
+      display: flex;
+      font-size: 0.72rem;
+      justify-content: center;
+      letter-spacing: 0.09em;
+      text-align: center;
+      text-transform: uppercase;
+      width: 100%;
+    }
+    .tsv2__duo-story-caps { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+    .tsv2__duo-inuse-caps { display: grid; gap: clamp(14px, 1.6vw, 22px); grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 12px; }
+    .tsv2__duo-cap { min-width: 0; }
+    .tsv2__duo-cap-title { font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.01em; line-height: 1.2; margin: 0 0 4px; }
+    .tsv2__duo-cap-text { color: #4a4743; font-size: 0.8125rem; line-height: 1.45; margin: 0; }
+    @media (min-width: 821px) {
+      @supports (grid-template-rows: subgrid) {
+        .tsv2__duo-grid { grid-template-rows: auto auto auto; }
+        .tsv2__duo-card { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+      }
+      .tsv2__duo-card:nth-child(2) { padding: calc(1.5 * clamp(28px, 2.4vw, 36px) + 12px - clamp(14px, 1.6vw, 22px)); }
+    }
+
+    /* ---- 10. Gallery (r94): one editorial image module. A single
+       uploadable image keeps its natural aspect ratio (never cropped),
+       is fully clickable and returns to the purchase panel. The desktop
+       image shows on desktop, the mobile image overrides on small
+       screens and falls back to the desktop image when unconfigured. ---- */
+    .tsv2__gallery { padding: 0 0 clamp(44px, 5vw, 64px); }
+    .tsv2__gallery-head { margin: 0 auto; max-width: 1240px; padding: 0 clamp(24px, 5vw, 60px); text-align: center; }
+    .tsv2__gallery-title {
+      font-family: var(--tsv2-serif);
+      font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+      font-style: italic;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 1.12;
+      margin: 0;
+      text-wrap: balance;
+    }
+    .tsv2__gallery-subtitle { color: var(--color-text-secondary); font-size: 0.9375rem; line-height: 1.6; margin: 12px auto 0; max-width: 56ch; }
+    .tsv2__gallery-frame { margin: clamp(24px, 3vw, 36px) auto 0; max-width: 1240px; padding: 0 clamp(24px, 5vw, 60px); }
+    .tsv2__gallery-editorial { display: block; }
+    .tsv2__gallery-img { display: block; height: auto; margin: 0 auto; max-width: 100%; transition: opacity 0.25s ease; width: 100%; }
+    .tsv2__gallery-editorial:hover .tsv2__gallery-img { opacity: 0.94; }
+    .tsv2__gallery-img--mobile { display: none; }
+    .tsv2__gallery-hint { color: var(--color-inner-dusty-rose-hover); display: block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.16em; margin: 12px auto 0; text-align: center; text-transform: uppercase; }
+
+    /* ---- 11. More from the Studio: the existing related-projects track ---- */
+    .tsv2__related { padding: clamp(36px, 4vw, 52px) 0; }
+    .tsv2__related-head { align-items: center; display: flex; gap: 16px; justify-content: space-between; }
+    .tsv2__related-title {
+      font-family: var(--tsv2-serif);
+      font-size: clamp(1.625rem, 2.3vw, 2.125rem);
+      font-style: italic;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 1.12;
+      margin: 0;
+    }
+    .tsv2__related-nav { display: flex; flex: 0 0 auto; gap: 8px; }
+    .tsv2__related-arrow {
+      align-items: center;
+      background: transparent;
+      border: 1px solid var(--color-border-soft);
+      color: var(--color-text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      height: 38px;
+      justify-content: center;
+      padding: 0;
+      width: 38px;
+    }
+    .tsv2__related-arrow:hover:not(:disabled) { border-color: var(--color-inner-dusty-rose); color: var(--color-inner-dusty-rose-hover); }
+    .tsv2__related-arrow:disabled { cursor: default; opacity: 0.4; }
+    .tsv2__related-track {
+      display: flex;
+      gap: 16px;
+      margin-top: clamp(20px, 2.6vw, 28px);
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scroll-behavior: smooth;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .tsv2__related-track::-webkit-scrollbar { display: none; }
+    .tsv2__related-card {
+      background: var(--color-page-ivory);
+      border: 1px solid var(--color-border-soft);
+      color: inherit;
+      display: grid;
+      flex: 0 0 calc((100% - 32px) / 3);
+      grid-template-columns: minmax(0, 1fr);
+      scroll-snap-align: start;
+      text-decoration: none;
+    }
+    .tsv2__related-card:hover, .tsv2__related-card:focus-visible { border-color: var(--color-inner-dusty-rose); }
+    .tsv2__related-media { aspect-ratio: 4 / 3; background: #eeeae3; display: block; overflow: hidden; }
+    .tsv2__related-media img { display: block; height: 100%; object-fit: cover; object-position: center; width: 100%; }
+    .tsv2__related-copy { display: block; min-width: 0; padding: clamp(14px, 1.8vw, 20px); }
+    .tsv2__related-kicker { color: var(--color-inner-dusty-rose-hover); display: block; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.16em; margin: 0 0 8px; text-transform: uppercase; }
+    .tsv2__related-name { display: block; font-family: var(--tsv2-serif); font-size: 1.375rem; font-style: italic; font-weight: 600; letter-spacing: 0.01em; line-height: 1.2; }
+    .tsv2__related-card:hover .tsv2__related-name, .tsv2__related-card:focus-visible .tsv2__related-name { text-decoration: underline; text-underline-offset: 3px; }
+    .tsv2__related-ways { color: var(--color-text-secondary); display: block; font-size: 0.875rem; line-height: 1.55; margin: 6px 0 0; }
+    .tsv2__related-price { display: block; font-family: var(--tsv2-serif); font-size: 1.0625rem; font-style: italic; font-weight: 600; line-height: 1.3; margin: 8px 0 0; }
+
+    /* ---- 8. newsletter: the existing module's visuals, own form id ---- */
+    .tsv2__newsletter { background: var(--color-inner-blush-surface); padding: clamp(36px, 4.5vw, 50px) 0; }
+    .tsv2__newsletter-grid { align-items: center; column-gap: clamp(48px, 6vw, 88px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .tsv2__newsletter-copy h2 { font-family: var(--tsv2-serif); font-size: clamp(1.75rem, 2.45vw, 2.625rem); font-style: italic; font-weight: 600; letter-spacing: 0.01em; line-height: 1.12; margin: 0; text-wrap: pretty; }
+    .tsv2__newsletter-desc { color: var(--color-text-secondary); font-size: 0.9375rem; line-height: 1.62; margin: clamp(12px, 1.4vw, 16px) 0 0; max-width: 52ch; }
+    .tsv2__newsletter-row { display: flex; gap: 12px; }
+    .tsv2__newsletter-row input { background: var(--color-page-ivory); border: 1px solid var(--color-border-soft); color: var(--color-text-primary); flex: 1 1 auto; font-family: inherit; font-size: 0.9375rem; min-height: 52px; min-width: 0; padding: 12px 16px; }
+    .tsv2__newsletter-row input::placeholder { color: #8a8782; }
+    .tsv2__newsletter-row button { background: var(--color-inner-dusty-rose); border: 0; color: var(--color-text-primary); cursor: pointer; font-size: 0.875rem; font-weight: 700; letter-spacing: 0.1em; min-height: 52px; padding: 14px 28px; text-transform: uppercase; }
+    .tsv2__newsletter-row button:hover, .tsv2__newsletter-row button:active { background: var(--color-inner-dusty-rose-hover); color: var(--color-page-ivory); }
+    .tsv2__form-success { color: var(--color-text-primary); font-size: 0.875rem; line-height: 1.5; margin: 14px 0 0; }
+    .tsv2__newsletter-note { color: var(--color-text-secondary); font-size: 0.75rem; letter-spacing: 0.04em; line-height: 1.5; margin: 14px 0 0; }
+
+    /* ---- 8a. Add to Bag + errors ---- */
+    .tsv2__atc {
+      background: var(--color-text-primary);
+      border: 0;
+      border-radius: 0;
+      color: var(--color-page-ivory);
+      cursor: pointer;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      height: 46px;
+      letter-spacing: 0.1em;
+      margin-top: 0;
+      padding: 0 24px;
+      text-transform: uppercase;
+      width: 100%;
+    }
+    .tsv2__atc:hover { background: #1f1e1c; }
+    .tsv2__atc:disabled { background: #cfcbc4; color: #5b5955; cursor: not-allowed; }
+    /* r96b: flexible spacer above Add to Bag — 16px minimum gap, grows with
+       the leftover column height so the button bottom-stays level with the
+       policy on the left */
+    .tsv2__atc-spacer { flex: 1 0 clamp(12px, 1.6vw, 16px); }
+    .tsv2__form-errors { margin-top: 12px; }
+    /* an empty errors box still carries its top margin and would push the
+       bottom alignment off — hide it entirely when there is nothing to say */
+    .tsv2__form-errors:not(:has(li)) { display: none; }
+
+    /* ---- r96b desktop: the left column is one flex stack (gallery on top,
+       notice + policy pinned to the bottom). Both columns stretch to the
+       shared grid row, so the policy bottom and the Add to Bag bottom are
+       always on the same line — at any width, any format, and whether the
+       policy accordion is open or closed. ---- */
+    @media (min-width: 821px) {
+      .tsv2__left { display: flex; flex-direction: column; grid-column: 1; }
+      .tsv2__gallery-col { padding-bottom: clamp(14px, 1.8vw, 18px); }
+    }
+    .tsv2__form-errors ul { color: var(--color-inner-dusty-rose-hover); font-size: 0.8125rem; line-height: 1.5; list-style: none; margin: 0; padding: 0; }
+
+    /* ---- mobile (same 820px breakpoint as the Studio page) ---- */
+    @media (max-width: 820px) {
+      .tsv2__form { grid-template-columns: minmax(0, 1fr); row-gap: clamp(20px, 4.4vw, 28px); }
+      /* r96b mobile: the left wrapper unwraps so the purchase column can be
+         ordered before the notices (gallery -> purchase -> notice -> policy)
+         while the notices stay a single copy in the DOM */
+      .tsv2__left { display: contents; }
+      .tsv2__gallery-col { order: 1; }
+      .tsv2__info-col { order: 2; }
+      .tsv2__notices { order: 3; margin: clamp(14px, 1.8vw, 18px) auto 0; }
+      .tsv2__design-grid { gap: 6px; }
+      .tsv2__design-card { width: calc((100% - 6px) / 2); }
+      .tsv2__design-name { font-size: 0.6875rem; min-height: 2.2em; }
+      .tsv2__format-grid { grid-template-columns: minmax(0, 1fr); }
+      .tsv2__editorial { grid-template-columns: minmax(0, 1fr); row-gap: clamp(16px, 4vw, 24px); }
+      /* the fixed two-line belt heading relaxes to its natural flow */
+      .tsv2__editorial-title br { display: none; }
+      .tsv2__glance-items { column-gap: clamp(14px, 4vw, 24px); grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: clamp(16px, 4vw, 24px); }
+      .tsv2__glance-cell { border-left: 0; padding: 0; }
+      .tsv2__glance-cell dd { font-size: 0.875rem; }
+      .tsv2__duo-media, .tsv2__duo-placeholder { aspect-ratio: auto; height: clamp(150px, 40vw, 200px); }
+      .tsv2__duo-grid { gap: 28px 0; grid-template-columns: minmax(0, 1fr); }
+      .tsv2__duo-card { padding: 24px; }
+      .tsv2__duo-story-media, .tsv2__duo-story-caps { grid-template-columns: minmax(0, 1fr); }
+      .tsv2__duo-inuse-media, .tsv2__duo-inuse-caps { grid-template-columns: minmax(0, 1fr); }
+      /* merged format+price module stacks; the thin vertical divider
+         becomes a thin horizontal one */
+      .tsv2__merged { grid-template-columns: minmax(0, 1fr); }
+      .tsv2__merged-col--buy { border-left: 0; border-top: 1px solid var(--color-border-soft); }
+      /* gallery: swap to the mobile image; a single desktop-only image
+         (no mobile image configured) keeps showing as-is */
+      .tsv2__gallery-img--desktop { display: none; }
+      .tsv2__gallery-img--mobile { display: block; }
+      .tsv2__related-card { flex-basis: 82%; }
+      .tsv2__newsletter-grid { grid-template-columns: minmax(0, 1fr); row-gap: clamp(24px, 6vw, 32px); }
+      .tsv2__newsletter-copy h2 { font-size: clamp(1.625rem, 6.8vw, 2.25rem); }
+      .tsv2__newsletter-row { flex-direction: column; }
+      .tsv2__newsletter-row input, .tsv2__newsletter-row button { width: 100%; }
+      .tsv2__newsletter-row button { min-height: 48px; }
+    }
+
+    /* wider phones / small tablets: three picker columns fit comfortably */
+    @media (min-width: 481px) and (max-width: 820px) {
+      .tsv2__design-card { width: calc((100% - 12px) / 3); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tsv2__thumbs, .tsv2__related-track { scroll-behavior: auto; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+
+  {% comment %} ---- 1. hero: media gallery left, design/format purchase panel right ---- {% endcomment %}
+  <section class="tsv2__hero" id="studio-purchase" aria-label="Project gallery and purchase options">
+    <div class="tsv2__container">
+      {% form 'product', product, id: form_id, class: 'tsv2__form', novalidate: 'novalidate' %}
+        {% comment %} r96b: the left column is one flex stack — gallery on top,
+        notice + policy pinned to its bottom, so the policy's bottom edge
+        always lines up with Add to Bag on the right (the shared grid row
+        stretches both columns and the Add to Bag spacer absorbs the
+        difference; opening the policy grows the row downward). {% endcomment %}
+        <div class="tsv2__left">
+        <div class="tsv2__gallery-col">
+          <figure class="tsv2__main">
+            {% assign hero_media = product.featured_media %}
+            {% if default_v != blank and default_v.featured_media != blank %}
+              {% assign hero_media = default_v.featured_media %}
+            {% endif %}
+            {% if hero_media != blank %}
+              <img
+                class="tsv2__main-img"
+                src="{{ hero_media | image_url: width: 1400 }}"
+                alt="{{ hero_media.alt | default: product.title | escape }}"
+                width="{{ hero_media.width | default: 1200 }}"
+                height="{{ hero_media.height | default: 900 }}"
+                loading="eager"
+                decoding="async"
+                data-main-img
+              >
+            {% else %}
+              <div class="tsv2__placeholder" role="img" aria-label="Product image placeholder"><span>Project image</span></div>
+            {% endif %}
+          </figure>
+
+          <div class="tsv2__thumbs" role="group" aria-label="Design detail images" data-thumbs hidden></div>
+        </div>
+
+        {% if has_digital or has_kit %}
+        <div class="tsv2__notices" data-notices{% if default_ftype == 'finished' %} hidden{% endif %}>
+          {% if has_digital %}
+          <div class="tsv2__notice" data-notice="digital"{% unless default_ftype == 'digital' %} hidden{% endunless %}>
+            <p class="tsv2__notice-title">Digital Pattern Notice</p>
+            <p class="tsv2__notice-text">{{ digital_notice | escape }}</p>
+          </div>
+          {% endif %}
+          {% if has_kit %}
+          <div class="tsv2__notice" data-notice="kit"{% unless default_ftype == 'kit' %} hidden{% endunless %}>
+            <p class="tsv2__notice-title">Kit + Digital Tutorial Notice</p>
+            <p class="tsv2__notice-text">{{ kit_notice | escape }}</p>
+          </div>
+          {% endif %}
+          <details class="tsv2__policy" id="tsv2-policy-{{ section.id }}" data-policy>
+            <summary>{{ policy_title }}</summary>
+            <div class="tsv2__policy-body">
+              {%- assign policy_paragraphs = policy_body | split: nl -%}
+              {%- for pp in policy_paragraphs -%}
+                {%- assign pp_trim = pp | strip -%}
+                {%- if pp_trim != blank -%}
+                  <p>{{ pp_trim | escape }}</p>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          </details>
+        </div>
+        {% endif %}
+        </div>
+
+        <div class="tsv2__info-col">
+          {% if cat != blank %}
+            <p class="tsv2__kicker">{{ cat }}</p>
+          {% endif %}
+          <h1 class="tsv2__title">{{ product.title }}</h1>
+          {% if intro != blank %}
+            <p class="tsv2__intro">{{ intro }}</p>
+          {% endif %}
+
+          {% comment %} 4. design / set / sign selector: only when more than one
+          design exists; the whole area disappears for single-design products {% endcomment %}
+          {% if design_count > 1 %}
+          <fieldset class="tsv2__picker" data-design-picker>
+            <legend>{{ design_label }}</legend>
+            <div class="tsv2__design-grid">
+              {%- for d in dlist -%}
+                {%- if d != blank -%}
+                  {%- assign d_variant = blank -%}
+                  {%- assign d_img = blank -%}
+                  {%- assign d_img_alt = d -%}
+                  {%- for v in product.variants -%}
+                    {%- assign vopts = v.options -%}
+                    {%- if vopts.size >= 2 and vopts[0] == d -%}
+                      {%- if d_variant == blank -%}
+                        {%- assign d_variant = v -%}
+                        {%- if v.featured_media != blank -%}
+                          {%- assign d_img = v.featured_media -%}
+                          {%- assign d_img_alt = v.featured_media.alt | default: d -%}
+                        {%- endif -%}
+                      {%- endif -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                  {%- if d_img == blank and product.featured_media != blank -%}
+                    {%- assign d_img = product.featured_media -%}
+                    {%- assign d_img_alt = product.featured_media.alt | default: d -%}
+                  {%- endif -%}
+                  {%- assign d_thumbs = '' -%}
+                  {%- assign d_thumbs_alt = '' -%}
+                  {%- if d_img != blank -%}
+                    {%- capture d_thumbs -%}{{ d_img | image_url: width: 160 }}{%- endcapture -%}
+                    {%- capture d_thumbs_alt -%}{{ d_img_alt | escape }}{%- endcapture -%}
+                  {%- endif -%}
+                  {%- assign d_extra = 0 -%}
+                  {%- for pm in product.media limit: 4 -%}
+                    {%- assign pm_is_main = false -%}
+                    {%- if d_img != blank and pm.id == d_img.id -%}
+                      {%- assign pm_is_main = true -%}
+                    {%- endif -%}
+                    {%- unless pm_is_main -%}
+                      {%- if d_extra < 2 -%}
+                        {%- capture d_thumbs -%}{{ d_thumbs }}|{{ pm | image_url: width: 160 }}{%- endcapture -%}
+                        {%- capture d_thumbs_alt -%}{{ d_thumbs_alt }}|{{ pm.alt | default: d | escape }}{%- endcapture -%}
+                        {%- assign d_extra = d_extra | plus: 1 -%}
+                      {%- endif -%}
+                    {%- endunless -%}
+                  {%- endfor -%}
+                  <label class="tsv2__design-card">
+                    <input
+                      type="radio"
+                      name="tsv2-design-{{ section.id }}"
+                      value="{{ d | escape }}"
+                      data-design-input
+                      data-img="{% if d_img != blank %}{{ d_img | image_url: width: 1400 }}{% endif %}"
+                      data-img-alt="{{ d_img_alt | escape }}"
+                      data-thumbs-src="{{ d_thumbs }}"
+                      data-thumbs-alt="{{ d_thumbs_alt }}"
+                      {% if d == default_d %}checked{% endif %}
+                    >
+                    <span class="tsv2__design-card-inner">
+                      <span class="tsv2__design-media">
+                        {%- if d_img != blank -%}
+                          <img src="{{ d_img | image_url: width: 200 }}" alt="{{ d_img_alt | escape }}" width="{{ d_img.width | default: 100 }}" height="{{ d_img.height | default: 100 }}" loading="lazy" decoding="async">
+                        {%- else -%}
+                          <span class="tsv2__placeholder" style="min-height:0;height:100%;" role="img" aria-label="Design image placeholder"></span>
+                        {%- endif -%}
+                      </span>
+                      <span class="tsv2__design-name">{{ d }}<span class="tsv2__design-dot" aria-hidden="true"></span></span>
+                    </span>
+                  </label>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          </fieldset>
+          {% endif %}
+
+          {% comment %} 5. format selector: compact radio cards. A single
+          format renders as a flat info box instead of a fake choice. {% endcomment %}
+          {% if format_count > 1 %}
+          <fieldset class="tsv2__picker" data-format-picker>
+            <legend>{{ format_label }}</legend>
+            <div class="tsv2__format-grid" style="--tsv2-fcols: {% if format_count >= 3 %}3{% else %}{{ format_count }}{% endif %};">
+              {%- for f in flist -%}
+                {%- if f != blank -%}
+                  {%- assign fdown = f | downcase -%}
+                  {%- if fdown contains 'digital' or fdown contains 'pattern' or fdown contains 'pdf' -%}
+                    {%- assign ftype = 'digital' -%}
+                    {%- assign fdesc = desc_digital -%}
+                    {%- assign fbtn = btn_digital -%}
+                  {%- elsif fdown contains 'kit' -%}
+                    {%- assign ftype = 'kit' -%}
+                    {%- assign fdesc = desc_kit -%}
+                    {%- assign fbtn = btn_kit -%}
+                  {%- elsif fdown contains 'finished' -%}
+                    {%- assign ftype = 'finished' -%}
+                    {%- if fdown contains 'collection' or fdown contains 'set' -%}
+                      {%- assign fdesc = desc_finished -%}
+                      {%- assign fbtn = btn_finished_collection -%}
+                    {%- else -%}
+                      {%- assign fdesc = desc_finished -%}
+                      {%- assign fbtn = btn_finished -%}
+                    {%- endif -%}
+                  {%- else -%}
+                    {%- assign ftype = 'finished' -%}
+                    {%- assign fdesc = desc_finished -%}
+                    {%- assign fbtn = btn_finished -%}
+                  {%- endif -%}
+                  <label class="tsv2__format-card">
+                    <input
+                      type="radio"
+                      name="tsv2-format-{{ section.id }}"
+                      value="{{ f | escape }}"
+                      data-format-input
+                      data-type="{{ ftype }}"
+                      data-desc="{{ fdesc | escape }}"
+                      data-btn="{{ fbtn | escape }}"
+                      {% if f == default_f %}checked{% endif %}
+                    >
+                    <span class="tsv2__format-card-inner">
+                      <span class="tsv2__format-name">{{ f }}</span>
+                      <span class="tsv2__format-desc">{{ fdesc }}</span>
+                      <span class="tsv2__format-price" data-format-price aria-hidden="true"></span>
+                    </span>
+                  </label>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          </fieldset>
+          {% comment %} 6/7. price + availability + delivery notes + quantity:
+          all follow the selected design x format combination {% endcomment %}
+          <div class="tsv2__buy">
+            <div class="tsv2__buy-row">
+              <span class="tsv2__buy-label">Price</span>
+              <p class="tsv2__buy-price" data-price aria-live="polite">{{ default_v.price | money }}</p>
+            </div>
+            <div class="tsv2__buy-row" data-avail-row{% if default_ftype == 'digital' %} hidden{% endif %}>
+              <span class="tsv2__buy-label">Availability</span>
+              <p class="tsv2__buy-avail" data-avail>{% if default_v.available %}<span class="tsv2__buy-avail-dot" aria-hidden="true"></span>{% if default_ftype == 'finished' %}{{ lead_time | escape }}{% else %}In stock{% endif %}{% else %}Sold out{% endif %}</p>
+            </div>
+            <div class="tsv2__buy-notes">
+              {% if has_digital %}
+                <p class="tsv2__buy-note" data-note-digital{% unless default_ftype == 'digital' %} hidden{% endunless %}>{{ digital_note | escape }}</p>
+              {% endif %}
+              {% if show_free_ship == true or show_free_ship == 'true' %}
+                <p class="tsv2__buy-note tsv2__buy-note--soft" data-note-freeship{% if default_ftype == 'digital' %} hidden{% endif %}>{{ free_ship_note | escape }}</p>
+              {% endif %}
+              <p class="tsv2__buy-note tsv2__buy-note--soft" data-note-lead{% unless default_ftype == 'finished' %} hidden{% endunless %}>{{ lead_time | escape }}</p>
+              {%- if default_ftype == 'finished' and dfdown contains 'collection' or default_ftype == 'finished' and dfdown contains 'set' -%}
+                <p class="tsv2__buy-note tsv2__buy-note--soft" data-note-collection>{{ collection_price_note | escape }}</p>
+              {%- else -%}
+                <p class="tsv2__buy-note tsv2__buy-note--soft" data-note-collection hidden>{{ collection_price_note | escape }}</p>
+              {%- endif -%}
+            </div>
+
+            <div class="tsv2__qty-row" data-qty-row{% if default_ftype == 'digital' %} hidden{% endif %}>
+              <label class="tsv2__field-label" for="tsv2-qty-{{ section.id }}">Quantity</label>
+              <div class="tsv2__qty">
+                <button type="button" data-qty="-1" aria-label="Decrease quantity">&#8722;</button>
+                <input type="number" id="tsv2-qty-{{ section.id }}" name="quantity" value="1" min="1" inputmode="numeric" aria-label="Quantity">
+                <button type="button" data-qty="1" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+          </div>
+          {% elsif format_count == 1 %}
+          {% comment %} r94: single-format products merge format + price into
+          one compact module (format summary left, price + delivery right);
+          quantity (when it applies) and Add to Bag follow directly below {% endcomment %}
+          <div class="tsv2__merged" data-single-box data-single-type="{{ only_type }}" data-single-btn="{{ only_btn | escape }}">
+            <div class="tsv2__merged-col">
+              <p class="tsv2__merged-label">{{ single_format_label | escape }}</p>
+              <p class="tsv2__merged-line"><strong>{{ only_line | escape }}</strong></p>
+              <p class="tsv2__merged-desc">{{ merged_desc | escape }}</p>
+            </div>
+            <div class="tsv2__merged-col tsv2__merged-col--buy">
+              <p class="tsv2__merged-label">Price</p>
+              <p class="tsv2__merged-price" data-price data-single-price aria-live="polite">{{ default_v.price | money }}</p>
+              <p class="tsv2__merged-avail" data-single-avail hidden></p>
+              <div class="tsv2__merged-notes">
+                {%- assign merged_lines = merged_delivery | split: nl -%}
+                {%- for mline in merged_lines -%}
+                  {%- assign mline_trim = mline | strip -%}
+                  {%- if mline_trim != blank -%}
+                    <p class="tsv2__merged-note">{{ mline_trim | escape }}</p>
+                  {%- endif -%}
+                {%- endfor -%}
+                {%- if only_type != 'digital' and show_free_ship == true or only_type != 'digital' and show_free_ship == 'true' -%}
+                  <p class="tsv2__merged-note tsv2__merged-note--soft">{{ free_ship_note | escape }}</p>
+                {%- endif -%}
+              </div>
+            </div>
+          </div>
+          <div class="tsv2__qty-row" data-qty-row{% if only_type == 'digital' %} hidden{% endif %}>
+            <label class="tsv2__field-label" for="tsv2-qty-{{ section.id }}">Quantity</label>
+            <div class="tsv2__qty">
+              <button type="button" data-qty="-1" aria-label="Decrease quantity">&#8722;</button>
+              <input type="number" id="tsv2-qty-{{ section.id }}" name="quantity" value="1" min="1" inputmode="numeric" aria-label="Quantity">
+              <button type="button" data-qty="1" aria-label="Increase quantity">+</button>
+            </div>
+          </div>
+          {% endif %}
+
+          <input type="hidden" name="id" value="{{ default_v.id }}" data-variant-id-input>
+
+          {% comment %} r96b: flexible spacer above Add to Bag — keeps the
+          button's minimum distance from the block above and absorbs the
+          leftover row height, so the button's bottom edge stays level with
+          the policy's bottom edge on the left. {% endcomment %}
+          <div class="tsv2__atc-spacer" aria-hidden="true"></div>
+          <button type="submit" class="tsv2__atc" data-atc>{{ default_btn }}</button>
+          <div class="tsv2__form-errors">
+            {{ form.errors | default_errors }}
+          </div>
+        </div>
+
+      {% endform %}
+    </div>
+  </section>
+
+  {% comment %} 2. Project at a Glance: one merged product-summary belt. Items
+  are assembled from real product data (variants, studio.* metafields) and
+  hidden individually when not configured; the whole belt hides when empty. {% endcomment %}
+  {% if ga_count > 0 %}
+  <section class="tsv2__glance" aria-labelledby="tsv2-glance-title-{{ section.id }}">
+    <div class="tsv2__container">
+      <div class="tsv2__editorial">
+        <div class="tsv2__editorial-title-col">
+          {% comment %} r94: a four-word title renders as a fixed two-line
+          heading ("Project at" / "a Glance"); other titles flow naturally
+          and the hard break is released on mobile {% endcomment %}
+          {%- assign gt_words = glance_title | split: ' ' -%}
+          <h2 class="tsv2__editorial-title" id="tsv2-glance-title-{{ section.id }}">{% if gt_words.size == 4 %}{{ gt_words[0] | escape }} {{ gt_words[1] | escape }}<br>{{ gt_words[2] | escape }} {{ gt_words[3] | escape }}{% else %}{{ glance_title | escape }}{% endif %}</h2>
+        </div>
+        <dl class="tsv2__glance-items">
+          {% if mode == 'collection' %}
+            {% if ga_has_format %}
+              <div class="tsv2__glance-cell">
+                <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'sparkle' %}</span>Formats Available</dt>
+                <dd>{{ ga_format_value }}</dd>
+              </div>
+            {% endif %}
+            {% if ga_has_designs %}
+              <div class="tsv2__glance-cell">
+                <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'bloom' %}</span>Number of Sets</dt>
+                <dd>{{ design_count }} {% if design_count == 1 %}set{% else %}sets{% endif %} to choose from</dd>
+              </div>
+            {% endif %}
+            {% if ga_has_skill %}
+              <div class="tsv2__glance-cell">
+                <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'cup' %}</span>Skill Level</dt>
+                <dd>{{ info_skill }}</dd>
+              </div>
+            {% endif %}
+            {% if ga_has_making %}
+              <div class="tsv2__glance-cell">
+                <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'sparkle' %}</span>Making Time</dt>
+                <dd>{{ info_making }}</dd>
+              </div>
+            {% endif %}
+            {% if ga_has_delivery %}
+              <div class="tsv2__glance-cell">
+                <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'heart' %}</span>Delivery</dt>
+                <dd>{{ ga_delivery }}</dd>
+              </div>
+            {% endif %}
+          {% elsif mode == 'zodiac' %}
+            {% if ga_has_format %}
+              <div class="tsv2__glance-cell">
+                <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'sparkle' %}</span>Format</dt>
+                <dd>{{ ga_format_value }}</dd>
+              </div>
+            {% endif %}
+            {% if ga_has_size %}
+              <div class="tsv2__glance-cell">
+                <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'bloom' %}</span>Size</dt>
+                <dd>{{ info_size }}</dd>
+              </div>
+            {% endif %}
+            {% if ga_has_handmade %}
+              <div class="tsv2__glance-cell">
+                <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'heart' %}</span>Handmade</dt>
+                <dd>{{ info_handmade }}</dd>
+              </div>
+            {% endif %}
+            {% if ga_has_making %}
+              <div class="tsv2__glance-cell">
+                <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'cup' %}</span>Making Time</dt>
+                <dd>{{ info_making }}</dd>
+              </div>
+            {% endif %}
+            {% if ga_has_delivery %}
+              <div class="tsv2__glance-cell">
+                <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'sparkle' %}</span>Delivery</dt>
+                <dd>{{ ga_delivery }}</dd>
+              </div>
+            {% endif %}
+          {% else %}
+            {% if ga_has_format %}
+              <div class="tsv2__glance-cell">
+                <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'sparkle' %}</span>Format</dt>
+                <dd>{{ ga_format_value }}</dd>
+              </div>
+            {% endif %}
+            {% if ga_has_skill %}
+              <div class="tsv2__glance-cell">
+                <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'bloom' %}</span>Skill Level</dt>
+                <dd>{{ info_skill }}</dd>
+              </div>
+            {% endif %}
+            {% if ga_has_language %}
+              <div class="tsv2__glance-cell">
+                <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'cup' %}</span>Language</dt>
+                <dd>{{ info_language }}</dd>
+              </div>
+            {% endif %}
+            {% if ga_has_need %}
+              <div class="tsv2__glance-cell">
+                <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'heart' %}</span>What You'll Need</dt>
+                <dd>{{ info_need }}</dd>
+              </div>
+            {% endif %}
+            {% if ga_has_delivery %}
+              <div class="tsv2__glance-cell">
+                <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'sparkle' %}</span>Delivery</dt>
+                <dd>{{ ga_delivery }}</dd>
+              </div>
+            {% endif %}
+          {% endif %}
+        </dl>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% comment %} 9. The Design Story + Project in Use: the existing dual-card
+  system, fed by the studio_content metaobject {% endcomment %}
+  {% if content_meta != blank %}
+  <section class="tsv2__duo" aria-label="The Design Story and Project in Use">
+    <div class="tsv2__container">
+      <div class="tsv2__duo-grid">
+        <article class="tsv2__duo-card" aria-labelledby="tsv2-story-title-{{ section.id }}">
+          <header class="tsv2__duo-head">
+            <p class="tsv2__duo-eyebrow">The Design Story</p>
+            <h2 class="tsv2__duo-title" id="tsv2-story-title-{{ section.id }}">{{ content_meta.story_title.value }}</h2>
+          </header>
+          <div class="tsv2__duo-story-media">
+            {% if content_meta.story_image_1.value != blank %}
+              <figure class="tsv2__duo-media">
+                <img src="{{ content_meta.story_image_1.value | image_url: width: 900 }}" alt="{{ content_meta.story_image_1.value.alt | default: product.title | escape }}" width="{{ content_meta.story_image_1.value.width | default: 600 }}" height="{{ content_meta.story_image_1.value.height | default: 600 }}" loading="lazy" decoding="async">
+              </figure>
+            {% else %}
+              <div class="tsv2__duo-placeholder" role="img" aria-label="Design story image 1 placeholder"><span>Design story 1</span></div>
+            {% endif %}
+            {% if content_meta.story_image_2.value != blank %}
+              <figure class="tsv2__duo-media">
+                <img src="{{ content_meta.story_image_2.value | image_url: width: 900 }}" alt="{{ content_meta.story_image_2.value.alt | default: product.title | escape }}" width="{{ content_meta.story_image_2.value.width | default: 600 }}" height="{{ content_meta.story_image_2.value.height | default: 600 }}" loading="lazy" decoding="async">
+              </figure>
+            {% else %}
+              <div class="tsv2__duo-placeholder" role="img" aria-label="Design story image 2 placeholder"><span>Design story 2</span></div>
+            {% endif %}
+          </div>
+          <div class="tsv2__duo-story-caps">
+            <div class="tsv2__duo-cap">
+              <h3 class="tsv2__duo-cap-title">{{ content_meta.story_cap_1_title.value }}</h3>
+              <p class="tsv2__duo-cap-text">{{ content_meta.story_cap_1_text.value }}</p>
+            </div>
+            <div class="tsv2__duo-cap">
+              <h3 class="tsv2__duo-cap-title">{{ content_meta.story_cap_2_title.value }}</h3>
+              <p class="tsv2__duo-cap-text">{{ content_meta.story_cap_2_text.value }}</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="tsv2__duo-card" aria-labelledby="tsv2-inuse-title-{{ section.id }}">
+          <header class="tsv2__duo-head">
+            <p class="tsv2__duo-eyebrow">Project in Use</p>
+            <h2 class="tsv2__duo-title" id="tsv2-inuse-title-{{ section.id }}">{{ content_meta.inuse_title.value }}</h2>
+          </header>
+          <div class="tsv2__duo-inuse-media">
+            {% if content_meta.inuse_image_1.value != blank %}
+              <figure class="tsv2__duo-media">
+                <img src="{{ content_meta.inuse_image_1.value | image_url: width: 900 }}" alt="{{ content_meta.inuse_image_1.value.alt | default: product.title | escape }}" width="{{ content_meta.inuse_image_1.value.width | default: 600 }}" height="{{ content_meta.inuse_image_1.value.height | default: 600 }}" loading="lazy" decoding="async">
+              </figure>
+            {% else %}
+              <div class="tsv2__duo-placeholder" role="img" aria-label="Project in use image 1 placeholder"><span>Project in use 1</span></div>
+            {% endif %}
+            {% if content_meta.inuse_image_2.value != blank %}
+              <figure class="tsv2__duo-media">
+                <img src="{{ content_meta.inuse_image_2.value | image_url: width: 900 }}" alt="{{ content_meta.inuse_image_2.value.alt | default: product.title | escape }}" width="{{ content_meta.inuse_image_2.value.width | default: 600 }}" height="{{ content_meta.inuse_image_2.value.height | default: 600 }}" loading="lazy" decoding="async">
+              </figure>
+            {% else %}
+              <div class="tsv2__duo-placeholder" role="img" aria-label="Project in use image 2 placeholder"><span>Project in use 2</span></div>
+            {% endif %}
+            {% if content_meta.inuse_image_3.value != blank %}
+              <figure class="tsv2__duo-media">
+                <img src="{{ content_meta.inuse_image_3.value | image_url: width: 900 }}" alt="{{ content_meta.inuse_image_3.value.alt | default: product.title | escape }}" width="{{ content_meta.inuse_image_3.value.width | default: 600 }}" height="{{ content_meta.inuse_image_3.value.height | default: 600 }}" loading="lazy" decoding="async">
+              </figure>
+            {% else %}
+              <div class="tsv2__duo-placeholder" role="img" aria-label="Project in use image 3 placeholder"><span>Project in use 3</span></div>
+            {% endif %}
+          </div>
+          <div class="tsv2__duo-inuse-caps">
+            <div class="tsv2__duo-cap">
+              <h3 class="tsv2__duo-cap-title">{{ content_meta.inuse_cap_1_title.value }}</h3>
+              <p class="tsv2__duo-cap-text">{{ content_meta.inuse_cap_1_text.value }}</p>
+            </div>
+            <div class="tsv2__duo-cap">
+              <h3 class="tsv2__duo-cap-title">{{ content_meta.inuse_cap_2_title.value }}</h3>
+              <p class="tsv2__duo-cap-text">{{ content_meta.inuse_cap_2_text.value }}</p>
+            </div>
+            <div class="tsv2__duo-cap">
+              <h3 class="tsv2__duo-cap-title">{{ content_meta.inuse_cap_3_title.value }}</h3>
+              <p class="tsv2__duo-cap-text">{{ content_meta.inuse_cap_3_text.value }}</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% comment %} 10. Gallery (r94): one editorial image module — Meet the
+  Patterns / Inside the Collection / Meet the Twelve. The whole image links
+  back to the purchase panel (#studio-purchase by default) and scrolls up
+  smoothly. No gallery image configured -> nothing renders, no gap. {% endcomment %}
+  {% if gallery_img != blank %}
+  <section class="tsv2__gallery" aria-labelledby="tsv2-gallery-title-{{ section.id }}">
+    <div class="tsv2__gallery-head">
+      <h2 class="tsv2__gallery-title" id="tsv2-gallery-title-{{ section.id }}">{{ gallery_title }}</h2>
+      {% if gallery_subtitle != blank %}
+        <p class="tsv2__gallery-subtitle">{{ gallery_subtitle }}</p>
+      {% endif %}
+    </div>
+    <div class="tsv2__gallery-frame">
+      <a class="tsv2__gallery-editorial" href="{{ gallery_anchor | escape }}" aria-label="Return to the product options above">
+        <img
+          class="tsv2__gallery-img{% if gallery_img_mobile != blank %} tsv2__gallery-img--desktop{% endif %}"
+          src="{{ gallery_img | image_url: width: 1600 }}"
+          alt="{{ gallery_img_alt | escape }}"
+          width="{{ gallery_img.width | default: 1200 }}"
+          height="{{ gallery_img.height | default: 900 }}"
+          loading="lazy"
+          decoding="async"
+        >
+        {% if gallery_img_mobile != blank %}
+        <img
+          class="tsv2__gallery-img tsv2__gallery-img--mobile"
+          src="{{ gallery_img_mobile | image_url: width: 900 }}"
+          alt="{{ gallery_img_alt | escape }}"
+          width="{{ gallery_img_mobile.width | default: 800 }}"
+          height="{{ gallery_img_mobile.height | default: 600 }}"
+          loading="lazy"
+          decoding="async"
+        >
+        {% endif %}
+        {% if gallery_hint != blank %}
+          <span class="tsv2__gallery-hint">{{ gallery_hint | escape }}</span>
+        {% endif %}
+      </a>
+    </div>
+  </section>
+  {% endif %}
+
+  {% comment %} 11. More from the Studio: other products only, never the
+  current one; the existing card style {% endcomment %}
+  {% if rel_has_any %}
+    <section class="tsv2__related" aria-labelledby="tsv2-related-title-{{ section.id }}">
+      <div class="tsv2__container">
+        <div class="tsv2__related-head">
+          <h2 class="tsv2__related-title" id="tsv2-related-title-{{ section.id }}">More from the Studio</h2>
+          <div class="tsv2__related-nav" data-related-nav hidden>
+            <button type="button" class="tsv2__related-arrow" data-related-prev aria-label="Previous projects"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5L8 12l6.5 7"/></svg></button>
+            <button type="button" class="tsv2__related-arrow" data-related-next aria-label="Next projects"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5l6.5 7-6.5 7"/></svg></button>
+          </div>
+        </div>
+        <div class="tsv2__related-track" data-related-track>
+          {%- for rp in related_products -%}
+            {%- if rp.id != product.id -%}
+              {%- assign rways_txt = '' -%}
+              {%- for rv in rp.variants -%}
+                {%- assign rvopts = rv.options -%}
+                {%- if rvopts.size >= 2 -%}
+                  {%- assign rvf = rvopts[1] -%}
+                {%- else -%}
+                  {%- assign rvf = rv.title -%}
+                {%- endif -%}
+                {%- assign rkey = '|' | append: rvf | append: '|' -%}
+                {%- unless rways_txt contains rkey -%}
+                  {%- assign rways_txt = rways_txt | append: ' · ' | append: rvf -%}
+                {%- endunless -%}
+              {%- endfor -%}
+              {%- assign rways_txt = rways_txt | remove_first: ' · ' -%}
+              {%- assign rp_image = rp.featured_media -%}
+              <a class="tsv2__related-card" href="{{ rp.url }}">
+                {% if rp_image != blank %}
+                  <span class="tsv2__related-media">
+                    <img src="{{ rp_image | image_url: width: 800 }}" alt="{{ rp_image.alt | default: rp.title | escape }}" width="{{ rp_image.width | default: 800 }}" height="{{ rp_image.height | default: 600 }}" loading="lazy" decoding="async">
+                  </span>
+                {% endif %}
+                <span class="tsv2__related-copy">
+                  <span class="tsv2__related-kicker">{{ s.related_kicker | default: 'Studio project' }}</span>
+                  <span class="tsv2__related-name">{{ rp.title }}</span>
+                  {% if rways_txt != blank %}
+                    <span class="tsv2__related-ways">{{ rways_txt }}</span>
+                  {% endif %}
+                  <span class="tsv2__related-price">From {{ rp.price_min | money }}</span>
+                </span>
+              </a>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  {% comment %} 8. newsletter: the existing module's visuals, own form id {% endcomment %}
+  <section class="tsv2__newsletter" aria-labelledby="tsv2-newsletter-title-{{ section.id }}">
+    <div class="tsv2__container">
+      <div class="tsv2__newsletter-grid">
+        <div class="tsv2__newsletter-copy">
+          <h2 id="tsv2-newsletter-title-{{ section.id }}">{{ s.newsletter_heading | default: 'A new project, now and then.' }}</h2>
+          <p class="tsv2__newsletter-desc">{{ s.newsletter_description | default: 'Occasional tutorials, studio notes and new pieces—shared when there is something worth making.' }}</p>
+        </div>
+        <div class="tsv2__newsletter-formcol">
+          {% form 'customer', class: 'tsv2__newsletter-form' %}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <label class="tsv2__visually-hidden" for="Tsv2Email-{{ section.id }}">Email address</label>
+            <div class="tsv2__newsletter-row">
+              <input id="Tsv2Email-{{ section.id }}" type="email" name="contact[email]" autocomplete="email" required placeholder="Email address">
+              <button type="submit">{{ s.newsletter_button | default: 'Subscribe' }}</button>
+            </div>
+            {%- if form.posted_successfully? -%}
+              <p class="tsv2__form-success" role="status">Thank you for subscribing.</p>
+            {%- endif -%}
+            {%- if form.errors -%}
+              <div class="tsv2__form-errors" role="alert">{{ form.errors | default_errors }}</div>
+            {%- endif -%}
+            <p class="tsv2__newsletter-note">{{ s.newsletter_note | default: 'No noise. Just considered notes from Tending.' }}</p>
+          {% endform %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% comment %} end of the Studio v2 product page {% endcomment %}
+</div>
+
+{% comment %} variant lookup table for the JS: one hidden span per real
+variant (design x format -> id, price, availability) {% endcomment %}
+<div hidden data-variant-table>
+  {%- for v in product.variants -%}
+    {%- assign vvopts = v.options -%}
+    {%- if vvopts.size >= 2 -%}
+      {%- assign vv_d = vvopts[0] -%}
+      {%- assign vv_f = vvopts[1] -%}
+    {%- else -%}
+      {%- assign vv_d = '' -%}
+      {%- assign vv_f = v.title -%}
+    {%- endif -%}
+    <span data-variant data-design="{{ vv_d | escape }}" data-format="{{ vv_f | escape }}" data-id="{{ v.id }}" data-price="{{ v.price | money | escape }}" data-avail="{{ v.available }}"></span>
+  {%- endfor -%}
+</div>
+
+<script>
+  (function () {
+    var root = document.getElementById('{{ root_id }}');
+    if (!root) return;
+    var form = document.getElementById('{{ form_id }}');
+    if (!form) return;
+
+    var designInputs = [].slice.call(root.querySelectorAll('[data-design-input]'));
+    var formatInputs = [].slice.call(root.querySelectorAll('[data-format-input]'));
+    var variantSpans = [].slice.call(document.querySelectorAll('[data-variant]'));
+    var idInput = form.querySelector('[data-variant-id-input]');
+    var mainImg = root.querySelector('[data-main-img]');
+    var thumbsStrip = root.querySelector('[data-thumbs]');
+    var priceEls = [].slice.call(root.querySelectorAll('[data-price]'));
+    var formatPriceEls = [].slice.call(root.querySelectorAll('[data-format-price]'));
+    var singleBox = root.querySelector('[data-single-box]');
+    var singlePriceEl = root.querySelector('[data-single-price]');
+    var singleAvail = root.querySelector('[data-single-avail]');
+    var availRow = root.querySelector('[data-avail-row]');
+    var availEl = root.querySelector('[data-avail]');
+    var noteDigital = root.querySelector('[data-note-digital]');
+    var noteFreeShip = root.querySelector('[data-note-freeship]');
+    var noteLead = root.querySelector('[data-note-lead]');
+    var noteCollection = root.querySelector('[data-note-collection]');
+    var notices = root.querySelector('[data-notices]');
+    var noticeDigital = root.querySelector('[data-notice="digital"]');
+    var noticeKit = root.querySelector('[data-notice="kit"]');
+    var policy = root.querySelector('[data-policy]');
+    var qtyRow = root.querySelector('[data-qty-row]');
+    var qtyInput = form.querySelector('input[name="quantity"]');
+    var atc = root.querySelector('[data-atc]');
+
+    function selectedDesign() {
+      for (var i = 0; i < designInputs.length; i++) { if (designInputs[i].checked) return designInputs[i]; }
+      return designInputs[0] || null;
+    }
+    function selectedFormat() {
+      for (var i = 0; i < formatInputs.length; i++) { if (formatInputs[i].checked) return formatInputs[i]; }
+      return formatInputs[0] || null;
+    }
+    function findVariant(design, format) {
+      for (var i = 0; i < variantSpans.length; i++) {
+        var s = variantSpans[i];
+        if (s.getAttribute('data-design') === design && s.getAttribute('data-format') === format) return s;
+      }
+      return null;
+    }
+
+    function syncDesignMedia(designInput) {
+      var src = designInput.getAttribute('data-img') || '';
+      var alt = designInput.getAttribute('data-img-alt') || '';
+      if (mainImg && src) { mainImg.src = src; mainImg.alt = alt; }
+      var thumbsSrc = (designInput.getAttribute('data-thumbs-src') || '').split('|').filter(Boolean);
+      var thumbsAlt = (designInput.getAttribute('data-thumbs-alt') || '').split('|');
+      if (thumbsStrip) {
+        thumbsStrip.innerHTML = '';
+        for (var i = 0; i < thumbsSrc.length; i++) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'tsv2__thumb' + (i === 0 ? ' tsv2__thumb--active' : '');
+          b.setAttribute('data-thumb-src', thumbsSrc[i]);
+          b.setAttribute('data-thumb-alt', thumbsAlt[i] || alt);
+          var img = document.createElement('img');
+          img.src = thumbsSrc[i];
+          img.alt = thumbsAlt[i] || alt;
+          img.width = 80;
+          img.height = 60;
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          b.appendChild(img);
+          thumbsStrip.appendChild(b);
+        }
+        thumbsStrip.hidden = thumbsSrc.length === 0;
+      }
+    }
+
+    function sync() {
+      var d = selectedDesign();
+      var f = selectedFormat();
+      var designName = d ? d.value : '';
+      var formatName = f ? f.value : '';
+      var type = f ? (f.getAttribute('data-type') || '') : (singleBox ? (singleBox.getAttribute('data-single-type') || '') : '');
+      var btnFromSingle = singleBox ? (singleBox.getAttribute('data-single-btn') || '') : '';
+      var v = findVariant(designName, formatName);
+
+      // single-format products have no format radios: match on design only
+      if (!v && !f) {
+        for (var i = 0; i < variantSpans.length; i++) {
+          if (variantSpans[i].getAttribute('data-design') === designName) { v = variantSpans[i]; break; }
+        }
+      }
+
+      // the chosen format has no variant for this design: fall back to the
+      // first format that does, so the buy box always reflects a real,
+      // purchasable combination
+      if (!v && f) {
+        for (var i = 0; i < formatInputs.length; i++) {
+          var cand = findVariant(designName, formatInputs[i].value);
+          if (cand) {
+            formatInputs[i].checked = true;
+            f = formatInputs[i];
+            formatName = f.value;
+            type = f.getAttribute('data-type') || '';
+            v = cand;
+            break;
+          }
+        }
+      }
+
+      var price = v ? v.getAttribute('data-price') : '';
+      var available = v ? v.getAttribute('data-avail') === 'true' : false;
+      var btn = f ? (f.getAttribute('data-btn') || '') : btnFromSingle;
+
+      priceEls.forEach(function (el) { el.textContent = price; });
+      if (singlePriceEl) singlePriceEl.textContent = price;
+
+      // per-format card prices follow the selected design
+      formatPriceEls.forEach(function (el) {
+        var label = el.closest('.tsv2__format-card');
+        var input = label ? label.querySelector('input') : null;
+        if (!input) { el.textContent = ''; return; }
+        var fv = findVariant(designName, input.value);
+        el.textContent = fv ? fv.getAttribute('data-price') : '';
+        input.disabled = !fv;
+      });
+
+      // availability: digital hides the row; kit/finished show stock or the
+      // made-to-order lead time
+      var isDigital = type === 'digital';
+      var isFinished = type === 'finished';
+      var isCollection = /collection|set/i.test(formatName) && isFinished;
+      if (availRow) availRow.hidden = isDigital;
+      if (availEl) {
+        if (available) {
+          availEl.innerHTML = '<span class="tsv2__buy-avail-dot" aria-hidden="true"></span>' + (isFinished ? '{{ lead_time | escape }}' : 'In stock');
+        } else {
+          availEl.textContent = 'Sold out';
+        }
+      }
+      // merged single-format module: a Sold out line appears only when the
+      // selected design's variant is unavailable
+      if (singleAvail) {
+        if (available) {
+          singleAvail.hidden = true;
+          singleAvail.textContent = '';
+        } else {
+          singleAvail.hidden = false;
+          singleAvail.textContent = 'Sold out';
+        }
+      }
+
+      // delivery notes per format kind
+      if (noteDigital) noteDigital.hidden = !isDigital;
+      if (noteFreeShip) noteFreeShip.hidden = isDigital;
+      if (noteLead) noteLead.hidden = !(isFinished && available);
+      if (noteCollection) noteCollection.hidden = !isCollection;
+
+      // format notice + policy follow the selected format (r96): digital
+      // shows the digital notice, kit the kit notice (never the digital
+      // "no physical item" wording), finished hides notice, policy and the
+      // whole wrapper, leaving no empty placeholder behind
+      if (noticeDigital) noticeDigital.hidden = type !== 'digital';
+      if (noticeKit) noticeKit.hidden = type !== 'kit';
+      if (policy) policy.hidden = type === 'finished';
+      if (notices) notices.hidden = type === 'finished';
+
+      // quantity only for physical formats
+      if (qtyRow) qtyRow.hidden = isDigital;
+
+      if (idInput && v) idInput.value = v.getAttribute('data-id');
+
+      if (atc) {
+        atc.disabled = !available;
+        atc.textContent = available ? btn : 'Sold out';
+      }
+
+      if (d) syncDesignMedia(d);
+    }
+
+    designInputs.forEach(function (r) { r.addEventListener('change', sync); });
+    formatInputs.forEach(function (r) { r.addEventListener('change', sync); });
+
+    // thumbnails: delegated, any thumb switches the main image
+    if (thumbsStrip) {
+      thumbsStrip.addEventListener('click', function (e) {
+        var b = e.target.closest('.tsv2__thumb');
+        if (!b || !root.contains(b)) return;
+        if (mainImg) { mainImg.src = b.getAttribute('data-thumb-src'); mainImg.alt = b.getAttribute('data-thumb-alt') || ''; }
+        [].slice.call(thumbsStrip.querySelectorAll('.tsv2__thumb')).forEach(function (t) {
+          t.classList.toggle('tsv2__thumb--active', t === b);
+        });
+      });
+    }
+
+    // related arrows: only visible when the track actually overflows
+    var relatedTrack = root.querySelector('[data-related-track]');
+    var relatedNav = root.querySelector('[data-related-nav]');
+    var relatedPrev = root.querySelector('[data-related-prev]');
+    var relatedNext = root.querySelector('[data-related-next]');
+    function updateRelatedArrows() {
+      if (!relatedTrack || !relatedNav) return;
+      var canScroll = relatedTrack.scrollWidth > relatedTrack.clientWidth + 1;
+      relatedNav.hidden = !canScroll;
+      if (canScroll) {
+        if (relatedPrev) relatedPrev.disabled = relatedTrack.scrollLeft <= 1;
+        if (relatedNext) relatedNext.disabled = relatedTrack.scrollLeft >= relatedTrack.scrollWidth - relatedTrack.clientWidth - 1;
+      }
+    }
+    if (relatedTrack) {
+      var firstRelatedCard = relatedTrack.querySelector('.tsv2__related-card');
+      function relatedStep() {
+        if (firstRelatedCard) return firstRelatedCard.getBoundingClientRect().width + 16;
+        return relatedTrack.clientWidth;
+      }
+      if (relatedPrev) relatedPrev.addEventListener('click', function () { relatedTrack.scrollBy({ left: -relatedStep(), behavior: 'smooth' }); });
+      if (relatedNext) relatedNext.addEventListener('click', function () { relatedTrack.scrollBy({ left: relatedStep(), behavior: 'smooth' }); });
+      relatedTrack.addEventListener('scroll', updateRelatedArrows, { passive: true });
+      window.addEventListener('resize', updateRelatedArrows);
+      updateRelatedArrows();
+    }
+
+    function clampQty(n) {
+      n = parseInt(n, 10);
+      if (isNaN(n) || n < 1) n = 1;
+      if (n > 999) n = 999;
+      return n;
+    }
+    if (qtyInput) {
+      qtyInput.addEventListener('change', function () { qtyInput.value = clampQty(qtyInput.value); });
+      [].slice.call(root.querySelectorAll('.tsv2__qty button')).forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var delta = parseInt(btn.getAttribute('data-qty'), 10) || 0;
+          qtyInput.value = clampQty((parseInt(qtyInput.value, 10) || 1) + delta);
+        });
+      });
+    }
+
+    sync();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Tending Studio v2 product",
+  "settings": [
+    { "type": "header", "content": "Project at a Glance belt" },
+    { "type": "text", "id": "glance_title", "label": "Belt title", "default": "Project at a Glance" },
+    { "type": "header", "content": "Single-format box" },
+    { "type": "text", "id": "single_format_label", "label": "Format label", "default": "Format" },
+    { "type": "text", "id": "single_suffix_digital", "label": "Digital format suffix", "default": " · PDF" },
+    { "type": "text", "id": "single_suffix_finished", "label": "Finished piece suffix", "default": " ONLY" },
+    { "type": "header", "content": "Related products" },
+    { "type": "text", "id": "fallback_collection", "label": "Fallback collection handle", "default": "studio", "info": "Used for More from the Studio only when the product's studio.related metafield list is empty. Leave blank to hide the section when no related products are configured." },
+    { "type": "text", "id": "related_kicker", "label": "Related card kicker", "default": "Studio project" },
+    { "type": "header", "content": "Newsletter" },
+    { "type": "text", "id": "newsletter_heading", "label": "Heading", "default": "A new project, now and then." },
+    { "type": "textarea", "id": "newsletter_description", "label": "Description", "default": "Occasional tutorials, studio notes and new pieces—shared when there is something worth making." },
+    { "type": "text", "id": "newsletter_note", "label": "Note", "default": "No noise. Just considered notes from Tending." },
+    { "type": "text", "id": "newsletter_button", "label": "Button label", "default": "Subscribe" }
+  ]
+}
+{% endschema %}

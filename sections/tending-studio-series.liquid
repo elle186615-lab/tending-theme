@@ -1,0 +1,2486 @@
+{% comment %}
+  Tending Studio series page (r100) — the studio-v2 product-page layout
+  reused for the /pages/studio?view=* series pages (Route Y), one page at
+  a time.
+
+  What changes vs sections/tending-studio-v2.liquid:
+    * Every studio.* metafield read becomes a page-level section setting
+      with the same default; content is fixed series copy, never switched
+      per selection. Content is provided by the shop owner and written
+      into this page's template JSON / the theme editor.
+    * "Product" = a list of real single products (the "products"
+      product_list setting). The design picker renders one card per
+      product (name = title before the first " — ", image = featured
+      media); selecting a design resolves that product's first available
+      variant. Real variants, real prices, real order lines.
+    * The hero main image follows the selected design (its product's
+      featured image, same as studio-v2; no detail-thumb strip). An
+      optional "series overview" card (series_overview_image, not a
+      product) can sit first in the picker as the default selection;
+      while it is selected the purchase area is hidden and a hint shows.
+    * Single digital format: the merged format+price module (r94) with
+      " · PDF" suffix; quantity row hidden, digital notice + policy shown.
+    * More from the Studio = fixed entry cards (related_*_1..5 settings:
+      title + url + optional image + note) linking to the other series
+      pages, instead of product.metafields.studio.related.
+    * Design Story / Project in Use (duo), Gallery (Meet the Patterns) and
+      the Glance belt take their copy from page settings; the gallery
+      stays hidden until configured, the belt shows only configured cells
+      (Format is always present), and unconfigured duo image slots render
+      a placeholder so the layout reads before the photos arrive.
+
+  r109/r109c (Formi Zodiac, gated by skin_tone_mode, default off): a
+  second required skin-tone axis driven by the products' real variant
+  titles; finished-piece logic throughout; a Custom Formi entry card below
+  the thumbnail rail inside the gallery column, spanning the gallery
+  width (r109c moved it there from the purchase column and dropped the old
+  gallery text link); and a hand-set five-cell glance belt (format,
+  zodiac designs, skin tones, personalization, fulfillment) replacing the
+  standard computed cells on tone pages only.
+
+  The CSS and the visual behavior are byte-identical to studio-v2; the
+  other two individual pages and the three sets pages stay on their
+  current sections until their turn.
+{% endcomment %}
+
+{%- capture nl %}
+{% endcapture -%}
+
+{%- capture policy_body_default -%}
+This listing is for a digital crochet tutorial in PDF format. No physical product, materials or finished piece will be shipped.
+
+Due to the nature of digital products, purchases cannot be returned, exchanged or cancelled once the file has been accessed or downloaded, except where required by applicable law or where the file is defective or materially different from its description.
+
+The pattern, written instructions, charts, photographs and supporting materials are protected by copyright and licensed to the original purchaser only. They may not be copied, shared, resold, redistributed, uploaded, translated or reproduced in whole or in part.
+
+Copyright © Tending. All rights reserved.
+{%- endcapture -%}
+
+{%- liquid
+  assign s = section.settings
+  assign root_id = 'tsv2-' | append: section.id
+  assign form_id = 'tsv2-form-' | append: section.id
+
+  # ---- series copy: page settings with the studio-v2 defaults ----
+  assign series_title = s.series_title
+  if series_title == blank
+    assign series_title = page.title
+  endif
+  assign cat = s.series_kicker
+  if cat == blank
+    assign cat = 'CROCHET PROJECT'
+  endif
+  assign intro = s.series_intro
+  assign design_label = s.design_label
+  if design_label == blank
+    assign design_label = 'Choose Your Design'
+  endif
+  assign digital_notice = s.digital_notice
+  if digital_notice == blank
+    assign digital_notice = 'Digital PDF tutorial only. No physical item will be shipped. Your file will be available after purchase. Digital purchases are final once access or download begins, except where required by law or if the file is defective.'
+  endif
+  assign policy_title = s.policy_title
+  if policy_title == blank
+    assign policy_title = 'Digital Pattern & Use Policy'
+  endif
+  assign policy_body = s.policy_body
+  if policy_body == blank
+    assign policy_body = policy_body_default
+  endif
+
+  # ---- single-format merged module copy (r94) ----
+  assign single_format_label = s.single_format_label
+  if single_format_label == blank
+    assign single_format_label = 'Format'
+  endif
+  assign single_suffix_digital = s.single_suffix_digital
+  if single_suffix_digital == blank
+    assign single_suffix_digital = ' · PDF'
+  endif
+  assign single_desc_digital = s.single_desc_digital
+  if single_desc_digital == blank
+    assign single_desc_digital = 'PDF pattern and guidance delivered after purchase.'
+  endif
+  assign single_delivery_digital = s.single_delivery_digital
+  if single_delivery_digital == blank
+    capture single_delivery_digital_default
+      echo 'Instant digital delivery.'
+      echo nl
+      echo 'No physical item will be shipped.'
+    endcapture
+    assign single_delivery_digital = single_delivery_digital_default
+  endif
+  assign only_line = s.single_format_name
+  if only_line == blank
+    assign only_line = 'Digital Pattern'
+  endif
+  assign only_line = only_line | upcase | append: single_suffix_digital
+  assign only_btn = s.atc_button
+  if only_btn == blank
+    assign only_btn = 'Add Digital Tutorial to Bag'
+  endif
+  assign merged_desc = single_desc_digital
+  assign merged_delivery = single_delivery_digital
+
+  # ---- r103: multi-format sets mode (two or more formats across the
+  # configured products). Formats come from the real variant titles; a
+  # variant titled "Default Title" carries no format, so the single-format
+  # pages (one plain variant per product) never enter this mode. The copy
+  # defaults mirror studio-v2's per-format fallbacks. ----
+  assign set_format_label = s.set_format_label
+  if set_format_label == blank
+    assign set_format_label = 'Choose Your Format'
+  endif
+  assign set_desc_digital = s.set_desc_digital
+  if set_desc_digital == blank
+    assign set_desc_digital = 'PDF tutorial'
+  endif
+  assign set_desc_kit = s.set_desc_kit
+  if set_desc_kit == blank
+    assign set_desc_kit = 'Materials and guidance'
+  endif
+  assign set_desc_finished = s.set_desc_finished
+  if set_desc_finished == blank
+    assign set_desc_finished = 'Handmade and ready to keep'
+  endif
+  assign set_btn_digital = s.set_btn_digital
+  if set_btn_digital == blank
+    assign set_btn_digital = 'Add Digital Tutorial to Bag'
+  endif
+  assign set_btn_kit = s.set_btn_kit
+  if set_btn_kit == blank
+    assign set_btn_kit = 'Add Kit to Bag'
+  endif
+  assign set_btn_finished = s.set_btn_finished
+  if set_btn_finished == blank
+    assign set_btn_finished = 'Add Finished Piece to Bag'
+  endif
+  assign set_kit_notice = s.set_kit_notice
+  if set_kit_notice == blank
+    assign set_kit_notice = 'A physical kit will be shipped, and the digital tutorial will be delivered after purchase. The digital portion is subject to the Digital Pattern & Use Policy.'
+  endif
+  assign set_digital_note = s.set_digital_note
+  if set_digital_note == blank
+    assign set_digital_note = 'Your PDF tutorial will be available after purchase. No physical item will be shipped.'
+  endif
+  assign set_free_ship_note = s.set_free_ship_note
+  if set_free_ship_note == blank
+    assign set_free_ship_note = 'Free U.S. shipping on orders $59+.'
+  endif
+  assign set_lead_time = s.set_lead_time
+  if set_lead_time == blank
+    assign set_lead_time = 'In stock'
+  endif
+  assign set_collection_note = s.set_collection_note
+  if set_collection_note == blank
+    assign set_collection_note = 'This price is for the complete set.'
+  endif
+
+  # ---- designs: one card per configured product ----
+  assign dproducts = s.products
+  assign design_count = 0
+  for dp in dproducts
+    if dp != blank
+      assign design_count = design_count | plus: 1
+    endif
+  endfor
+
+  # ---- default selection: first product with an available variant ----
+  assign default_variant = blank
+  for dp in dproducts
+    if dp != blank and default_variant == blank
+      for dv in dp.variants
+        if dv.available
+          assign default_variant = dv
+          break
+        endif
+      endfor
+    endif
+  endfor
+  assign default_design = ''
+  if default_variant != blank
+    assign default_design = default_variant.product.title | split: ' — ' | first
+  endif
+
+  # ---- r103: derive the page-wide format list from the real variants ----
+  assign set_format_names = ''
+  for dp in dproducts
+    if dp != blank
+      for dv in dp.variants
+        assign dvfmt = dv.title
+        if dvfmt != blank and dvfmt != 'Default Title'
+          assign set_fkey = '|' | append: dvfmt | append: '|'
+          unless set_format_names contains set_fkey
+            assign set_format_names = set_format_names | append: set_fkey
+          endunless
+        endif
+      endfor
+    endif
+  endfor
+  assign set_flist = set_format_names | split: '|'
+  assign set_format_count = 0
+  for sf in set_flist
+    if sf != blank
+      assign set_format_count = set_format_count | plus: 1
+    endif
+  endfor
+  assign multi_mode = false
+  if set_format_count > 1
+    assign multi_mode = true
+  endif
+  assign set_default_f = blank
+  if multi_mode and default_variant != blank
+    assign set_default_f = default_variant.title
+  elsif multi_mode
+    for sf in set_flist
+      if sf != blank
+        assign set_default_f = sf
+        break
+      endif
+    endfor
+  endif
+  assign set_default_ftype = 'digital'
+  if multi_mode
+    assign set_sfdown = set_default_f | downcase
+    if set_sfdown contains 'kit'
+      assign set_default_ftype = 'kit'
+    elsif set_sfdown contains 'finished'
+      assign set_default_ftype = 'finished'
+    endif
+  endif
+  assign qty_init_hidden = true
+  if multi_mode and set_default_ftype != 'digital'
+    assign qty_init_hidden = false
+  endif
+  assign atc_initial = only_btn
+  if multi_mode
+    if set_default_ftype == 'kit'
+      assign atc_initial = set_btn_kit
+    elsif set_default_ftype == 'finished'
+      assign atc_initial = set_btn_finished
+    else
+      assign atc_initial = set_btn_digital
+    endif
+  endif
+
+  # ---- series overview (optional): an extra FIRST picker card that is
+  # not a product; selected by default, it shows the full-series image and
+  # keeps the purchase area hidden until a real design is chosen ----
+  assign overview_img = s.series_overview_image
+  assign overview_label = s.series_overview_label
+  if overview_label == blank
+    assign overview_label = 'Series Overview'
+  endif
+  assign overview_hint = s.series_overview_hint
+  if overview_hint == blank
+    assign overview_hint = 'Choose a design to add it to your bag.'
+  endif
+  assign has_overview = false
+  if overview_img != blank
+    assign has_overview = true
+  endif
+
+  # ---- r109: Formi Zodiac tone mode — a second, required axis of five
+  # skin tones. Variant titles carry the tone names, so the format list
+  # computed above becomes the tone list; the buy area always follows
+  # finished-piece logic (physical item). Gated: off unless the page
+  # opts in, other pages keep their current behavior. ----
+  assign tone_mode = false
+  if s.skin_tone_mode == true or s.skin_tone_mode == 'true'
+    assign tone_mode = true
+  endif
+
+  # r109e: Formi Zodiac Set page — one fixed 12-piece set product whose five
+  # tone variants are the only axis. No design cards, no overview picker;
+  # the gallery browses the 12 characters without touching the purchase.
+  # Gated independently, default off. It always implies tone mode.
+  assign zodiac_set = false
+  if s.zodiac_set_mode == true or s.zodiac_set_mode == 'true'
+    assign zodiac_set = true
+    assign tone_mode = true
+  endif
+  assign tone_label = s.skin_tone_label
+  if tone_label == blank
+    assign tone_label = 'Choose Your Skin Tone'
+  endif
+  assign tone_hint = s.skin_tone_hint
+  if tone_hint == blank
+    assign tone_hint = 'Choose a skin tone and zodiac sign to add your Formi to your bag.'
+  endif
+  if tone_mode
+    assign set_default_ftype = 'finished'
+    assign qty_init_hidden = false
+    assign atc_initial = set_btn_finished
+  endif
+
+  # r109c: the tone glance — in tone mode the belt renders five hand-set
+  # cells (format, zodiac designs, skin tones, personalization,
+  # fulfillment) instead of the standard computed cells, so the Formi
+  # buying essentials read exactly as written
+  assign tone_gl_1_label = s.tone_glance_1_label
+  assign tone_gl_1_main = s.tone_glance_1_main
+  assign tone_gl_1_sub = s.tone_glance_1_sub
+  assign tone_gl_2_label = s.tone_glance_2_label
+  assign tone_gl_2_main = s.tone_glance_2_main
+  assign tone_gl_2_sub = s.tone_glance_2_sub
+  assign tone_gl_3_label = s.tone_glance_3_label
+  assign tone_gl_3_main = s.tone_glance_3_main
+  assign tone_gl_3_sub = s.tone_glance_3_sub
+  assign tone_gl_4_label = s.tone_glance_4_label
+  assign tone_gl_4_main = s.tone_glance_4_main
+  assign tone_gl_4_sub = s.tone_glance_4_sub
+  assign tone_gl_5_label = s.tone_glance_5_label
+  assign tone_gl_5_main = s.tone_glance_5_main
+  assign tone_gl_5_sub = s.tone_glance_5_sub
+
+  # r136: Made by Hand — three-column module on the Formi Zodiac individual
+  # page (schema defaults carry the approved wording; the template may override)
+  assign mbh_eyebrow = s.mbh_eyebrow
+  if mbh_eyebrow == blank
+    assign mbh_eyebrow = 'Made by hand'
+  endif
+  assign mbh_heading = s.mbh_heading
+  if mbh_heading == blank
+    assign mbh_heading = 'What to Expect From Your Formi'
+  endif
+  assign mbh_1_title = s.mbh_1_title
+  if mbh_1_title == blank
+    assign mbh_1_title = 'Handmade variation'
+  endif
+  assign mbh_1_question = s.mbh_1_question
+  if mbh_1_question == blank
+    assign mbh_1_question = 'Why do handmade pieces look a little different?'
+  endif
+  assign mbh_1_answer = s.mbh_1_answer
+  if mbh_1_answer == blank
+    assign mbh_1_answer = 'Each Formi is crocheted and shaped by hand, so its outline or expression may vary slightly from another piece. Stitch tension and hand shaping can affect those small details. The zodiac design and skin tone you selected should remain recognizable, while natural variations are part of what makes each Formi its own.'
+  endif
+  assign mbh_2_title = s.mbh_2_title
+  if mbh_2_title == blank
+    assign mbh_2_title = 'Quality'
+  endif
+  assign mbh_2_question = s.mbh_2_question
+  if mbh_2_question == blank
+    assign mbh_2_question = 'How can you tell natural handmade variation from a quality problem?'
+  endif
+  assign mbh_2_answer = s.mbh_2_answer
+  if mbh_2_answer == blank
+    assign mbh_2_answer = 'When your Formi arrives, compare it with the zodiac design and skin tone you selected. A small difference in the look of a stitch can be part of handwork. An open seam, a part that is visibly coming loose, or a missing selected detail deserves a closer look. Consider whether the difference affects how you planned to display or use the piece.'
+  endif
+  assign mbh_3_title = s.mbh_3_title
+  if mbh_3_title == blank
+    assign mbh_3_title = 'Materials & care'
+  endif
+  assign mbh_3_question = s.mbh_3_question
+  if mbh_3_question == blank
+    assign mbh_3_question = 'What should you know about Formi materials and care?'
+  endif
+  assign mbh_3_answer = s.mbh_3_answer
+  if mbh_3_answer == blank
+    assign mbh_3_answer = 'Each Formi is crocheted with cotton yarn, filled with cotton, and assembled with sewn joins. It can be spot-cleaned or gently hand-washed. Whether you keep it on a shelf or pick it up often, look after its shape and joins as you would any handmade piece.'
+  endif
+
+  # r109e: Set-page copy — the two tone clarifications, the individual
+  # entry and the four detail accordions (schema defaults carry the
+  # approved wording; the template may override)
+  assign set_note_1 = s.set_tone_note_1
+  assign set_note_2 = s.set_tone_note_2
+  assign set_ind_title = s.set_individual_title
+  assign set_ind_body = s.set_individual_body
+  assign set_ind_label = s.set_individual_label
+  assign set_ind_url = s.set_individual_url
+
+  # r109: notices/policy hidden flags — Liquid's if cannot mix `or` with
+  # parentheses, so compute the booleans here and reuse them in the markup;
+  # each condition mirrors one original inline condition
+  assign notices_hidden = false
+  assign notice_digital_hidden = false
+  assign policy_hidden = false
+  if tone_mode
+    assign notices_hidden = true
+    assign notice_digital_hidden = true
+    assign policy_hidden = true
+  endif
+  if multi_mode and set_default_ftype == 'finished'
+    assign notices_hidden = true
+    assign policy_hidden = true
+  endif
+  if multi_mode and set_default_ftype != 'digital'
+    assign notice_digital_hidden = true
+  endif
+
+  # ---- hero: follows the selection; the overview state shows the series
+  # overview image ----
+  assign hero_media = blank
+  if has_overview
+    assign hero_media = overview_img
+  else
+    if default_variant != blank
+      assign hero_media = default_variant.product.featured_media
+    endif
+  endif
+  assign hero_alt = default_design
+  if has_overview
+    assign hero_alt = overview_label
+  endif
+
+  # ---- glance belt: Format always present, the other cells only when
+  # configured; each cell can carry a second, softer line below ----
+  assign glance_title = s.glance_title
+  if glance_title == blank
+    assign glance_title = 'Project at a Glance'
+  endif
+  assign glance_format_line = s.glance_format_line
+  if glance_format_line == blank
+    assign glance_format_line = only_line
+  endif
+  assign glance_format_sub = s.glance_format_sub
+  assign info_skill = s.glance_skill
+  assign info_skill_sub = s.glance_skill_sub
+  assign info_time = s.glance_making_time
+  assign info_time_sub = s.glance_making_time_sub
+  assign info_size = s.glance_finished_size
+  assign info_size_sub = s.glance_finished_size_sub
+  assign info_delivery = s.glance_delivery
+  assign info_delivery_sub = s.glance_delivery_sub
+  assign info_set = s.glance_set_contents
+  assign info_set_sub = s.glance_set_contents_sub
+  assign info_collection = s.glance_collection
+  assign info_collection_sub = s.glance_collection_sub
+  assign glance_note = s.glance_note
+  assign ga_has_skill = false
+  if info_skill != blank
+    assign ga_has_skill = true
+  endif
+  assign ga_has_time = false
+  if info_time != blank
+    assign ga_has_time = true
+  endif
+  assign ga_has_set = false
+  if info_set != blank
+    assign ga_has_set = true
+  endif
+  assign ga_has_collection = false
+  if info_collection != blank
+    assign ga_has_collection = true
+  endif
+  assign ga_has_size = false
+  if info_size != blank
+    assign ga_has_size = true
+  endif
+  assign ga_has_delivery = false
+  if info_delivery != blank
+    assign ga_has_delivery = true
+  endif
+  assign ga_count = 1
+  if ga_has_skill
+    assign ga_count = ga_count | plus: 1
+  endif
+  if ga_has_time
+    assign ga_count = ga_count | plus: 1
+  endif
+  if ga_has_set
+    assign ga_count = ga_count | plus: 1
+  endif
+  if ga_has_size
+    assign ga_count = ga_count | plus: 1
+  endif
+  if ga_has_delivery
+    assign ga_count = ga_count | plus: 1
+  endif
+
+  # ---- Design Story + Project in Use: hidden until configured ----
+  assign story_title = s.story_title
+  assign story_image_1 = s.story_image_1
+  assign story_image_2 = s.story_image_2
+  assign story_cap_1_title = s.story_cap_1_title
+  assign story_cap_1_text = s.story_cap_1_text
+  assign story_cap_2_title = s.story_cap_2_title
+  assign story_cap_2_text = s.story_cap_2_text
+  assign inuse_title = s.inuse_title
+  assign inuse_image_1 = s.inuse_image_1
+  assign inuse_image_2 = s.inuse_image_2
+  assign inuse_image_3 = s.inuse_image_3
+  assign inuse_cap_1_title = s.inuse_cap_1_title
+  assign inuse_cap_1_text = s.inuse_cap_1_text
+  assign inuse_cap_2_title = s.inuse_cap_2_title
+  assign inuse_cap_2_text = s.inuse_cap_2_text
+  assign inuse_cap_3_title = s.inuse_cap_3_title
+  assign inuse_cap_3_text = s.inuse_cap_3_text
+  assign duo_has_content = false
+  if story_title != blank or story_image_1 != blank or story_image_2 != blank or inuse_title != blank or inuse_image_1 != blank or inuse_image_2 != blank or inuse_image_3 != blank
+    assign duo_has_content = true
+  endif
+
+  # ---- Gallery (Meet the Patterns): one editorial image, hidden until
+  # configured ----
+  assign gallery_img = s.gallery_image
+  assign gallery_img_mobile = s.gallery_image_mobile
+  assign gallery_img_alt = s.gallery_image_alt
+  if gallery_img_alt == blank
+    assign gallery_img_alt = series_title
+  endif
+  assign gallery_anchor = s.gallery_anchor
+  if gallery_anchor == blank
+    assign gallery_anchor = '#studio-purchase'
+  endif
+  assign gallery_hint = s.gallery_hint
+  if gallery_hint == blank
+    assign gallery_hint = 'Choose a design ↑'
+  endif
+  assign gallery_title = s.gallery_title
+  if gallery_title == blank
+    assign gallery_title = 'Meet the Patterns'
+  endif
+  assign gallery_subtitle = s.gallery_subtitle
+  if gallery_subtitle == blank
+    assign gallery_subtitle = 'A closer look at every design in the collection.'
+  endif
+
+  # ---- More from the Studio: fixed entry cards (title + url required) ----
+  assign related_kicker = s.related_kicker
+  if related_kicker == blank
+    assign related_kicker = 'Tending series'
+  endif
+  assign rel_has_any = false
+  for i in (1..5)
+    assign kt = 'related_title_' | append: i
+    assign ku = 'related_url_' | append: i
+    assign rt = s[kt]
+    assign ru = s[ku]
+    if rt != blank and ru != blank
+      assign rel_has_any = true
+    endif
+  endfor
+-%}
+
+<div id="{{ root_id }}" class="tsv2" data-mode="pattern">
+<style>
+    @font-face { font-family: 'Tending Serif'; font-style: italic; font-weight: 500; font-display: swap; size-adjust: 128%; src: url('{{ 'cormorant-garamond-italic.woff2' | asset_url }}') format('woff2'); }
+    @font-face { font-family: 'Tending Serif'; font-style: italic; font-weight: 600; font-display: swap; size-adjust: 128%; src: url('{{ 'cormorant-garamond-italic.woff2' | asset_url }}') format('woff2'); }
+    @font-face { font-family: 'Tending Serif'; font-style: normal; font-weight: 500; font-display: swap; size-adjust: 128%; src: url('{{ 'cormorant-garamond-regular.woff2' | asset_url }}') format('woff2'); }
+    @font-face { font-family: 'Tending Serif'; font-style: normal; font-weight: 600; font-display: swap; size-adjust: 128%; src: url('{{ 'cormorant-garamond-regular.woff2' | asset_url }}') format('woff2'); }
+  </style>
+
+  <style>
+    .tsv2 {
+      --tsv2-serif: 'Tending Serif', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      background: var(--color-page-ivory);
+      color: var(--color-text-primary);
+      font-family: var(--font-body--family);
+    }
+    .tsv2 *, .tsv2 *::before, .tsv2 *::after { box-sizing: border-box; }
+    .tsv2 :focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 2px; }
+    .tsv2 [hidden] { display: none !important; }
+    .tsv2__container { margin: 0 auto; max-width: 1240px; padding: 0 clamp(24px, 5vw, 60px); }
+    html { scroll-behavior: smooth; }
+    #studio-purchase { scroll-margin-top: 20px; }
+    .tsv2__visually-hidden {
+      clip: rect(0 0 0 0);
+      clip-path: inset(50%);
+      height: 1px;
+      overflow: hidden;
+      position: absolute;
+      white-space: nowrap;
+      width: 1px;
+    }
+    .tsv2__kicker {
+      color: var(--color-inner-dusty-rose-hover);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      line-height: 1.3;
+      margin: 0 0 8px;
+      text-transform: uppercase;
+    }
+
+    /* ---- 1. hero: gallery + purchase panel (same 38/62 split and 388px
+       main as the existing Studio page) ---- */
+    .tsv2__hero { padding: clamp(24px, 3vw, 36px) 0 clamp(32px, 3.6vw, 44px); }
+    .tsv2__form { column-gap: clamp(24px, 2.8vw, 44px); display: grid; grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); scroll-margin-top: 20px; }
+    .tsv2__left { min-width: 0; }
+    .tsv2__gallery-col { min-width: 0; }
+    .tsv2__main { aspect-ratio: 1 / 1; background: #eeeae3; margin: 0 auto; max-width: 388px; overflow: hidden; width: 100%; }
+    .tsv2__main-img { display: block; height: 100%; object-fit: cover; object-position: center; width: 100%; }
+    .tsv2__placeholder { align-items: center; background: #dedbd5; border: 1px solid #c6c2bb; color: #5c5a56; display: flex; font-size: 0.78rem; justify-content: center; letter-spacing: 0.09em; min-height: 220px; padding: 24px; text-align: center; text-transform: uppercase; }
+    .tsv2__thumbs { display: flex; gap: 10px; margin: 10px auto 0; max-width: 388px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .tsv2__thumbs::-webkit-scrollbar { display: none; }
+    .tsv2__thumb { background: var(--color-page-ivory); border: 1px solid transparent; cursor: pointer; flex: 0 0 auto; margin: 0; padding: 0; }
+    .tsv2__thumb img { display: block; height: 96px; object-fit: cover; object-position: center; width: 96px; }
+    .tsv2__thumb:hover { border-color: var(--color-border-soft); }
+    .tsv2__thumb--active { border-color: var(--color-inner-dusty-rose); }
+
+    .tsv2__info-col { display: flex; flex-direction: column; min-width: 0; }
+    .tsv2__title {
+      font-family: var(--tsv2-serif);
+      font-size: clamp(1.875rem, 2.6vw, 2.75rem);
+      font-style: italic;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 1.08;
+      margin: 0;
+      text-wrap: pretty;
+    }
+    .tsv2__intro { color: #4a4743; font-size: 0.8125rem; line-height: 1.6; margin: 10px 0 0; }
+
+    /* ---- 4. Choose Your Design / Set / Sign: compact image radio cards.
+       r94: natural wrapping — cards flow left to right at a stable width
+       and wrap only when the row is truly full; no fixed column count, no
+       forced break after the fifth card. Mobile: 2 per row under 480px,
+       3 per row from 481-820px. ---- */
+    .tsv2__picker { border: 0; margin: clamp(14px, 1.8vw, 18px) 0 0; min-width: 0; padding: 0; }
+    .tsv2__picker + .tsv2__picker { margin-top: clamp(12px, 1.6vw, 16px); }
+    .tsv2__picker legend {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      margin: 0 0 8px;
+      text-transform: uppercase;
+    }
+    .tsv2__design-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tsv2__design-card { cursor: pointer; display: block; flex: 0 0 auto; position: relative; width: clamp(84px, 8vw, 88px); }
+    .tsv2__design-card input { position: absolute; opacity: 0; }
+    .tsv2__design-card-inner {
+      background: var(--color-page-ivory);
+      border: 1px solid var(--color-border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      height: 100%;
+      padding: 5px;
+    }
+    .tsv2__design-card:hover .tsv2__design-card-inner { border-color: #a8a39a; }
+    .tsv2__design-card:has(input:checked) .tsv2__design-card-inner { background: var(--color-inner-blush-light); border-color: var(--color-inner-dusty-rose); }
+    .tsv2__design-card:has(input:focus-visible) .tsv2__design-card-inner { outline: 2px solid var(--color-text-primary); outline-offset: 2px; }
+    .tsv2__design-media { aspect-ratio: 1 / 1; background: #eeeae3; display: block; overflow: hidden; }
+    .tsv2__design-media img { display: block; height: 100%; object-fit: cover; object-position: center; width: 100%; }
+    .tsv2__design-name {
+      align-items: center;
+      display: flex;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      gap: 5px;
+      justify-content: center;
+      letter-spacing: 0.01em;
+      line-height: 1.3;
+      min-height: 2.2em;
+      text-align: center;
+    }
+    .tsv2__design-dot {
+      border: 1px solid #b7b2aa;
+      border-radius: 50%;
+      flex: 0 0 auto;
+      height: 8px;
+      width: 8px;
+    }
+    .tsv2__design-card:has(input:checked) .tsv2__design-dot { background: var(--color-inner-dusty-rose); border-color: var(--color-inner-dusty-rose); }
+
+    /* ---- 5. Choose Your Format: compact radio cards, name + one-line
+       description + price; equal heights, clear selected state, no images ---- */
+    .tsv2__format-grid { display: grid; gap: 8px; grid-template-columns: repeat(var(--tsv2-fcols, 3), minmax(0, 1fr)); }
+    .tsv2__format-card { cursor: pointer; display: block; position: relative; }
+    .tsv2__format-card input { position: absolute; opacity: 0; }
+    .tsv2__format-card-inner {
+      background: var(--color-page-ivory);
+      border: 1px solid var(--color-border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      height: 100%;
+      padding: 12px 14px;
+    }
+    .tsv2__format-card:hover .tsv2__format-card-inner { border-color: #a8a39a; }
+    .tsv2__format-card:has(input:checked) .tsv2__format-card-inner { background: var(--color-inner-blush-light); border-color: var(--color-inner-dusty-rose); }
+    .tsv2__format-card:has(input:focus-visible) .tsv2__format-card-inner { outline: 2px solid var(--color-text-primary); outline-offset: 2px; }
+    .tsv2__format-card:has(input:disabled) { cursor: not-allowed; }
+    .tsv2__format-card:has(input:disabled) .tsv2__format-card-inner { background: var(--color-sand-surface); color: var(--color-text-secondary); }
+    .tsv2__format-name { font-size: 0.875rem; font-weight: 700; letter-spacing: 0.02em; line-height: 1.3; }
+    .tsv2__format-desc { color: var(--color-text-secondary); font-size: 0.75rem; line-height: 1.45; }
+    .tsv2__format-price { font-family: var(--tsv2-serif); font-size: 0.9375rem; font-style: italic; font-weight: 600; letter-spacing: 0.01em; line-height: 1.2; }
+
+    /* single-format products (r94): one compact module merging the format
+       summary and the price box — two columns, thin divider, vertically
+       centered, one shared background and border. Quantity (when it
+       applies) and Add to Bag sit directly below. */
+    .tsv2__merged {
+      align-items: center;
+      background: var(--color-inner-blush-light);
+      border: 1px solid var(--color-border-soft);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      margin: clamp(14px, 1.8vw, 18px) 0 0;
+    }
+    .tsv2__merged-col { min-width: 0; padding: clamp(14px, 1.8vw, 20px); }
+    .tsv2__merged-col--buy { border-left: 1px solid var(--color-border-soft); }
+    .tsv2__merged-label { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.16em; margin: 0 0 8px; text-transform: uppercase; }
+    .tsv2__merged-line { font-size: 0.9375rem; line-height: 1.5; margin: 0; }
+    .tsv2__merged-desc { color: var(--color-text-secondary); font-size: 0.8125rem; line-height: 1.55; margin: 8px 0 0; }
+    .tsv2__merged-price { font-family: var(--tsv2-serif); font-size: 1.5rem; font-style: italic; font-weight: 600; letter-spacing: 0.01em; line-height: 1.15; margin: 0; }
+    .tsv2__merged-avail { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.01em; margin: 6px 0 0; }
+    .tsv2__merged-notes { margin: 8px 0 0; }
+    .tsv2__merged-note { font-size: 0.8125rem; line-height: 1.55; margin: 0; }
+    .tsv2__merged-note + .tsv2__merged-note { margin-top: 4px; }
+    .tsv2__merged-note--soft { color: var(--color-text-secondary); }
+
+    /* ---- 6. buy box: current price, availability and delivery notes ---- */
+    .tsv2__buy { background: var(--color-inner-blush-light); margin: clamp(14px, 1.8vw, 18px) 0 0; padding: clamp(12px, 1.6vw, 16px); }
+    .tsv2__buy-row { align-items: baseline; display: flex; gap: 12px; justify-content: space-between; }
+    .tsv2__buy-label { color: var(--color-text-secondary); font-size: 0.625rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+    .tsv2__buy-price { font-family: var(--tsv2-serif); font-size: 1.375rem; font-style: italic; font-weight: 600; letter-spacing: 0.01em; line-height: 1.15; margin: 0; }
+    .tsv2__buy-avail { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.01em; margin: 0; }
+    .tsv2__buy-avail-dot { background: var(--color-inner-dusty-rose); border-radius: 50%; display: inline-block; height: 8px; margin-right: 6px; vertical-align: 1px; width: 8px; }
+    .tsv2__buy-notes { margin: 10px 0 0; }
+    .tsv2__buy-note { font-size: 0.8125rem; line-height: 1.55; margin: 0; }
+    .tsv2__buy-note + .tsv2__buy-note { margin-top: 4px; }
+    .tsv2__buy-note--soft { color: var(--color-text-secondary); }
+    .tsv2__qty-row { align-items: center; border-top: 1px solid var(--color-border-soft); display: flex; gap: 16px; justify-content: space-between; margin: 12px 0 0; padding-top: 12px; }
+    .tsv2__field-label { display: block; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.01em; }
+    .tsv2__qty { border: 1px solid #cfcbc4; display: flex; }
+    .tsv2__qty button { background: transparent; border: 0; color: var(--color-text-primary); cursor: pointer; font-size: 1.0625rem; line-height: 1; padding: 0 14px; }
+    .tsv2__qty button:hover { background: var(--color-sand-surface); }
+    .tsv2__qty input { appearance: textfield; -moz-appearance: textfield; -webkit-appearance: none; background: #fdfbf7; border: 0; border-left: 1px solid #cfcbc4; border-right: 1px solid #cfcbc4; border-radius: 0; color: var(--color-text-primary); font-size: 0.9375rem; height: 42px; margin: 0; padding: 0; text-align: center; width: 56px; }
+    .tsv2__qty input::-webkit-outer-spin-button, .tsv2__qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+    /* ---- 12. Format notice + policy (r96b): one single copy. On desktop it
+       is pinned to the bottom of the left flex column, so the policy's
+       bottom edge lines up with Add to Bag; the 18px minimum gap above it
+       comes from the gallery column's desktop bottom padding and the
+       margin-top: auto absorbs the leftover row height. Opening the policy
+       accordion grows the shared row downward and the button follows. On
+       mobile the wrapper becomes display: contents and the notices are
+       ordered after the purchase column (Add to Bag first). The notice text
+       follows the selected format (digital / kit); finished hides notice,
+       policy and the whole wrapper. ---- */
+    .tsv2__notices { margin: auto auto 0; max-width: 388px; min-width: 0; width: 100%; }
+    .tsv2__notice { border-top: 1px solid var(--color-border-soft); padding-top: 12px; }
+    .tsv2__notice-title { color: var(--color-inner-dusty-rose-hover); font-size: 0.625rem; font-weight: 700; letter-spacing: 0.16em; margin: 0 0 6px; text-transform: uppercase; }
+    .tsv2__notice-text { color: var(--color-text-secondary); font-size: 0.75rem; line-height: 1.55; margin: 0; }
+
+    /* ---- 13. Digital Pattern & Use Policy: native details, soft accordion ---- */
+    .tsv2__policy { border-top: 1px solid var(--color-border-soft); margin: 12px 0 0; padding-top: 4px; }
+    .tsv2__policy summary {
+      align-items: center;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      display: flex;
+      font-size: 0.75rem;
+      font-weight: 700;
+      gap: 8px;
+      justify-content: space-between;
+      letter-spacing: 0.12em;
+      list-style: none;
+      padding: 10px 0;
+      text-transform: uppercase;
+    }
+    .tsv2__policy summary::-webkit-details-marker { display: none; }
+    .tsv2__policy summary::after { content: '+'; flex: 0 0 auto; font-size: 0.9375rem; font-weight: 600; }
+    .tsv2__policy[open] summary::after { content: '–'; }
+    .tsv2__policy-body { border-top: 1px solid var(--color-border-soft); color: var(--color-text-secondary); font-size: 0.75rem; line-height: 1.6; padding: 10px 0 2px; }
+    .tsv2__policy-body p { margin: 0 0 10px; }
+
+    /* ---- 2. Project at a Glance: the existing dusty-rose belt, the only
+       belt left after the purchase area (r96 removed the Ways waistband) ---- */
+    .tsv2__glance { background: var(--color-inner-dusty-rose); padding: clamp(20px, 2.4vw, 30px) 0; }
+    /* r94: a wider title column and a slightly smaller title keep the
+       belt heading at a fixed two-line layout ("Project at" / "a Glance")
+       without making the belt taller; r96: about 10% smaller again while
+       the hard break keeps the two lines stable */
+    .tsv2__editorial { align-items: center; column-gap: clamp(28px, 3vw, 40px); display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); }
+    .tsv2__editorial-title {
+      color: var(--color-text-primary);
+      font-family: var(--tsv2-serif);
+      font-size: clamp(1.375rem, 1.9vw, 1.8rem);
+      font-style: italic;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 1.3;
+      margin: 0;
+      text-transform: uppercase;
+    }
+    .tsv2__glance-items { column-gap: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 0; }
+    .tsv2__glance-cell { border-left: 1px solid rgba(43, 42, 40, 0.22); min-width: 0; padding: 0 clamp(10px, 1.2vw, 14px); text-align: center; }
+    .tsv2__glance-cell:first-child { border-left: 0; }
+    /* r136: the five-cell tone belt gets roomier equal tracks and tighter
+       cell padding so long labels (PERSONALIZATION) stay inside their own
+       cell instead of running into the next one; narrower widths wrap into
+       fewer, wider columns naturally via auto-fit.
+       r137: the tone editorial switches to a compact 18% title column with
+       an 82% five-cell field so FULFILLMENT stays on the first row on
+       desktop instead of wrapping under the title's dead width. The tone
+       belt's container padding is the real width source — the default 60px
+       gutters cannot fit five 190px cells beside an 18% title inside the
+       1240px container, so they tighten to 36px for the tone belt only. */
+    .tsv2__editorial--tone { column-gap: 24px; grid-template-columns: minmax(150px, 0.18fr) minmax(0, 0.82fr); }
+    .tsv2__glance:has(.tsv2__glance-items--tone) .tsv2__container { padding-left: clamp(24px, 3.4vw, 36px); padding-right: clamp(24px, 3.4vw, 36px); }
+    .tsv2__glance-items--tone { grid-template-columns: repeat(auto-fit, minmax(186px, 1fr)); }
+    .tsv2__glance-items--tone .tsv2__glance-cell { padding: 0 6px; }
+    .tsv2__glance-cell dt { color: var(--color-text-primary); font-size: 0.9375rem; font-weight: 700; letter-spacing: 0.14em; line-height: 1.4; text-transform: uppercase; }
+    .tsv2__glance-icon { color: rgba(43, 42, 40, 0.78); display: block; margin: 0 auto 10px; width: 32px; }
+    .tsv2__glance-icon svg { height: 32px; width: 32px; }
+    .tsv2__glance-cell dd { color: var(--color-text-primary); font-size: 0.9375rem; line-height: 1.6; margin: 8px 0 0; }
+
+    /* ---- 9. Design Story + Project in Use: the existing dual-card system
+       (40:60, five 1:1 squares, subgrid rows on desktop) ---- */
+    .tsv2__duo { padding: clamp(36px, 4.5vw, 56px) 0; }
+    .tsv2__duo-grid { display: grid; gap: 0 clamp(24px, 2.2vw, 32px); grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+    .tsv2__duo-card { background: var(--color-inner-blush-light); border-radius: 6px; display: flex; flex-direction: column; min-width: 0; padding: clamp(28px, 2.4vw, 36px); }
+    .tsv2__duo-head { margin: 0 0 16px; }
+    .tsv2__duo-eyebrow { color: var(--color-inner-dusty-rose-hover); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.18em; line-height: 1.3; margin: 0 0 8px; text-transform: uppercase; }
+    .tsv2__duo-title {
+      color: var(--color-text-primary);
+      font-family: var(--tsv2-serif);
+      font-size: clamp(1rem, 1.8vw, 2.25rem);
+      font-style: italic;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 1.15;
+      margin: 0;
+      text-wrap: balance;
+    }
+    .tsv2__duo-story-media { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tsv2__duo-inuse-media { display: grid; gap: clamp(14px, 1.6vw, 22px); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tsv2__duo-media { aspect-ratio: 1 / 1; background: #eeeae3; height: auto; margin: 0; overflow: hidden; width: 100%; }
+    .tsv2__duo-media img { display: block; height: 100%; object-fit: cover; object-position: center; width: 100%; }
+    .tsv2__duo-placeholder {
+      align-items: center;
+      aspect-ratio: 1 / 1;
+      background: #dedbd5;
+      border: 1px solid #c6c2bb;
+      color: #5c5a56;
+      display: flex;
+      font-size: 0.72rem;
+      justify-content: center;
+      letter-spacing: 0.09em;
+      text-align: center;
+      text-transform: uppercase;
+      width: 100%;
+    }
+    .tsv2__duo-story-caps { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+    .tsv2__duo-inuse-caps { display: grid; gap: clamp(14px, 1.6vw, 22px); grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 12px; }
+    .tsv2__duo-cap { min-width: 0; }
+    .tsv2__duo-cap-title { font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.01em; line-height: 1.2; margin: 0 0 4px; }
+    .tsv2__duo-cap-text { color: #4a4743; font-size: 0.8125rem; line-height: 1.45; margin: 0; }
+    @media (min-width: 821px) {
+      @supports (grid-template-rows: subgrid) {
+        .tsv2__duo-grid { grid-template-rows: auto auto auto; }
+        .tsv2__duo-card { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+      }
+      .tsv2__duo-card:nth-child(2) { padding: calc(1.5 * clamp(28px, 2.4vw, 36px) + 12px - clamp(14px, 1.6vw, 22px)); }
+    }
+
+    /* ---- 10. Gallery (r94): one editorial image module. A single
+       uploadable image keeps its natural aspect ratio (never cropped),
+       is fully clickable and returns to the purchase panel. The desktop
+       image shows on desktop, the mobile image overrides on small
+       screens and falls back to the desktop image when unconfigured. ---- */
+    .tsv2__gallery { padding: 0 0 clamp(44px, 5vw, 64px); }
+    /* r138: after the Made by Hand band ends, the module gap lives INSIDE
+       the cream section — the gallery opens with its own top whitespace so
+       the Meet the Patterns title never sits on the rose/cream seam */
+    .tsv2__gallery--after-mbh { padding-top: clamp(72px, 6vw, 88px); }
+    .tsv2__gallery-head { margin: 0 auto; max-width: 1240px; padding: 0 clamp(24px, 5vw, 60px); text-align: center; }
+    .tsv2__gallery-title {
+      font-family: var(--tsv2-serif);
+      font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+      font-style: italic;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 1.12;
+      margin: 0;
+      text-wrap: balance;
+    }
+    .tsv2__gallery-subtitle { color: var(--color-text-secondary); font-size: 0.9375rem; line-height: 1.6; margin: 12px auto 0; max-width: 56ch; }
+
+    /* ---- r136: Made by Hand (Formi Zodiac individual). Dusty-rose band and
+       the three glance text tiers (label / main / sub) reused verbatim;
+       thin vertical dividers like the glance cells; the module stays low —
+       generous but restrained padding. ---- */
+    .tsv2__madebyhand { background: var(--color-inner-dusty-rose); padding: clamp(40px, 4.5vw, 56px) 0 clamp(40px, 3.4vw, 48px); }
+    .tsv2__madebyhand-head { margin: 0 auto clamp(24px, 3vw, 40px); max-width: 760px; text-align: center; }
+    .tsv2__madebyhand-eyebrow { color: var(--color-inner-dusty-rose-hover); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.18em; line-height: 1.3; margin: 0 0 10px; text-transform: uppercase; }
+    .tsv2__madebyhand-title { color: var(--color-text-primary); font-family: var(--tsv2-serif); font-size: clamp(1.75rem, 2.6vw, 2.5rem); font-style: italic; font-weight: 600; letter-spacing: 0.01em; line-height: 1.12; margin: 0; text-wrap: balance; }
+    /* r137: the middle column (QUALITY) carries the longest copy, so the
+       desktop proportions follow 30 / 40 / 30; dividers ride the column
+       borders and move with them */
+    .tsv2__madebyhand-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 3fr); }
+    .tsv2__madebyhand-col { border-left: 1px solid rgba(43, 42, 40, 0.22); min-width: 0; padding: 0 clamp(24px, 2.6vw, 36px); text-align: left; }
+    .tsv2__madebyhand-col:first-child { border-left: 0; padding-left: 0; }
+    .tsv2__madebyhand-col:last-child { padding-right: 0; }
+    .tsv2__madebyhand-col-title { color: var(--color-text-primary); font-size: 0.9375rem; font-weight: 700; letter-spacing: 0.14em; line-height: 1.4; margin: 0; text-transform: uppercase; }
+    .tsv2__madebyhand-question { color: var(--color-text-primary); font-size: 0.9375rem; line-height: 1.6; margin: 10px 0 0; }
+    .tsv2__madebyhand-answer { color: rgba(43, 42, 40, 0.78); font-size: 0.8125rem; line-height: 1.5; margin: 8px 0 0; }
+    @media (max-width: 820px) {
+      .tsv2__madebyhand { padding: clamp(36px, 9vw, 48px) 0 clamp(32px, 8vw, 40px); }
+      .tsv2__gallery--after-mbh { padding-top: clamp(48px, 12vw, 56px); }
+      .tsv2__madebyhand-head { margin-bottom: clamp(20px, 5vw, 28px); }
+      .tsv2__madebyhand-grid { grid-template-columns: minmax(0, 1fr); }
+      .tsv2__madebyhand-col { border-left: 0; border-top: 1px solid rgba(43, 42, 40, 0.22); padding: clamp(16px, 4.5vw, 22px) 0; }
+      .tsv2__madebyhand-col:first-child { border-top: 0; padding-top: 0; }
+    }
+    .tsv2__gallery-frame { margin: clamp(24px, 3vw, 36px) auto 0; max-width: 1240px; padding: 0 clamp(24px, 5vw, 60px); }
+    .tsv2__gallery-editorial { display: block; }
+    .tsv2__gallery-img { display: block; height: auto; margin: 0 auto; max-width: 100%; transition: opacity 0.25s ease; width: 100%; }
+    .tsv2__gallery-editorial:hover .tsv2__gallery-img { opacity: 0.94; }
+    .tsv2__gallery-img--mobile { display: none; }
+    .tsv2__gallery-hint { color: var(--color-inner-dusty-rose-hover); display: block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.16em; margin: 12px auto 0; text-align: center; text-transform: uppercase; }
+
+    /* ---- 11. More from the Studio: the existing related-projects track ---- */
+    .tsv2__related { padding: clamp(36px, 4vw, 52px) 0; }
+    .tsv2__related-head { align-items: center; display: flex; gap: 16px; justify-content: space-between; }
+    .tsv2__related-title {
+      font-family: var(--tsv2-serif);
+      font-size: clamp(1.625rem, 2.3vw, 2.125rem);
+      font-style: italic;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 1.12;
+      margin: 0;
+    }
+    .tsv2__related-nav { display: flex; flex: 0 0 auto; gap: 8px; }
+    .tsv2__related-arrow {
+      align-items: center;
+      background: transparent;
+      border: 1px solid var(--color-border-soft);
+      color: var(--color-text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      height: 38px;
+      justify-content: center;
+      padding: 0;
+      width: 38px;
+    }
+    .tsv2__related-arrow:hover:not(:disabled) { border-color: var(--color-inner-dusty-rose); color: var(--color-inner-dusty-rose-hover); }
+    .tsv2__related-arrow:disabled { cursor: default; opacity: 0.4; }
+    .tsv2__related-track {
+      display: flex;
+      gap: 16px;
+      margin-top: clamp(20px, 2.6vw, 28px);
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scroll-behavior: smooth;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .tsv2__related-track::-webkit-scrollbar { display: none; }
+    .tsv2__related-card {
+      background: var(--color-page-ivory);
+      border: 1px solid var(--color-border-soft);
+      color: inherit;
+      display: grid;
+      flex: 0 0 calc((100% - 32px) / 3);
+      grid-template-columns: minmax(0, 1fr);
+      scroll-snap-align: start;
+      text-decoration: none;
+    }
+    .tsv2__related-card:hover, .tsv2__related-card:focus-visible { border-color: var(--color-inner-dusty-rose); }
+    .tsv2__related-media { aspect-ratio: 4 / 3; background: #eeeae3; display: block; overflow: hidden; }
+    .tsv2__related-media img { display: block; height: 100%; object-fit: cover; object-position: center; width: 100%; }
+    .tsv2__related-copy { display: block; min-width: 0; padding: clamp(14px, 1.8vw, 20px); }
+    .tsv2__related-kicker { color: var(--color-inner-dusty-rose-hover); display: block; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.16em; margin: 0 0 8px; text-transform: uppercase; }
+    .tsv2__related-name { display: block; font-family: var(--tsv2-serif); font-size: 1.375rem; font-style: italic; font-weight: 600; letter-spacing: 0.01em; line-height: 1.2; }
+    .tsv2__related-card:hover .tsv2__related-name, .tsv2__related-card:focus-visible .tsv2__related-name { text-decoration: underline; text-underline-offset: 3px; }
+    .tsv2__related-ways { color: var(--color-text-secondary); display: block; font-size: 0.875rem; line-height: 1.55; margin: 6px 0 0; }
+    .tsv2__related-price { display: block; font-family: var(--tsv2-serif); font-size: 1.0625rem; font-style: italic; font-weight: 600; line-height: 1.3; margin: 8px 0 0; }
+
+    /* ---- 8. newsletter: the existing module's visuals, own form id ---- */
+    .tsv2__newsletter { background: var(--color-inner-blush-surface); padding: clamp(36px, 4.5vw, 50px) 0; }
+    .tsv2__newsletter-grid { align-items: center; column-gap: clamp(48px, 6vw, 88px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .tsv2__newsletter-copy h2 { font-family: var(--tsv2-serif); font-size: clamp(1.75rem, 2.45vw, 2.625rem); font-style: italic; font-weight: 600; letter-spacing: 0.01em; line-height: 1.12; margin: 0; text-wrap: pretty; }
+    .tsv2__newsletter-desc { color: var(--color-text-secondary); font-size: 0.9375rem; line-height: 1.62; margin: clamp(12px, 1.4vw, 16px) 0 0; max-width: 52ch; }
+    .tsv2__newsletter-row { display: flex; gap: 12px; }
+    .tsv2__newsletter-row input { background: var(--color-page-ivory); border: 1px solid var(--color-border-soft); color: var(--color-text-primary); flex: 1 1 auto; font-family: inherit; font-size: 0.9375rem; min-height: 52px; min-width: 0; padding: 12px 16px; }
+    .tsv2__newsletter-row input::placeholder { color: #8a8782; }
+    .tsv2__newsletter-row button { background: var(--color-inner-dusty-rose); border: 0; color: var(--color-text-primary); cursor: pointer; font-size: 0.875rem; font-weight: 700; letter-spacing: 0.1em; min-height: 52px; padding: 14px 28px; text-transform: uppercase; }
+    .tsv2__newsletter-row button:hover, .tsv2__newsletter-row button:active { background: var(--color-inner-dusty-rose-hover); color: var(--color-page-ivory); }
+    .tsv2__form-success { color: var(--color-text-primary); font-size: 0.875rem; line-height: 1.5; margin: 14px 0 0; }
+    .tsv2__newsletter-note { color: var(--color-text-secondary); font-size: 0.75rem; letter-spacing: 0.04em; line-height: 1.5; margin: 14px 0 0; }
+
+    /* ---- 8a. Add to Bag + errors ---- */
+    .tsv2__atc {
+      background: var(--color-text-primary);
+      border: 0;
+      border-radius: 0;
+      color: var(--color-page-ivory);
+      cursor: pointer;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      height: 46px;
+      letter-spacing: 0.1em;
+      margin-top: 0;
+      padding: 0 24px;
+      text-transform: uppercase;
+      width: 100%;
+    }
+    .tsv2__atc:hover { background: #1f1e1c; }
+    .tsv2__atc:disabled { background: #cfcbc4; color: #5b5955; cursor: not-allowed; }
+    /* r96b: flexible spacer above Add to Bag — 16px minimum gap, grows with
+       the leftover column height so the button bottom-stays level with the
+       policy on the left */
+    .tsv2__atc-spacer { flex: 1 0 clamp(12px, 1.6vw, 16px); }
+    .tsv2__form-errors { margin-top: 12px; }
+    /* an empty errors box still carries its top margin and would push the
+       bottom alignment off — hide it entirely when there is nothing to say */
+    .tsv2__form-errors:not(:has(li)) { display: none; }
+
+    /* ---- r96b desktop: the left column is one flex stack (gallery on top,
+       notice + policy pinned to the bottom). Both columns stretch to the
+       shared grid row, so the policy bottom and the Add to Bag bottom are
+       always on the same line — at any width, any format, and whether the
+       policy accordion is open or closed. ---- */
+    @media (min-width: 821px) {
+      .tsv2__left { display: flex; flex-direction: column; grid-column: 1; }
+      .tsv2__gallery-col { padding-bottom: clamp(14px, 1.8vw, 18px); }
+    }
+    .tsv2__form-errors ul { color: var(--color-inner-dusty-rose-hover); font-size: 0.8125rem; line-height: 1.5; list-style: none; margin: 0; padding: 0; }
+
+    /* ---- mobile (same 820px breakpoint as the Studio page) ---- */
+    @media (max-width: 820px) {
+      .tsv2__form { grid-template-columns: minmax(0, 1fr); row-gap: clamp(20px, 4.4vw, 28px); }
+      /* r96b mobile: the left wrapper unwraps so the purchase column can be
+         ordered before the notices (gallery -> purchase -> notice -> policy)
+         while the notices stay a single copy in the DOM */
+      .tsv2__left { display: contents; }
+      .tsv2__gallery-col { order: 1; }
+      .tsv2__info-col { order: 2; }
+      .tsv2__notices { order: 3; margin: clamp(14px, 1.8vw, 18px) auto 0; }
+      .tsv2__design-grid { gap: 6px; }
+      .tsv2__design-card { width: calc((100% - 6px) / 2); }
+      .tsv2__design-name { font-size: 0.6875rem; min-height: 2.2em; }
+      .tsv2__format-grid { grid-template-columns: minmax(0, 1fr); }
+      .tsv2__editorial { grid-template-columns: minmax(0, 1fr); row-gap: clamp(16px, 4vw, 24px); }
+      /* the fixed two-line belt heading relaxes to its natural flow */
+      .tsv2__editorial-title br { display: none; }
+      .tsv2__glance-items { column-gap: clamp(14px, 4vw, 24px); grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: clamp(16px, 4vw, 24px); }
+      .tsv2__glance-cell { border-left: 0; padding: 0; }
+      .tsv2__glance-cell dd { font-size: 0.875rem; }
+      /* r136: the tone belt's long labels (PERSONALIZATION) do not fit the
+         two-up mobile cells, so the five tone cells stack single-column with
+         thin horizontal dividers — no overlap, no truncation */
+      .tsv2__glance-items--tone { column-gap: 0; grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+      .tsv2__glance-items--tone .tsv2__glance-cell { border-top: 1px solid rgba(43, 42, 40, 0.22); padding: 14px 0; }
+      .tsv2__glance-items--tone .tsv2__glance-cell:first-child { border-top: 0; padding-top: 0; }
+      .tsv2__duo-media, .tsv2__duo-placeholder { aspect-ratio: auto; height: clamp(150px, 40vw, 200px); }
+      .tsv2__duo-grid { gap: 28px 0; grid-template-columns: minmax(0, 1fr); }
+      .tsv2__duo-card { padding: 24px; }
+      .tsv2__duo-story-media, .tsv2__duo-story-caps { grid-template-columns: minmax(0, 1fr); }
+      .tsv2__duo-inuse-media, .tsv2__duo-inuse-caps { grid-template-columns: minmax(0, 1fr); }
+      /* merged format+price module stacks; the thin vertical divider
+         becomes a thin horizontal one */
+      .tsv2__merged { grid-template-columns: minmax(0, 1fr); }
+      .tsv2__merged-col--buy { border-left: 0; border-top: 1px solid var(--color-border-soft); }
+      /* gallery: swap to the mobile image; a single desktop-only image
+         (no mobile image configured) keeps showing as-is */
+      .tsv2__gallery-img--desktop { display: none; }
+      .tsv2__gallery-img--mobile { display: block; }
+      .tsv2__related-card { flex-basis: 82%; }
+      .tsv2__newsletter-grid { grid-template-columns: minmax(0, 1fr); row-gap: clamp(24px, 6vw, 32px); }
+      .tsv2__newsletter-copy h2 { font-size: clamp(1.625rem, 6.8vw, 2.25rem); }
+      .tsv2__newsletter-row { flex-direction: column; }
+      .tsv2__newsletter-row input, .tsv2__newsletter-row button { width: 100%; }
+      .tsv2__newsletter-row button { min-height: 48px; }
+    }
+
+    /* wider phones / small tablets: three picker columns fit comfortably */
+    @media (min-width: 481px) and (max-width: 820px) {
+      .tsv2__design-card { width: calc((100% - 12px) / 3); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tsv2__thumbs, .tsv2__related-track { scroll-behavior: auto; }
+      html { scroll-behavior: auto; }
+    }
+
+    /* ---- r100b (series-page additions; everything above stays
+       byte-identical to studio-v2): second lines inside glance cells,
+       the belt note (same size as the cell titles, in the Tending serif
+       italic like the homepage closing line) and centered duo captions ---- */
+    .tsv2__glance-sub { color: rgba(43, 42, 40, 0.78); display: block; font-size: 0.8125rem; line-height: 1.5; margin-top: 4px; }
+    .tsv2__glance-note {
+      color: var(--color-text-primary);
+      font-family: var(--tsv2-serif);
+      font-size: 0.9375rem;
+      font-style: italic;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      line-height: 1.55;
+      margin: clamp(14px, 1.8vw, 20px) 0 0;
+      text-align: center;
+    }
+    .tsv2__duo-cap { text-align: center; }
+    .tsv2__overview-hint {
+      color: #4a4743;
+      font-family: var(--tsv2-serif);
+      font-size: 0.9375rem;
+      font-style: italic;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      line-height: 1.5;
+      margin: clamp(14px, 1.8vw, 18px) 0 0;
+      text-align: center;
+    }
+    @media (min-width: 821px) {
+      .tsv2__glance-note { grid-column: 2; }
+      /* with the note present the belt has two rows: the title spans both
+         so it stays vertically centered against cells plus note */
+      .tsv2__editorial:has(.tsv2__glance-note) .tsv2__editorial-title-col { grid-row: 1 / span 2; }
+    }
+    /* ---- r100e (gallery placeholder): the Meet the Patterns module keeps
+       its head when no image is configured and shows the same
+       "Photo coming soon" placeholder as the duo slots ---- */
+    .tsv2__gallery-placeholder {
+      align-items: center;
+      aspect-ratio: 16 / 9;
+      background: #dedbd5;
+      border: 1px solid #c6c2bb;
+      color: #5c5a56;
+      display: flex;
+      font-size: 0.72rem;
+      justify-content: center;
+      letter-spacing: 0.09em;
+      text-align: center;
+      text-transform: uppercase;
+      width: 100%;
+    }
+    /* ---- r109 tone mode (Formi Zodiac): everything below is gated under
+       .tsv2__hero--tone. Tone cards reuse the design card language; only
+       the extras are new: combo note, custom entry block and the disabled
+       Add to Bag state. r109c: the custom entry card sits below the
+       thumbnail rail inside the gallery column and spans exactly the
+       gallery width (main image + rail), so the two columns read
+       balanced; the old gallery text link is gone. ---- */
+    .tsv2__hero--tone .tsv2__combo-note { color: #4a4743; font-size: 0.8125rem; line-height: 1.65; margin: clamp(12px, 1.6vw, 16px) 0 0; }
+    .tsv2__hero--tone .tsv2__custom-entry { background: var(--color-inner-blush-light); border: 1px solid var(--color-border-soft); margin: clamp(10px, 1.4vw, 14px) auto 0; max-width: 388px; padding: 12px 14px; width: 100%; }
+    .tsv2__hero--tone .tsv2__custom-entry-title { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.01em; line-height: 1.4; margin: 0; }
+    .tsv2__hero--tone .tsv2__custom-entry-body { color: #4a4743; font-size: 0.75rem; line-height: 1.55; margin: 4px 0 0; }
+    .tsv2__hero--tone .tsv2__custom-entry-link { display: inline-block; font-size: 0.8125rem; font-weight: 600; margin-top: 8px; text-decoration: underline; text-underline-offset: 3px; }
+    .tsv2__hero--tone .tsv2__atc[disabled] { cursor: not-allowed; opacity: 0.55; }
+    /* ---- r109d (related card rework): the kicker now sits above the image
+       (studio landing display shot), the copy below carries only the series
+       name and note, so its top padding tightens. Shared bytes above stay
+       untouched. ---- */
+    .tsv2__related-kicker { margin: 0; padding: clamp(14px, 1.8vw, 20px) clamp(14px, 1.8vw, 20px) 10px; }
+    .tsv2__related-copy { padding-top: 10px; }
+    /* ---- r109e (Formi Zodiac Set): tone clarifications, the Individual
+       entry in the purchase column, the four detail accordions and the
+       twelve-cell Meet the Characters wall. All gated by the set page's
+       own classes; shared bytes above stay untouched. ---- */
+    .tsv2__set-note { color: #4a4743; font-size: 0.8125rem; line-height: 1.65; margin: clamp(12px, 1.6vw, 16px) 0 0; }
+    .tsv2__individual-entry { background: var(--color-inner-blush-light); border: 1px solid var(--color-border-soft); margin: clamp(14px, 1.8vw, 18px) 0 0; padding: 12px 14px; }
+    .tsv2__individual-entry-title { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.01em; line-height: 1.4; margin: 0; }
+    .tsv2__individual-entry-body { color: #4a4743; font-size: 0.75rem; line-height: 1.55; margin: 4px 0 0; }
+    .tsv2__individual-entry-link { display: inline-block; font-size: 0.8125rem; font-weight: 600; margin-top: 8px; text-decoration: underline; text-underline-offset: 3px; }
+    .tsv2__set-acc { padding: 0 0 clamp(44px, 5vw, 64px); }
+    /* r139: two equal columns aligned with the gallery content width; the
+       right column carries a restrained vertical divider, and each column
+       opens with its own top rule above the small uppercase title */
+    .tsv2__set-acc-inner { margin: 0 auto; max-width: 1240px; padding: 0 clamp(24px, 5vw, 60px); }
+    .tsv2__set-acc-cols { column-gap: clamp(48px, 5vw, 72px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tsv2__set-acc-col { min-width: 0; }
+    .tsv2__set-acc-col + .tsv2__set-acc-col { border-left: 1px solid var(--color-border-soft); padding-left: clamp(24px, 2.5vw, 36px); }
+    .tsv2__set-acc-col-title { color: var(--color-text-primary); font-size: 0.875rem; font-weight: 800; letter-spacing: 0.12em; line-height: 1.4; margin: 0 0 16px; text-transform: uppercase; }
+    @media (max-width: 820px) {
+      .tsv2__set-acc-cols { column-gap: 0; grid-template-columns: minmax(0, 1fr); }
+      .tsv2__set-acc-col + .tsv2__set-acc-col { border-left: 0; margin-top: clamp(32px, 8vw, 44px); padding-left: 0; }
+    }
+    .tsv2__set-acc-item { border-bottom: 1px solid var(--color-border-soft); }
+    .tsv2__set-acc-item summary {
+      align-items: center;
+      color: var(--color-text-primary);
+      cursor: pointer;
+      display: flex;
+      font-size: 0.75rem;
+      font-weight: 700;
+      gap: 8px;
+      justify-content: space-between;
+      letter-spacing: 0.12em;
+      list-style: none;
+      padding: 14px 0;
+      text-transform: uppercase;
+    }
+    .tsv2__set-acc-item summary::-webkit-details-marker { display: none; }
+    .tsv2__set-acc-item summary::after { content: '+'; flex: 0 0 auto; font-size: 0.9375rem; font-weight: 600; }
+    .tsv2__set-acc-item[open] summary::after { content: '–'; }
+    .tsv2__set-acc-body { color: var(--color-text-secondary); font-size: 0.8125rem; line-height: 1.65; padding: 0 0 14px; }
+    .tsv2__set-acc-body p { margin: 0 0 10px; }
+    .tsv2__set-acc-body p:last-child { margin-bottom: 0; }
+    .tsv2__gallery--set .tsv2__gallery-grid { display: grid; gap: clamp(14px, 2vw, 22px); grid-template-columns: repeat(4, 1fr); margin: clamp(24px, 3vw, 36px) auto 0; max-width: 1240px; padding: 0 clamp(24px, 5vw, 60px); }
+    .tsv2__gallery-cell { margin: 0; }
+    .tsv2__gallery-cell img { display: block; height: auto; width: 100%; }
+    .tsv2__gallery-cell figcaption { color: var(--color-text-secondary); font-family: var(--tsv2-serif); font-size: 0.875rem; font-style: italic; line-height: 1.4; margin: 8px 0 0; text-align: center; }
+    @media (max-width: 820px) {
+      .tsv2__gallery--set .tsv2__gallery-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+
+  {% comment %} ---- 1. hero: fixed series gallery left, design picker +
+  purchase panel right ---- {% endcomment %}
+  <section class="tsv2__hero{% if tone_mode %} tsv2__hero--tone{% endif %}" id="studio-purchase" aria-label="Project gallery and purchase options">
+    <div class="tsv2__container">
+      <form class="tsv2__form" novalidate="novalidate" action="/cart/add" method="post" id="{{ form_id }}">
+        <div class="tsv2__left">
+          <div class="tsv2__gallery-col">
+            <figure class="tsv2__main">
+              {% if hero_media != blank %}
+                <img
+                  class="tsv2__main-img"
+                  src="{{ hero_media | image_url: width: 1400 }}"
+                  alt="{{ hero_alt | escape }}"
+                  width="{{ hero_media.width | default: 1200 }}"
+                  height="{{ hero_media.height | default: 900 }}"
+                  loading="eager"
+                  decoding="async"
+                  data-main-img
+                >
+              {% else %}
+                <div class="tsv2__placeholder" role="img" aria-label="Project image placeholder"><span>Project image</span></div>
+              {% endif %}
+            </figure>
+            {% if tone_mode %}
+            {% if zodiac_set %}
+            {% comment %} r109e: the set gallery is browse-only — the overview
+            shot first, then the twelve characters, rendered straight from
+            Liquid (no design inputs to mirror) {% endcomment %}
+            <div class="tsv2__thumbs" role="group" aria-label="Formi Zodiac set gallery" data-thumbs>
+              {% if hero_media != blank %}
+              <button type="button" class="tsv2__thumb tsv2__thumb--active" data-set-thumb data-img="{{ hero_media | image_url: width: 1400 }}" aria-label="{{ hero_alt | escape }}"><img src="{{ hero_media | image_url: width: 200 }}" alt="{{ hero_alt | escape }}" loading="lazy" decoding="async" width="96" height="96"></button>
+              {% endif %}
+              {%- for si in (1..12) -%}
+                {%- assign sg_key = 'set_gallery_' | append: si -%}
+                {%- assign sg_img = s[sg_key] -%}
+                {%- if sg_img != blank -%}
+              <button type="button" class="tsv2__thumb" data-set-thumb data-img="{{ sg_img | image_url: width: 1400 }}" aria-label="{{ sg_img.alt | escape }}"><img src="{{ sg_img | image_url: width: 200 }}" alt="{{ sg_img.alt | escape }}" loading="lazy" decoding="async" width="96" height="96"></button>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+            {% else %}
+            {% comment %} r109: thumbnail rail (built by the shared JS from the
+            design inputs, overview first). r109c: the Custom Formi entry
+            card moved here from the purchase column — directly below the
+            rail, spanning the gallery width. {% endcomment %}
+            <div class="tsv2__thumbs" role="group" aria-label="Zodiac design thumbnails" data-thumbs></div>
+            {% endif %}
+            <div class="tsv2__custom-entry">
+              <p class="tsv2__custom-entry-title">{{ s.custom_entry_title | escape }}</p>
+              <p class="tsv2__custom-entry-body">{{ s.custom_entry_body | escape }}</p>
+              <a class="tsv2__custom-entry-link" href="{{ s.custom_entry_url | escape }}">{{ s.custom_entry_label | escape }}</a>
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="tsv2__notices" data-notices{% if notices_hidden %} hidden{% endif %}>
+            <div class="tsv2__notice" data-notice="digital"{% if notice_digital_hidden %} hidden{% endif %}>
+              <p class="tsv2__notice-title">Digital Pattern Notice</p>
+              <p class="tsv2__notice-text">{{ digital_notice | escape }}</p>
+            </div>
+            {% if multi_mode %}
+            <div class="tsv2__notice" data-notice="kit"{% unless set_default_ftype == 'kit' %} hidden{% endunless %}>
+              <p class="tsv2__notice-title">Kit + Digital Tutorial Notice</p>
+              <p class="tsv2__notice-text">{{ set_kit_notice | escape }}</p>
+            </div>
+            {% endif %}
+            <details class="tsv2__policy" id="tsv2-policy-{{ section.id }}" data-policy{% if policy_hidden %} hidden{% endif %}>
+              <summary>{{ policy_title }}</summary>
+              <div class="tsv2__policy-body">
+                {%- assign policy_paragraphs = policy_body | split: nl -%}
+                {%- for pp in policy_paragraphs -%}
+                  {%- assign pp_trim = pp | strip -%}
+                  {%- if pp_trim != blank -%}
+                    <p>{{ pp_trim | escape }}</p>
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <div class="tsv2__info-col">
+          {% if cat != blank %}
+            <p class="tsv2__kicker">{{ cat }}</p>
+          {% endif %}
+          <h1 class="tsv2__title">{{ series_title | escape }}</h1>
+          {% if intro != blank %}
+            <p class="tsv2__intro">{{ intro }}</p>
+          {% endif %}
+
+          {% if design_count > 1 %}
+          <fieldset class="tsv2__picker" data-design-picker>
+            <legend>{{ design_label }}</legend>
+            <div class="tsv2__design-grid">
+              {% if has_overview %}
+                <label class="tsv2__design-card">
+                  <input
+                    type="radio"
+                    name="tsv2-design-{{ section.id }}"
+                    value="{{ overview_label | escape }}"
+                    data-design-input
+                    data-overview
+                    data-img="{{ overview_img | image_url: width: 1400 }}"
+                    data-img-alt="{{ overview_label | escape }}"
+                    checked
+                  >
+                  <span class="tsv2__design-card-inner">
+                    <span class="tsv2__design-media">
+                      <img src="{{ overview_img | image_url: width: 200 }}" alt="{{ overview_label | escape }}" width="{{ overview_img.width | default: 100 }}" height="{{ overview_img.height | default: 100 }}" loading="lazy" decoding="async">
+                    </span>
+                    <span class="tsv2__design-name">{{ overview_label | escape }}<span class="tsv2__design-dot" aria-hidden="true"></span></span>
+                  </span>
+                </label>
+              {% endif %}
+              {%- for dp in dproducts -%}
+                {%- if dp != blank -%}
+                  {%- assign dname = dp.title | split: ' — ' | first -%}
+                  {%- assign dimg = dp.featured_media -%}
+                  <label class="tsv2__design-card">
+                    <input
+                      type="radio"
+                      name="tsv2-design-{{ section.id }}"
+                      value="{{ dname | escape }}"
+                      data-design-input
+                      data-img="{% if dimg != blank %}{{ dimg | image_url: width: 1400 }}{% endif %}"
+                      data-img-alt="{{ dname | escape }}"
+                      {% if dname == default_design and has_overview == false %}checked{% endif %}
+                    >
+                    <span class="tsv2__design-card-inner">
+                      <span class="tsv2__design-media">
+                        {%- if dimg != blank -%}
+                          <img src="{{ dimg | image_url: width: 200 }}" alt="{{ dimg.alt | default: dname | escape }}" width="{{ dimg.width | default: 100 }}" height="{{ dimg.height | default: 100 }}" loading="lazy" decoding="async">
+                        {%- else -%}
+                          <span class="tsv2__placeholder" style="min-height:0;height:100%;" role="img" aria-label="Design image placeholder"></span>
+                        {%- endif -%}
+                      </span>
+                      <span class="tsv2__design-name">{{ dname }}<span class="tsv2__design-dot" aria-hidden="true"></span></span>
+                    </span>
+                  </label>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          </fieldset>
+          {% else %}
+            {% comment %} r106: single-product pages (complete collections) keep
+            a hidden checked design input so the shared JS still resolves the
+            design and its variant table {% endcomment %}
+            {%- if default_design != blank -%}
+            <input type="radio" name="tsv2-design-{{ section.id }}" value="{{ default_design | escape }}" data-design-input data-img="{% if hero_media != blank %}{{ hero_media | image_url: width: 1400 }}{% endif %}" data-img-alt="{{ default_design | escape }}" checked hidden>
+            {%- endif -%}
+          {% endif %}
+
+          {% if has_overview %}
+          <p class="tsv2__overview-hint" data-overview-hint>{% if tone_mode %}{{ tone_hint | escape }}{% else %}{{ overview_hint | escape }}{% endif %}</p>
+          {% endif %}
+          {% if multi_mode and tone_mode == false %}
+          {% comment %} r103: multi-format sets — format picker + buy area
+          follow the selected design × format combination {% endcomment %}
+          <fieldset class="tsv2__picker" data-format-picker>
+            <legend>{{ set_format_label | escape }}</legend>
+            <div class="tsv2__format-grid" style="--tsv2-fcols: {% if set_format_count >= 3 %}3{% else %}{{ set_format_count }}{% endif %};">
+              {%- for sf in set_flist -%}
+                {%- if sf != blank -%}
+                  {%- assign set_sfdown = sf | downcase -%}
+                  {%- if set_sfdown contains 'digital' or set_sfdown contains 'pattern' or set_sfdown contains 'pdf' -%}
+                    {%- assign set_ftype = 'digital' -%}
+                    {%- assign set_fdesc = set_desc_digital -%}
+                    {%- assign set_fbtn = set_btn_digital -%}
+                  {%- elsif set_sfdown contains 'kit' -%}
+                    {%- assign set_ftype = 'kit' -%}
+                    {%- assign set_fdesc = set_desc_kit -%}
+                    {%- assign set_fbtn = set_btn_kit -%}
+                  {%- elsif set_sfdown contains 'finished' -%}
+                    {%- assign set_ftype = 'finished' -%}
+                    {%- assign set_fdesc = set_desc_finished -%}
+                    {%- assign set_fbtn = set_btn_finished -%}
+                  {%- else -%}
+                    {%- assign set_ftype = 'finished' -%}
+                    {%- assign set_fdesc = set_desc_finished -%}
+                    {%- assign set_fbtn = set_btn_finished -%}
+                  {%- endif -%}
+                  <label class="tsv2__format-card">
+                    <input
+                      type="radio"
+                      name="tsv2-format-{{ section.id }}"
+                      value="{{ sf | escape }}"
+                      data-format-input
+                      data-type="{{ set_ftype }}"
+                      data-desc="{{ set_fdesc | escape }}"
+                      data-btn="{{ set_fbtn | escape }}"
+                      {% if sf == set_default_f %}checked{% endif %}
+                    >
+                    <span class="tsv2__format-card-inner">
+                      <span class="tsv2__format-name">{{ sf }}</span>
+                      <span class="tsv2__format-desc">{{ set_fdesc }}</span>
+                      <span class="tsv2__format-price" data-format-price aria-hidden="true"></span>
+                    </span>
+                  </label>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          </fieldset>
+          {% endif %}
+          {% if tone_mode %}
+          {% comment %} r109: Formi Zodiac skin tone second axis — five swatch
+          cards using the theme's skin tone reference images; no default
+          selection, the shared JS gates Add to Bag on it {% endcomment %}
+          <fieldset class="tsv2__picker" data-tone-picker>
+            <legend>{{ tone_label | escape }}</legend>
+            <div class="tsv2__design-grid">
+              {%- for sf in set_flist -%}
+                {%- if sf != blank -%}
+                  {%- assign sf_handle = sf | handleize -%}
+                  <label class="tsv2__design-card tsv2__tone-card">
+                    <input
+                      type="radio"
+                      name="tsv2-tone-{{ section.id }}"
+                      value="{{ sf | escape }}"
+                      data-tone-input
+                    >
+                    <span class="tsv2__design-card-inner">
+                      <span class="tsv2__design-media">
+                        <img src="{{ 'skin-' | append: sf_handle | append: '.png' | asset_url }}" alt="{{ sf | escape }} skin tone reference" width="100" height="100" loading="lazy" decoding="async">
+                      </span>
+                      <span class="tsv2__design-name">{{ sf | escape }}<span class="tsv2__design-dot" aria-hidden="true"></span></span>
+                    </span>
+                  </label>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          </fieldset>
+          {% if s.combo_note != blank %}
+          <p class="tsv2__combo-note" data-combo-note>{{ s.combo_note | escape }}</p>
+          {% endif %}
+          {% if zodiac_set %}
+          {% comment %} r109e: the set's two tone clarifications, then the
+          Individual entry, then the gating hint the shared JS reveals
+          until a tone is chosen {% endcomment %}
+          {% if set_note_1 != blank %}
+          <p class="tsv2__set-note">{{ set_note_1 | escape }}</p>
+          {% endif %}
+          {% if set_note_2 != blank %}
+          <p class="tsv2__set-note">{{ set_note_2 | escape }}</p>
+          {% endif %}
+          {% if set_ind_title != blank or set_ind_body != blank or set_ind_label != blank %}
+          <div class="tsv2__individual-entry">
+            {% if set_ind_title != blank %}<p class="tsv2__individual-entry-title">{{ set_ind_title | escape }}</p>{% endif %}
+            {% if set_ind_body != blank %}<p class="tsv2__individual-entry-body">{{ set_ind_body | escape }}</p>{% endif %}
+            {% if set_ind_label != blank and set_ind_url != blank %}<a class="tsv2__individual-entry-link" href="{{ set_ind_url | escape }}">{{ set_ind_label | escape }}</a>{% endif %}
+          </div>
+          {% endif %}
+          <p class="tsv2__overview-hint" data-overview-hint>{{ tone_hint | escape }}</p>
+          {% endif %}
+          {% endif %}
+          {% if multi_mode or tone_mode %}
+          <div class="tsv2__buy">
+            <div class="tsv2__buy-row">
+              <span class="tsv2__buy-label">Price</span>
+              <p class="tsv2__buy-price" data-price aria-live="polite">{% if default_variant != blank %}{{ default_variant.price | money }}{% endif %}</p>
+            </div>
+            <div class="tsv2__buy-row" data-avail-row{% if set_default_ftype == 'digital' %} hidden{% endif %}>
+              <span class="tsv2__buy-label">Availability</span>
+              <p class="tsv2__buy-avail" data-avail>{% if default_variant != blank and default_variant.available %}<span class="tsv2__buy-avail-dot" aria-hidden="true"></span>{% if set_default_ftype == 'finished' %}{{ set_lead_time | escape }}{% else %}In stock{% endif %}{% else %}Sold out{% endif %}</p>
+            </div>
+            <div class="tsv2__buy-notes">
+              <p class="tsv2__buy-note" data-note-digital{% unless set_default_ftype == 'digital' %} hidden{% endunless %}>{{ set_digital_note | escape }}</p>
+              {% if s.set_show_free_ship == true or s.set_show_free_ship == 'true' %}
+              <p class="tsv2__buy-note tsv2__buy-note--soft" data-note-freeship{% if set_default_ftype == 'digital' %} hidden{% endif %}>{{ set_free_ship_note | escape }}</p>
+              {% endif %}
+              {% if s.set_show_lead_note == true or s.set_show_lead_note == 'true' %}
+              <p class="tsv2__buy-note tsv2__buy-note--soft" data-note-lead{% unless set_default_ftype == 'finished' %} hidden{% endunless %}>{{ set_lead_time | escape }}</p>
+              {% endif %}
+              {% if s.set_show_collection_note == true or s.set_show_collection_note == 'true' %}
+              <p class="tsv2__buy-note tsv2__buy-note--soft" data-note-collection{% unless set_default_ftype == 'finished' %} hidden{% endunless %}>{{ set_collection_note | escape }}</p>
+              {% endif %}
+            </div>
+          </div>
+          {% endif %}
+          {% comment %} single digital format: merged format + price module,
+          quantity hidden, Add to Bag below {% endcomment %}
+          {% unless multi_mode or tone_mode %}
+          <div class="tsv2__merged" data-single-box data-single-type="digital" data-single-btn="{{ only_btn | escape }}"{% if has_overview %} hidden{% endif %}>
+            <div class="tsv2__merged-col">
+              <p class="tsv2__merged-label">{{ single_format_label | escape }}</p>
+              <p class="tsv2__merged-line"><strong>{{ only_line | escape }}</strong></p>
+              <p class="tsv2__merged-desc">{{ merged_desc | escape }}</p>
+            </div>
+            <div class="tsv2__merged-col tsv2__merged-col--buy">
+              <p class="tsv2__merged-label">Price</p>
+              <p class="tsv2__merged-price" data-price data-single-price aria-live="polite">{% if default_variant != blank %}{{ default_variant.price | money }}{% endif %}</p>
+              <p class="tsv2__merged-avail" data-single-avail hidden></p>
+              <div class="tsv2__merged-notes">
+                {%- assign merged_lines = merged_delivery | split: nl -%}
+                {%- for mline in merged_lines -%}
+                  {%- assign mline_trim = mline | strip -%}
+                  {%- if mline_trim != blank -%}
+                    <p class="tsv2__merged-note">{{ mline_trim | escape }}</p>
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
+            </div>
+          </div>
+          {% endunless %}
+          <div class="tsv2__qty-row" data-qty-row{% if qty_init_hidden %} hidden{% endif %}>
+            <label class="tsv2__field-label" for="tsv2-qty-{{ section.id }}">Quantity</label>
+            <div class="tsv2__qty">
+              <button type="button" data-qty="-1" aria-label="Decrease quantity">&#8722;</button>
+              <input type="number" id="tsv2-qty-{{ section.id }}" name="quantity" value="1" min="1" inputmode="numeric" aria-label="Quantity">
+              <button type="button" data-qty="1" aria-label="Increase quantity">+</button>
+            </div>
+          </div>
+
+          <input type="hidden" name="id" value="{% if default_variant != blank %}{{ default_variant.id }}{% endif %}" data-variant-id-input>
+
+          <div class="tsv2__atc-spacer" aria-hidden="true" data-atc-spacer{% if has_overview and tone_mode == false %} hidden{% endif %}></div>
+          <button type="submit" class="tsv2__atc" data-atc{% if has_overview and tone_mode == false %} hidden{% endif %}>{{ atc_initial }}</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  {% comment %} 2. Project at a Glance: the studio-v2 belt; Format is always
+  present, other cells only when configured {% endcomment %}
+  {% if ga_count > 0 %}
+  <section class="tsv2__glance" aria-labelledby="tsv2-glance-title-{{ section.id }}">
+    <div class="tsv2__container">
+      <div class="tsv2__editorial{% if tone_mode %} tsv2__editorial--tone{% endif %}">
+        <div class="tsv2__editorial-title-col">
+          {%- assign gt_words = glance_title | split: ' ' -%}
+          <h2 class="tsv2__editorial-title" id="tsv2-glance-title-{{ section.id }}">{% if gt_words.size == 4 %}{{ gt_words[0] | escape }} {{ gt_words[1] | escape }}<br>{{ gt_words[2] | escape }} {{ gt_words[3] | escape }}{% else %}{{ glance_title | escape }}{% endif %}</h2>
+        </div>
+        {% if tone_mode %}
+        {% comment %} r109c: the tone belt renders the five hand-set cells
+        with icons chosen per meaning (format, designs, tones,
+        personalization, fulfillment) {% endcomment %}
+        <dl class="tsv2__glance-items tsv2__glance-items--tone">
+          {% if tone_gl_1_main != blank %}
+          <div class="tsv2__glance-cell">
+            <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'sparkle' %}</span>{{ tone_gl_1_label | escape }}</dt>
+            <dd><span class="tsv2__glance-main">{{ tone_gl_1_main | escape }}</span>{% if tone_gl_1_sub != blank %}<span class="tsv2__glance-sub">{{ tone_gl_1_sub | escape }}</span>{% endif %}</dd>
+          </div>
+          {% endif %}
+          {% if tone_gl_2_main != blank %}
+          <div class="tsv2__glance-cell">
+            <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'grid' %}</span>{{ tone_gl_2_label | escape }}</dt>
+            <dd><span class="tsv2__glance-main">{{ tone_gl_2_main | escape }}</span>{% if tone_gl_2_sub != blank %}<span class="tsv2__glance-sub">{{ tone_gl_2_sub | escape }}</span>{% endif %}</dd>
+          </div>
+          {% endif %}
+          {% if tone_gl_3_main != blank %}
+          <div class="tsv2__glance-cell">
+            <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'layers' %}</span>{{ tone_gl_3_label | escape }}</dt>
+            <dd><span class="tsv2__glance-main">{{ tone_gl_3_main | escape }}</span>{% if tone_gl_3_sub != blank %}<span class="tsv2__glance-sub">{{ tone_gl_3_sub | escape }}</span>{% endif %}</dd>
+          </div>
+          {% endif %}
+          {% if tone_gl_4_main != blank %}
+          <div class="tsv2__glance-cell">
+            <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'bloom' %}</span>{{ tone_gl_4_label | escape }}</dt>
+            <dd><span class="tsv2__glance-main">{{ tone_gl_4_main | escape }}</span>{% if tone_gl_4_sub != blank %}<span class="tsv2__glance-sub">{{ tone_gl_4_sub | escape }}</span>{% endif %}</dd>
+          </div>
+          {% endif %}
+          {% if tone_gl_5_main != blank %}
+          <div class="tsv2__glance-cell">
+            <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'clock' %}</span>{{ tone_gl_5_label | escape }}</dt>
+            <dd><span class="tsv2__glance-main">{{ tone_gl_5_main | escape }}</span>{% if tone_gl_5_sub != blank %}<span class="tsv2__glance-sub">{{ tone_gl_5_sub | escape }}</span>{% endif %}</dd>
+          </div>
+          {% endif %}
+        </dl>
+        {% else %}
+        <dl class="tsv2__glance-items">
+          <div class="tsv2__glance-cell">
+            <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'sparkle' %}</span>Format</dt>
+            <dd><span class="tsv2__glance-main">{{ glance_format_line | escape }}</span>{% if glance_format_sub != blank %}<span class="tsv2__glance-sub">{{ glance_format_sub | escape }}</span>{% endif %}</dd>
+          </div>
+          {% if ga_has_set %}
+            <div class="tsv2__glance-cell">
+              <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'grid' %}</span>Set Contents</dt>
+              <dd><span class="tsv2__glance-main">{{ info_set | escape }}</span>{% if info_set_sub != blank %}<span class="tsv2__glance-sub">{{ info_set_sub | escape }}</span>{% endif %}</dd>
+            </div>
+          {% endif %}
+          {% if ga_has_collection %}
+            <div class="tsv2__glance-cell">
+              <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'layers' %}</span>Collection</dt>
+              <dd><span class="tsv2__glance-main">{{ info_collection | escape }}</span>{% if info_collection_sub != blank %}<span class="tsv2__glance-sub">{{ info_collection_sub | escape }}</span>{% endif %}</dd>
+            </div>
+          {% endif %}
+          {% if ga_has_skill %}
+            <div class="tsv2__glance-cell">
+              <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'bloom' %}</span>Skill Level</dt>
+              <dd><span class="tsv2__glance-main">{{ info_skill | escape }}</span>{% if info_skill_sub != blank %}<span class="tsv2__glance-sub">{{ info_skill_sub | escape }}</span>{% endif %}</dd>
+            </div>
+          {% endif %}
+          {% if ga_has_time %}
+            <div class="tsv2__glance-cell">
+              <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'clock' %}</span>Making Time</dt>
+              <dd><span class="tsv2__glance-main">{{ info_time | escape }}</span>{% if info_time_sub != blank %}<span class="tsv2__glance-sub">{{ info_time_sub | escape }}</span>{% endif %}</dd>
+            </div>
+          {% endif %}
+          {% if ga_has_size %}
+            <div class="tsv2__glance-cell">
+              <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'ruler' %}</span>Finished Size</dt>
+              <dd><span class="tsv2__glance-main">{{ info_size | escape }}</span>{% if info_size_sub != blank %}<span class="tsv2__glance-sub">{{ info_size_sub | escape }}</span>{% endif %}</dd>
+            </div>
+          {% endif %}
+          {% if ga_has_delivery %}
+            <div class="tsv2__glance-cell">
+              <dt><span class="tsv2__glance-icon">{% render 'tsv2-icon', icon: 'sparkle' %}</span>Delivery</dt>
+              <dd><span class="tsv2__glance-main">{{ info_delivery | escape }}</span>{% if info_delivery_sub != blank %}<span class="tsv2__glance-sub">{{ info_delivery_sub | escape }}</span>{% endif %}</dd>
+            </div>
+          {% endif %}
+        </dl>
+        {% endif %}
+        {% if glance_note != blank %}
+          <p class="tsv2__glance-note">{{ glance_note | escape }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% comment %} 3. The Design Story + Project in Use: same dual-card system,
+  fed by page settings; the whole section stays hidden until configured and
+  unconfigured image slots render a placeholder so the layout reads before
+  the photos arrive {% endcomment %}
+  {% if duo_has_content %}
+  <section class="tsv2__duo" aria-label="The Design Story and Project in Use">
+    <div class="tsv2__container">
+      <div class="tsv2__duo-grid">
+        <article class="tsv2__duo-card" aria-labelledby="tsv2-story-title-{{ section.id }}">
+          <header class="tsv2__duo-head">
+            <p class="tsv2__duo-eyebrow">The Design Story</p>
+            {% if story_title != blank %}
+            <h2 class="tsv2__duo-title" id="tsv2-story-title-{{ section.id }}">{{ story_title | escape }}</h2>
+            {% endif %}
+          </header>
+          <div class="tsv2__duo-story-media">
+            {% if story_image_1 != blank %}
+              <figure class="tsv2__duo-media">
+                <img src="{{ story_image_1 | image_url: width: 900 }}" alt="{{ story_image_1.alt | default: series_title | escape }}" width="{{ story_image_1.width | default: 600 }}" height="{{ story_image_1.height | default: 600 }}" loading="lazy" decoding="async">
+              </figure>
+            {% else %}
+              <div class="tsv2__duo-placeholder" role="img" aria-label="Design story image placeholder"><span>Photo coming soon</span></div>
+            {% endif %}
+            {% if story_image_2 != blank %}
+              <figure class="tsv2__duo-media">
+                <img src="{{ story_image_2 | image_url: width: 900 }}" alt="{{ story_image_2.alt | default: series_title | escape }}" width="{{ story_image_2.width | default: 600 }}" height="{{ story_image_2.height | default: 600 }}" loading="lazy" decoding="async">
+              </figure>
+            {% else %}
+              <div class="tsv2__duo-placeholder" role="img" aria-label="Design story image placeholder"><span>Photo coming soon</span></div>
+            {% endif %}
+          </div>
+          <div class="tsv2__duo-story-caps">
+            {% if story_cap_1_title != blank %}
+            <div class="tsv2__duo-cap">
+              <h3 class="tsv2__duo-cap-title">{{ story_cap_1_title | escape }}</h3>
+              {% if story_cap_1_text != blank %}<p class="tsv2__duo-cap-text">{{ story_cap_1_text | escape }}</p>{% endif %}
+            </div>
+            {% endif %}
+            {% if story_cap_2_title != blank %}
+            <div class="tsv2__duo-cap">
+              <h3 class="tsv2__duo-cap-title">{{ story_cap_2_title | escape }}</h3>
+              {% if story_cap_2_text != blank %}<p class="tsv2__duo-cap-text">{{ story_cap_2_text | escape }}</p>{% endif %}
+            </div>
+            {% endif %}
+          </div>
+        </article>
+
+        <article class="tsv2__duo-card" aria-labelledby="tsv2-inuse-title-{{ section.id }}">
+          <header class="tsv2__duo-head">
+            <p class="tsv2__duo-eyebrow">Project in Use</p>
+            {% if inuse_title != blank %}
+            <h2 class="tsv2__duo-title" id="tsv2-inuse-title-{{ section.id }}">{{ inuse_title | escape }}</h2>
+            {% endif %}
+          </header>
+          <div class="tsv2__duo-inuse-media">
+            {% if inuse_image_1 != blank %}
+              <figure class="tsv2__duo-media">
+                <img src="{{ inuse_image_1 | image_url: width: 900 }}" alt="{{ inuse_image_1.alt | default: series_title | escape }}" width="{{ inuse_image_1.width | default: 600 }}" height="{{ inuse_image_1.height | default: 600 }}" loading="lazy" decoding="async">
+              </figure>
+            {% else %}
+              <div class="tsv2__duo-placeholder" role="img" aria-label="Project in use image placeholder"><span>Photo coming soon</span></div>
+            {% endif %}
+            {% if inuse_image_2 != blank %}
+              <figure class="tsv2__duo-media">
+                <img src="{{ inuse_image_2 | image_url: width: 900 }}" alt="{{ inuse_image_2.alt | default: series_title | escape }}" width="{{ inuse_image_2.width | default: 600 }}" height="{{ inuse_image_2.height | default: 600 }}" loading="lazy" decoding="async">
+              </figure>
+            {% else %}
+              <div class="tsv2__duo-placeholder" role="img" aria-label="Project in use image placeholder"><span>Photo coming soon</span></div>
+            {% endif %}
+            {% if inuse_image_3 != blank %}
+              <figure class="tsv2__duo-media">
+                <img src="{{ inuse_image_3 | image_url: width: 900 }}" alt="{{ inuse_image_3.alt | default: series_title | escape }}" width="{{ inuse_image_3.width | default: 600 }}" height="{{ inuse_image_3.height | default: 600 }}" loading="lazy" decoding="async">
+              </figure>
+            {% else %}
+              <div class="tsv2__duo-placeholder" role="img" aria-label="Project in use image placeholder"><span>Photo coming soon</span></div>
+            {% endif %}
+          </div>
+          <div class="tsv2__duo-inuse-caps">
+            {% if inuse_cap_1_title != blank %}
+            <div class="tsv2__duo-cap">
+              <h3 class="tsv2__duo-cap-title">{{ inuse_cap_1_title | escape }}</h3>
+              {% if inuse_cap_1_text != blank %}<p class="tsv2__duo-cap-text">{{ inuse_cap_1_text | escape }}</p>{% endif %}
+            </div>
+            {% endif %}
+            {% if inuse_cap_2_title != blank %}
+            <div class="tsv2__duo-cap">
+              <h3 class="tsv2__duo-cap-title">{{ inuse_cap_2_title | escape }}</h3>
+              {% if inuse_cap_2_text != blank %}<p class="tsv2__duo-cap-text">{{ inuse_cap_2_text | escape }}</p>{% endif %}
+            </div>
+            {% endif %}
+            {% if inuse_cap_3_title != blank %}
+            <div class="tsv2__duo-cap">
+              <h3 class="tsv2__duo-cap-title">{{ inuse_cap_3_title | escape }}</h3>
+              {% if inuse_cap_3_text != blank %}<p class="tsv2__duo-cap-text">{{ inuse_cap_3_text | escape }}</p>{% endif %}
+            </div>
+            {% endif %}
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% comment %} r136: Made by Hand — a three-column expect/quality/care module
+  on the Formi Zodiac individual page, between the Design Story duo and Meet
+  the Patterns. The band reuses the Project at a Glance dusty rose and the
+  three glance text tiers; each column stacks title, question and answer. {% endcomment %}
+  {% if tone_mode and zodiac_set == false %}
+  <section class="tsv2__madebyhand" aria-labelledby="tsv2-mbh-title-{{ section.id }}">
+    <div class="tsv2__container">
+      <div class="tsv2__madebyhand-head">
+        <p class="tsv2__madebyhand-eyebrow">{{ mbh_eyebrow | escape }}</p>
+        <h2 class="tsv2__madebyhand-title" id="tsv2-mbh-title-{{ section.id }}">{{ mbh_heading | escape }}</h2>
+      </div>
+      <div class="tsv2__madebyhand-grid">
+        <div class="tsv2__madebyhand-col">
+          <h3 class="tsv2__madebyhand-col-title">{{ mbh_1_title | escape }}</h3>
+          <p class="tsv2__madebyhand-question">{{ mbh_1_question | escape }}</p>
+          <p class="tsv2__madebyhand-answer">{{ mbh_1_answer | escape }}</p>
+        </div>
+        <div class="tsv2__madebyhand-col">
+          <h3 class="tsv2__madebyhand-col-title">{{ mbh_2_title | escape }}</h3>
+          <p class="tsv2__madebyhand-question">{{ mbh_2_question | escape }}</p>
+          <p class="tsv2__madebyhand-answer">{{ mbh_2_answer | escape }}</p>
+        </div>
+        <div class="tsv2__madebyhand-col">
+          <h3 class="tsv2__madebyhand-col-title">{{ mbh_3_title | escape }}</h3>
+          <p class="tsv2__madebyhand-question">{{ mbh_3_question | escape }}</p>
+          <p class="tsv2__madebyhand-answer">{{ mbh_3_answer | escape }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% comment %} 4. Gallery: one editorial image module, Meet the Patterns.
+  The head renders whenever a title exists; without an image the frame
+  shows a "Photo coming soon" placeholder (r100e). {% endcomment %}
+  {% if gallery_title != blank or gallery_img != blank %}
+  {% if zodiac_set %}
+  {% comment %} r109e: the set page turns this module into Meet the
+  Characters — a twelve-cell wall fed by the set gallery images, each
+  captioned with its character name {% endcomment %}
+  <section class="tsv2__gallery tsv2__gallery--set" aria-labelledby="tsv2-gallery-title-{{ section.id }}">
+    <div class="tsv2__gallery-head">
+      <h2 class="tsv2__gallery-title" id="tsv2-gallery-title-{{ section.id }}">{{ gallery_title }}</h2>
+      {% if gallery_subtitle != blank %}
+        <p class="tsv2__gallery-subtitle">{{ gallery_subtitle }}</p>
+      {% endif %}
+    </div>
+    <div class="tsv2__gallery-grid">
+      {%- for si in (1..12) -%}
+        {%- assign sg_key = 'set_gallery_' | append: si -%}
+        {%- assign sg_img = s[sg_key] -%}
+        {%- if sg_img != blank -%}
+      <figure class="tsv2__gallery-cell">
+        <img src="{{ sg_img | image_url: width: 800 }}" alt="{{ sg_img.alt | escape }}" width="{{ sg_img.width | default: 800 }}" height="{{ sg_img.height | default: 800 }}" loading="lazy" decoding="async">
+        <figcaption>{{ sg_img.alt | escape }}</figcaption>
+      </figure>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </section>
+  {% else %}
+  <section class="tsv2__gallery{% if tone_mode and zodiac_set == false %} tsv2__gallery--after-mbh{% endif %}" aria-labelledby="tsv2-gallery-title-{{ section.id }}">
+    <div class="tsv2__gallery-head">
+      <h2 class="tsv2__gallery-title" id="tsv2-gallery-title-{{ section.id }}">{{ gallery_title }}</h2>
+      {% if gallery_subtitle != blank %}
+        <p class="tsv2__gallery-subtitle">{{ gallery_subtitle }}</p>
+      {% endif %}
+    </div>
+    <div class="tsv2__gallery-frame">
+      {% if gallery_img != blank %}
+      <a class="tsv2__gallery-editorial" href="{{ gallery_anchor | escape }}" aria-label="Return to the product options above">
+        <img
+          class="tsv2__gallery-img{% if gallery_img_mobile != blank %} tsv2__gallery-img--desktop{% endif %}"
+          src="{{ gallery_img | image_url: width: 1600 }}"
+          alt="{{ gallery_img_alt | escape }}"
+          width="{{ gallery_img.width | default: 1200 }}"
+          height="{{ gallery_img.height | default: 900 }}"
+          loading="lazy"
+          decoding="async"
+        >
+        {% if gallery_img_mobile != blank %}
+        <img
+          class="tsv2__gallery-img tsv2__gallery-img--mobile"
+          src="{{ gallery_img_mobile | image_url: width: 900 }}"
+          alt="{{ gallery_img_alt | escape }}"
+          width="{{ gallery_img_mobile.width | default: 800 }}"
+          height="{{ gallery_img_mobile.height | default: 600 }}"
+          loading="lazy"
+          decoding="async"
+        >
+        {% endif %}
+        {% if gallery_hint != blank %}
+          <span class="tsv2__gallery-hint">{{ gallery_hint | escape }}</span>
+        {% endif %}
+      </a>
+      {% else %}
+        <div class="tsv2__gallery-placeholder" role="img" aria-label="Meet the Patterns image placeholder"><span>Photo coming soon</span></div>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+  {% endif %}
+
+  {% if zodiac_set %}
+  {% comment %} r139: set-page details reorganised into two equal columns —
+  About Your Set (left) and Questions to Help You Choose (right), three
+  native <details> items each. Details open independently and every answer
+  stays in the DOM. The Individual Formis link in the right column reuses
+  the individual entry's own link setting (set_ind_url). {% endcomment %}
+  <section class="tsv2__set-acc" aria-label="About your set and questions to help you choose">
+    <div class="tsv2__set-acc-inner">
+      <div class="tsv2__set-acc-cols">
+        <div class="tsv2__set-acc-col">
+          <h2 class="tsv2__set-acc-col-title">{{ s.set_acc_left_title | escape }}</h2>
+          {%- for ai in (1..3) -%}
+            {%- assign ah_key = 'set_acc_l' | append: ai | append: '_heading' -%}
+            {%- assign ab_key = 'set_acc_l' | append: ai | append: '_body' -%}
+            {%- assign ah = s[ah_key] -%}
+            {%- assign ab = s[ab_key] -%}
+            {%- if ah != blank and ab != blank -%}
+          <details class="tsv2__set-acc-item">
+            <summary>{{ ah | escape }}</summary>
+            <div class="tsv2__set-acc-body">
+              {%- assign acc_lines = ab | split: nl -%}
+              {%- for al in acc_lines -%}
+                {%- assign al_trim = al | strip -%}
+                {%- if al_trim != blank -%}
+              <p>{{ al_trim | escape }}</p>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          </details>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+        <div class="tsv2__set-acc-col">
+          <h2 class="tsv2__set-acc-col-title">{{ s.set_acc_right_title | escape }}</h2>
+          {%- for ai in (1..3) -%}
+            {%- assign ah_key = 'set_acc_r' | append: ai | append: '_heading' -%}
+            {%- assign ab_key = 'set_acc_r' | append: ai | append: '_body' -%}
+            {%- assign ah = s[ah_key] -%}
+            {%- assign ab = s[ab_key] -%}
+            {%- if ah != blank and ab != blank -%}
+          <details class="tsv2__set-acc-item">
+            <summary>{{ ah | escape }}</summary>
+            <div class="tsv2__set-acc-body">
+              {%- assign acc_lines = ab | split: nl -%}
+              {%- for al in acc_lines -%}
+                {%- assign al_trim = al | strip -%}
+                {%- if al_trim != blank -%}
+                  {%- if ai == 1 and set_ind_url != blank -%}
+                    {%- assign ind_link_html = '<a href="' | append: set_ind_url | append: '">Individual Formis</a>' -%}
+                    {%- assign al_linked = al_trim | escape | replace: 'Individual Formis', ind_link_html -%}
+              <p>{{ al_linked }}</p>
+                  {%- else -%}
+              <p>{{ al_trim | escape }}</p>
+                  {%- endif -%}
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          </details>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% comment %} 5. More from the Studio: fixed entry cards to the other
+  series pages (title + url required; image and note optional) {% endcomment %}
+  {% if rel_has_any %}
+    <section class="tsv2__related" aria-labelledby="tsv2-related-title-{{ section.id }}">
+      <div class="tsv2__container">
+        <div class="tsv2__related-head">
+          <h2 class="tsv2__related-title" id="tsv2-related-title-{{ section.id }}">More from the Studio</h2>
+          <div class="tsv2__related-nav" data-related-nav hidden>
+            <button type="button" class="tsv2__related-arrow" data-related-prev aria-label="Previous projects"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5L8 12l6.5 7"/></svg></button>
+            <button type="button" class="tsv2__related-arrow" data-related-next aria-label="Next projects"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5l6.5 7-6.5 7"/></svg></button>
+          </div>
+        </div>
+        <div class="tsv2__related-track" data-related-track>
+          {%- for i in (1..5) -%}
+            {%- assign kt = 'related_title_' | append: i -%}
+            {%- assign ku = 'related_url_' | append: i -%}
+            {%- assign ki = 'related_image_' | append: i -%}
+            {%- assign kn = 'related_note_' | append: i -%}
+            {%- assign ct = s[kt] -%}
+            {%- assign cu = s[ku] -%}
+            {%- if ct != blank and cu != blank -%}
+              <a class="tsv2__related-card" href="{{ cu | escape }}">
+                <span class="tsv2__related-kicker">{{ related_kicker | escape }}</span>
+                {%- assign cimg = s[ki] -%}
+                {% if cimg != blank %}
+                  <span class="tsv2__related-media">
+                    <img src="{{ cimg | image_url: width: 800 }}" alt="{{ cimg.alt | default: ct | escape }}" width="{{ cimg.width | default: 800 }}" height="{{ cimg.height | default: 600 }}" loading="lazy" decoding="async">
+                  </span>
+                {% endif %}
+                <span class="tsv2__related-copy">
+                  <span class="tsv2__related-name">{{ ct | escape }}</span>
+                  {%- assign cn = s[kn] -%}
+                  {% if cn != blank %}
+                    <span class="tsv2__related-ways">{{ cn | escape }}</span>
+                  {% endif %}
+                </span>
+              </a>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  {% comment %} 6. newsletter: the existing module's visuals, own form id {% endcomment %}
+  <section class="tsv2__newsletter" aria-labelledby="tsv2-newsletter-title-{{ section.id }}">
+    <div class="tsv2__container">
+      <div class="tsv2__newsletter-grid">
+        <div class="tsv2__newsletter-copy">
+          <h2 id="tsv2-newsletter-title-{{ section.id }}">{{ s.newsletter_heading | default: 'A new project, now and then.' }}</h2>
+          <p class="tsv2__newsletter-desc">{{ s.newsletter_description | default: 'Occasional tutorials, studio notes and new pieces—shared when there is something worth making.' }}</p>
+        </div>
+        <div class="tsv2__newsletter-formcol">
+          {% form 'customer', class: 'tsv2__newsletter-form' %}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <label class="tsv2__visually-hidden" for="Tsv2Email-{{ section.id }}">Email address</label>
+            <div class="tsv2__newsletter-row">
+              <input id="Tsv2Email-{{ section.id }}" type="email" name="contact[email]" autocomplete="email" required placeholder="Email address">
+              <button type="submit">{{ s.newsletter_button | default: 'Subscribe' }}</button>
+            </div>
+            {%- if form.posted_successfully? -%}
+              <p class="tsv2__form-success" role="status">Thank you for subscribing.</p>
+            {%- endif -%}
+            {%- if form.errors -%}
+              <div class="tsv2__form-errors" role="alert">{{ form.errors | default_errors }}</div>
+            {%- endif -%}
+            <p class="tsv2__newsletter-note">{{ s.newsletter_note | default: 'No noise. Just considered notes from Tending.' }}</p>
+          {% endform %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% comment %} end of the Studio series page {% endcomment %}
+</div>
+
+{% comment %} variant lookup table for the JS: one hidden span per real
+variant (design -> id, price, availability) {% endcomment %}
+<div hidden data-variant-table>
+  {%- for dp in dproducts -%}
+    {%- if dp != blank -%}
+      {%- assign dname = dp.title | split: ' — ' | first -%}
+      {%- for dv in dp.variants -%}
+        {%- assign dvfmt = dv.title -%}
+        {%- if dvfmt == 'Default Title' -%}
+          {%- assign dvfmt = '' -%}
+        {%- endif -%}
+        <span data-variant data-design="{{ dname | escape }}" data-format="{{ dvfmt | escape }}" data-id="{{ dv.id }}" data-price="{{ dv.price | money | escape }}" data-avail="{{ dv.available }}"></span>
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endfor -%}
+</div>
+
+<script>
+  (function () {
+    var root = document.getElementById('{{ root_id }}');
+    if (!root) return;
+    var form = document.getElementById('{{ form_id }}');
+    if (!form) return;
+
+    var designInputs = [].slice.call(root.querySelectorAll('[data-design-input]'));
+    var variantSpans = [].slice.call(document.querySelectorAll('[data-variant]'));
+    var idInput = form.querySelector('[data-variant-id-input]');
+    var priceEls = [].slice.call(root.querySelectorAll('[data-price]'));
+    var singleBox = root.querySelector('[data-single-box]');
+    var singlePriceEl = root.querySelector('[data-single-price]');
+    var singleAvail = root.querySelector('[data-single-avail]');
+    var atc = root.querySelector('[data-atc]');
+    var mainImg = root.querySelector('[data-main-img]');
+    var overviewHint = root.querySelector('[data-overview-hint]');
+    var atcSpacer = root.querySelector('[data-atc-spacer]');
+    var formatInputs = [].slice.call(root.querySelectorAll('[data-format-input]'));
+    var formatPriceEls = [].slice.call(root.querySelectorAll('[data-format-price]'));
+    var toneMode = {{ tone_mode | json }};
+    var zodiacSet = {{ zodiac_set | json }};
+    var toneInputs = [].slice.call(root.querySelectorAll('[data-tone-input]'));
+    var thumbs = root.querySelector('[data-thumbs]');
+    var availRow = root.querySelector('[data-avail-row]');
+    var availEl = root.querySelector('[data-avail]');
+    var noteDigital = root.querySelector('[data-note-digital]');
+    var noteFreeShip = root.querySelector('[data-note-freeship]');
+    var noteLead = root.querySelector('[data-note-lead]');
+    var noteCollection = root.querySelector('[data-note-collection]');
+    var notices = root.querySelector('[data-notices]');
+    var noticeDigital = root.querySelector('[data-notice="digital"]');
+    var noticeKit = root.querySelector('[data-notice="kit"]');
+    var policy = root.querySelector('[data-policy]');
+    var qtyRow = root.querySelector('[data-qty-row]');
+    var qtyInput = form.querySelector('input[name="quantity"]');
+
+    function selectedDesign() {
+      for (var i = 0; i < designInputs.length; i++) { if (designInputs[i].checked) return designInputs[i]; }
+      return designInputs[0] || null;
+    }
+    function selectedFormat() {
+      for (var i = 0; i < formatInputs.length; i++) { if (formatInputs[i].checked) return formatInputs[i]; }
+      return formatInputs[0] || null;
+    }
+    function selectedTone() {
+      for (var i = 0; i < toneInputs.length; i++) { if (toneInputs[i].checked) return toneInputs[i]; }
+      return null;
+    }
+    function findVariant(design, format) {
+      for (var i = 0; i < variantSpans.length; i++) {
+        var s = variantSpans[i];
+        if (s.getAttribute('data-design') !== design) continue;
+        if (!format || s.getAttribute('data-format') === format) return s;
+      }
+      return null;
+    }
+
+    function syncDesignMedia(designInput) {
+      var src = designInput.getAttribute('data-img') || '';
+      var alt = designInput.getAttribute('data-img-alt') || '';
+      if (mainImg && src) { mainImg.src = src; mainImg.alt = alt; }
+    }
+
+    function isOverview(input) {
+      return input ? input.hasAttribute('data-overview') : false;
+    }
+
+    function sync() {
+      var d = selectedDesign();
+      var designName = d ? d.value : '';
+      var overview = isOverview(d);
+      var v = null;
+      var f = null;
+      var type = '';
+
+      if (!overview) {
+        if (toneMode) {
+          var toneSel = selectedTone();
+          v = toneSel ? findVariant(designName, toneSel.value) : null;
+          type = 'finished';
+        } else if (formatInputs.length) {
+          f = selectedFormat();
+          var formatName = f ? f.value : '';
+          v = f ? findVariant(designName, formatName) : null;
+          if (!v && f) {
+            // the chosen format has no variant for this design: fall back
+            // to the first format that does, so the buy area always
+            // reflects a real, purchasable combination
+            for (var i = 0; i < formatInputs.length; i++) {
+              var cand = findVariant(designName, formatInputs[i].value);
+              if (cand) {
+                formatInputs[i].checked = true;
+                f = formatInputs[i];
+                v = cand;
+                break;
+              }
+            }
+          }
+          if (f) type = f.getAttribute('data-type') || '';
+        } else {
+          v = findVariant(designName, null);
+          type = singleBox ? (singleBox.getAttribute('data-single-type') || '') : '';
+        }
+      }
+
+      var price = v ? v.getAttribute('data-price') : '';
+      var available = v ? v.getAttribute('data-avail') === 'true' : false;
+      var btn = f ? (f.getAttribute('data-btn') || '') : (singleBox ? (singleBox.getAttribute('data-single-btn') || '') : '');
+      if (toneMode) btn = '{{ set_btn_finished | escape }}';
+      var isDigital = type === 'digital';
+      var isFinished = type === 'finished';
+
+      if (overview) {
+        if (toneMode) {
+          // r109: the overview keeps Add to Bag visible but disabled, and
+          // the selection hint present, until both axes are chosen
+          if (atcSpacer) atcSpacer.hidden = false;
+          if (atc) { atc.hidden = false; atc.disabled = true; atc.textContent = btn; }
+          if (overviewHint) overviewHint.hidden = false;
+          if (idInput) idInput.value = '';
+          priceEls.forEach(function (el) { el.textContent = ''; });
+        } else {
+          // the series overview is not a product: no price, no Add to Bag,
+          // just the hint; the purchase area returns with a real design
+          if (singleBox) singleBox.hidden = true;
+          if (atcSpacer) atcSpacer.hidden = true;
+          if (atc) atc.hidden = true;
+          if (overviewHint) overviewHint.hidden = false;
+          if (idInput) idInput.value = '';
+          priceEls.forEach(function (el) { el.textContent = ''; });
+          if (singlePriceEl) singlePriceEl.textContent = '';
+          if (singleAvail) { singleAvail.hidden = true; singleAvail.textContent = ''; }
+        }
+      } else {
+        if (singleBox) singleBox.hidden = false;
+        if (atcSpacer) atcSpacer.hidden = false;
+        var toneReady = toneMode ? !!selectedTone() : true;
+        if (overviewHint) overviewHint.hidden = toneReady;
+        priceEls.forEach(function (el) { el.textContent = price; });
+        if (singlePriceEl) singlePriceEl.textContent = price;
+
+        // merged single-format module: a Sold out line appears only when the
+        // selected design's variant is unavailable
+        if (singleAvail) {
+          if (available) {
+            singleAvail.hidden = true;
+            singleAvail.textContent = '';
+          } else {
+            singleAvail.hidden = false;
+            singleAvail.textContent = 'Sold out';
+          }
+        }
+
+        // r103 multi-format: per-format card prices follow the selected
+        // design; formats without a variant for it are disabled
+        formatPriceEls.forEach(function (el) {
+          var label = el.closest('.tsv2__format-card');
+          var input = label ? label.querySelector('input') : null;
+          if (!input) { el.textContent = ''; return; }
+          var fv = findVariant(designName, input.value);
+          el.textContent = fv ? fv.getAttribute('data-price') : '';
+          input.disabled = !fv;
+        });
+
+        // availability: digital hides the row; kit/finished show stock or
+        // the made-to-order lead time
+        if (availRow) availRow.hidden = isDigital;
+        if (availEl) {
+          if (available) {
+            availEl.innerHTML = '<span class="tsv2__buy-avail-dot" aria-hidden="true"></span>' + (isFinished ? '{{ set_lead_time | escape }}' : 'In stock');
+          } else if (toneMode && !toneReady) {
+            availEl.textContent = '';
+          } else {
+            availEl.textContent = 'Sold out';
+          }
+        }
+
+        // delivery notes per format kind
+        if (noteDigital) noteDigital.hidden = !isDigital;
+        if (noteFreeShip) noteFreeShip.hidden = isDigital;
+        if (noteLead) noteLead.hidden = !(isFinished && available);
+        if (noteCollection) noteCollection.hidden = !isFinished;
+
+        // format notice + policy follow the selected format: digital shows
+        // the digital notice, kit the kit notice (never the digital "no
+        // physical item" wording), finished hides notice, policy and the
+        // whole wrapper, leaving no empty placeholder behind
+        if (noticeDigital) noticeDigital.hidden = type !== 'digital';
+        if (noticeKit) noticeKit.hidden = type !== 'kit';
+        if (policy) policy.hidden = type === 'finished';
+        if (notices) notices.hidden = type === 'finished';
+
+        // quantity only for physical formats
+        if (qtyRow) qtyRow.hidden = isDigital;
+
+        if (idInput && v) idInput.value = v.getAttribute('data-id');
+
+        if (atc) {
+          atc.hidden = false;
+          var atcLocked = toneMode && !toneReady;
+          atc.disabled = atcLocked || !available;
+          atc.textContent = (atcLocked || available) ? btn : 'Sold out';
+        }
+      }
+
+      // r109e: the set page's hero is browse-only — the design input is a
+      // fixed hidden stub, so selection changes must not yank the image
+      // back to the overview shot
+      if (d && !zodiacSet) syncDesignMedia(d);
+
+      // r109: keep the thumbnail rail's active state on the selected design
+      // (r109e: the set rail is browse-only and manages its own state)
+      if (thumbs && !zodiacSet) {
+        var dIdx = designInputs.indexOf(d);
+        [].slice.call(thumbs.children).forEach(function (tb, i) {
+          tb.classList.toggle('tsv2__thumb--active', i === dIdx);
+        });
+      }
+    }
+
+    designInputs.forEach(function (r) { r.addEventListener('change', sync); });
+    formatInputs.forEach(function (r) { r.addEventListener('change', sync); });
+    toneInputs.forEach(function (r) { r.addEventListener('change', sync); });
+
+    // r109: build the thumbnail rail from the design inputs (the overview
+    // card first, then each design) so thumbnails and cards stay in sync.
+    // r109e: the set rail renders its own thumbnails — clicking one only
+    // swaps the hero image, never the design input or the purchase.
+    if (thumbs) {
+      if (zodiacSet) {
+        [].slice.call(thumbs.querySelectorAll('[data-set-thumb]')).forEach(function (tb) {
+          tb.addEventListener('click', function () {
+            var src = tb.getAttribute('data-img') || '';
+            if (mainImg && src) {
+              mainImg.src = src;
+              mainImg.alt = tb.getAttribute('aria-label') || '';
+            }
+            [].slice.call(thumbs.children).forEach(function (c) {
+              c.classList.toggle('tsv2__thumb--active', c === tb);
+            });
+          });
+        });
+      } else {
+        designInputs.forEach(function (input) {
+          var tb = document.createElement('button');
+          tb.type = 'button';
+          tb.className = 'tsv2__thumb';
+          tb.setAttribute('aria-label', input.getAttribute('data-img-alt') || '');
+          var tim = document.createElement('img');
+          tim.src = input.getAttribute('data-img') || '';
+          tim.alt = input.getAttribute('data-img-alt') || '';
+          tb.appendChild(tim);
+          tb.addEventListener('click', function () { input.checked = true; sync(); });
+          thumbs.appendChild(tb);
+        });
+      }
+    }
+
+    // quantity steppers (physical formats)
+    var qtyBtns = [].slice.call(root.querySelectorAll('[data-qty]'));
+    qtyBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (!qtyInput) return;
+        var delta = parseInt(btn.getAttribute('data-qty'), 10) || 0;
+        var cur = parseInt(qtyInput.value, 10) || 1;
+        qtyInput.value = String(Math.max(1, cur + delta));
+      });
+    });
+
+    // related arrows: only visible when the track actually overflows
+    var relatedTrack = root.querySelector('[data-related-track]');
+    var relatedNav = root.querySelector('[data-related-nav]');
+    var relatedPrev = root.querySelector('[data-related-prev]');
+    var relatedNext = root.querySelector('[data-related-next]');
+    function updateRelatedArrows() {
+      if (!relatedTrack || !relatedNav) return;
+      var canScroll = relatedTrack.scrollWidth > relatedTrack.clientWidth + 1;
+      relatedNav.hidden = !canScroll;
+      if (canScroll) {
+        if (relatedPrev) relatedPrev.disabled = relatedTrack.scrollLeft <= 1;
+        if (relatedNext) relatedNext.disabled = relatedTrack.scrollLeft >= relatedTrack.scrollWidth - relatedTrack.clientWidth - 1;
+      }
+    }
+    if (relatedTrack) {
+      var firstRelatedCard = relatedTrack.querySelector('.tsv2__related-card');
+      function relatedStep() {
+        if (firstRelatedCard) return firstRelatedCard.getBoundingClientRect().width + 16;
+        return relatedTrack.clientWidth;
+      }
+      if (relatedPrev) relatedPrev.addEventListener('click', function () { relatedTrack.scrollBy({ left: -relatedStep(), behavior: 'smooth' }); });
+      if (relatedNext) relatedNext.addEventListener('click', function () { relatedTrack.scrollBy({ left: relatedStep(), behavior: 'smooth' }); });
+      relatedTrack.addEventListener('scroll', updateRelatedArrows, { passive: true });
+      window.addEventListener('resize', updateRelatedArrows);
+      updateRelatedArrows();
+    }
+
+    sync();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Tending Studio series",
+  "settings": [
+    { "type": "header", "content": "Series" },
+    { "type": "text", "id": "series_title", "label": "Title", "default": "Crochet Pattern Series" },
+    { "type": "textarea", "id": "series_intro", "label": "Intro" },
+    { "type": "text", "id": "series_kicker", "label": "Kicker", "default": "CROCHET PROJECT" },
+    { "type": "product_list", "id": "products", "label": "Designs (one product per design)" },
+    { "type": "text", "id": "design_label", "label": "Design picker label", "default": "Choose Your Design" },
+    { "type": "header", "content": "Series overview card (optional)" },
+    { "type": "image_picker", "id": "series_overview_image", "label": "Overview image (extra first card, not a product)", "info": "Configured -> the overview card is selected by default and the purchase area stays hidden until a design is chosen." },
+    { "type": "text", "id": "series_overview_label", "label": "Overview card name", "default": "Series Overview" },
+    { "type": "text", "id": "series_overview_hint", "label": "Purchase hint (shown while the overview is selected)", "default": "Choose a design to add it to your bag." },
+    { "type": "header", "content": "Format" },
+    { "type": "text", "id": "single_format_label", "label": "Format label", "default": "Format" },
+    { "type": "text", "id": "single_format_name", "label": "Format name", "default": "Digital Pattern" },
+    { "type": "text", "id": "single_suffix_digital", "label": "Digital format suffix", "default": " · PDF" },
+    { "type": "textarea", "id": "single_desc_digital", "label": "Format description", "default": "PDF pattern and guidance delivered after purchase." },
+    { "type": "textarea", "id": "single_delivery_digital", "label": "Delivery notes (one per line)" },
+    { "type": "text", "id": "atc_button", "label": "Add to Bag button", "default": "Add Digital Tutorial to Bag" },
+    { "type": "textarea", "id": "digital_notice", "label": "Digital notice", "default": "Digital PDF tutorial only. No physical item will be shipped. Your file will be available after purchase. Digital purchases are final once access or download begins, except where required by law or if the file is defective." },
+    { "type": "text", "id": "policy_title", "label": "Policy title", "default": "Digital Pattern & Use Policy" },
+    { "type": "textarea", "id": "policy_body", "label": "Policy body (one paragraph per line)" },
+    { "type": "header", "content": "Sets (multi-format)" },
+    { "type": "text", "id": "set_format_label", "label": "Format picker label", "default": "Choose Your Format" },
+    { "type": "text", "id": "set_desc_digital", "label": "Digital format card description", "default": "PDF tutorial" },
+    { "type": "text", "id": "set_desc_kit", "label": "Kit format card description", "default": "Materials and guidance" },
+    { "type": "text", "id": "set_desc_finished", "label": "Finished format card description", "default": "Handmade and ready to keep" },
+    { "type": "text", "id": "set_btn_digital", "label": "Digital Add to Bag button", "default": "Add Digital Tutorial to Bag" },
+    { "type": "text", "id": "set_btn_kit", "label": "Kit Add to Bag button", "default": "Add Kit to Bag" },
+    { "type": "text", "id": "set_btn_finished", "label": "Finished Add to Bag button", "default": "Add Finished Piece to Bag" },
+    { "type": "textarea", "id": "set_kit_notice", "label": "Kit notice", "default": "A physical kit will be shipped, and the digital tutorial will be delivered after purchase. The digital portion is subject to the Digital Pattern & Use Policy." },
+    { "type": "text", "id": "set_digital_note", "label": "Digital buy note", "default": "Your PDF tutorial will be available after purchase. No physical item will be shipped." },
+    { "type": "text", "id": "set_lead_time", "label": "Finished availability text", "default": "In stock" },
+    { "type": "checkbox", "id": "set_show_lead_note", "label": "Show lead-time note in the buy box (finished)", "default": false },
+    { "type": "checkbox", "id": "set_show_free_ship", "label": "Show free shipping note (kit/finished)", "default": true },
+    { "type": "text", "id": "set_free_ship_note", "label": "Free shipping note", "default": "Free U.S. shipping on orders $59+." },
+    { "type": "checkbox", "id": "set_show_collection_note", "label": "Show complete-set price note (finished)", "default": true },
+    { "type": "text", "id": "set_collection_note", "label": "Complete-set price note", "default": "This price is for the complete set." },
+    { "type": "header", "content": "Project at a Glance belt" },
+    { "type": "text", "id": "glance_title", "label": "Belt title", "default": "Project at a Glance" },
+    { "type": "text", "id": "glance_format_line", "label": "Format line (defaults to the format name above)" },
+    { "type": "text", "id": "glance_format_sub", "label": "Format line 2" },
+    { "type": "text", "id": "glance_skill", "label": "Skill level" },
+    { "type": "text", "id": "glance_skill_sub", "label": "Skill level line 2" },
+    { "type": "text", "id": "glance_making_time", "label": "Making time" },
+    { "type": "text", "id": "glance_making_time_sub", "label": "Making time line 2" },
+    { "type": "text", "id": "glance_set_contents", "label": "Set contents (sets; sits right after Format)" },
+    { "type": "text", "id": "glance_set_contents_sub", "label": "Set contents line 2" },
+    { "type": "text", "id": "glance_collection", "label": "Collection line 1" },
+    { "type": "text", "id": "glance_collection_sub", "label": "Collection line 2" },
+    { "type": "text", "id": "glance_finished_size", "label": "Finished size" },
+    { "type": "text", "id": "glance_finished_size_sub", "label": "Finished size line 2" },
+    { "type": "text", "id": "glance_delivery", "label": "Delivery" },
+    { "type": "text", "id": "glance_delivery_sub", "label": "Delivery line 2" },
+    { "type": "text", "id": "glance_note", "label": "Belt note (centered below the cells)" },
+    { "type": "header", "content": "The Design Story" },
+    { "type": "text", "id": "story_title", "label": "Title" },
+    { "type": "image_picker", "id": "story_image_1", "label": "Image 1" },
+    { "type": "image_picker", "id": "story_image_2", "label": "Image 2" },
+    { "type": "text", "id": "story_cap_1_title", "label": "Caption 1 title" },
+    { "type": "textarea", "id": "story_cap_1_text", "label": "Caption 1 text" },
+    { "type": "text", "id": "story_cap_2_title", "label": "Caption 2 title" },
+    { "type": "textarea", "id": "story_cap_2_text", "label": "Caption 2 text" },
+    { "type": "header", "content": "Project in Use" },
+    { "type": "text", "id": "inuse_title", "label": "Title" },
+    { "type": "image_picker", "id": "inuse_image_1", "label": "Image 1" },
+    { "type": "image_picker", "id": "inuse_image_2", "label": "Image 2" },
+    { "type": "image_picker", "id": "inuse_image_3", "label": "Image 3" },
+    { "type": "text", "id": "inuse_cap_1_title", "label": "Caption 1 title" },
+    { "type": "textarea", "id": "inuse_cap_1_text", "label": "Caption 1 text" },
+    { "type": "text", "id": "inuse_cap_2_title", "label": "Caption 2 title" },
+    { "type": "textarea", "id": "inuse_cap_2_text", "label": "Caption 2 text" },
+    { "type": "text", "id": "inuse_cap_3_title", "label": "Caption 3 title" },
+    { "type": "textarea", "id": "inuse_cap_3_text", "label": "Caption 3 text" },
+    { "type": "header", "content": "Gallery (Meet the Patterns)" },
+    { "type": "image_picker", "id": "gallery_image", "label": "Image (desktop; required to show the section)", "info": "No image configured -> the whole gallery section stays hidden." },
+    { "type": "image_picker", "id": "gallery_image_mobile", "label": "Image (mobile, optional)" },
+    { "type": "text", "id": "gallery_image_alt", "label": "Image alt text" },
+    { "type": "text", "id": "gallery_title", "label": "Title", "default": "Meet the Patterns" },
+    { "type": "text", "id": "gallery_subtitle", "label": "Subtitle", "default": "A closer look at every design in the collection." },
+    { "type": "text", "id": "gallery_hint", "label": "Hint", "default": "Choose a design ↑" },
+    { "type": "text", "id": "gallery_anchor", "label": "Image link anchor", "default": "#studio-purchase" },
+    { "type": "header", "content": "More from the Studio (fixed entry cards)" },
+    { "type": "text", "id": "related_kicker", "label": "Card kicker", "default": "Tending series" },
+    { "type": "text", "id": "related_title_1", "label": "Card 1 title" },
+    { "type": "text", "id": "related_url_1", "label": "Card 1 link" },
+    { "type": "image_picker", "id": "related_image_1", "label": "Card 1 image" },
+    { "type": "text", "id": "related_note_1", "label": "Card 1 note" },
+    { "type": "text", "id": "related_title_2", "label": "Card 2 title" },
+    { "type": "text", "id": "related_url_2", "label": "Card 2 link" },
+    { "type": "image_picker", "id": "related_image_2", "label": "Card 2 image" },
+    { "type": "text", "id": "related_note_2", "label": "Card 2 note" },
+    { "type": "text", "id": "related_title_3", "label": "Card 3 title" },
+    { "type": "text", "id": "related_url_3", "label": "Card 3 link" },
+    { "type": "image_picker", "id": "related_image_3", "label": "Card 3 image" },
+    { "type": "text", "id": "related_note_3", "label": "Card 3 note" },
+    { "type": "text", "id": "related_title_4", "label": "Card 4 title" },
+    { "type": "text", "id": "related_url_4", "label": "Card 4 link" },
+    { "type": "image_picker", "id": "related_image_4", "label": "Card 4 image" },
+    { "type": "text", "id": "related_note_4", "label": "Card 4 note" },
+    { "type": "text", "id": "related_title_5", "label": "Card 5 title" },
+    { "type": "text", "id": "related_url_5", "label": "Card 5 link" },
+    { "type": "image_picker", "id": "related_image_5", "label": "Card 5 image" },
+    { "type": "text", "id": "related_note_5", "label": "Card 5 note" },
+    { "type": "header", "content": "Formi Zodiac (skin tone second axis)" },
+    { "type": "checkbox", "id": "skin_tone_mode", "label": "Skin tone second axis", "info": "Turns the second axis into a five-tone skin picker and forces finished-piece logic. Gated: other pages keep their current behavior.", "default": false },
+    { "type": "text", "id": "skin_tone_label", "label": "Skin tone picker label", "default": "Choose Your Skin Tone" },
+    { "type": "text", "id": "skin_tone_hint", "label": "Selection hint (shown until both axes are chosen)", "default": "Choose a skin tone and zodiac sign to add your Formi to your bag." },
+    { "type": "textarea", "id": "combo_note", "label": "Combination note (below the pickers)", "default": "All 12 zodiac designs are available in each of our five skin tones. Images show selected examples rather than every possible combination; your Formi will be created in the zodiac sign and skin tone you select." },
+    { "type": "text", "id": "custom_entry_title", "label": "Custom entry title", "default": "Looking for a Formi made just for you?" },
+    { "type": "text", "id": "custom_entry_body", "label": "Custom entry body", "default": "Create a custom Formi with personalized colors and details." },
+    { "type": "text", "id": "custom_entry_label", "label": "Custom entry link label", "default": "Customize Your Formi →" },
+    { "type": "text", "id": "custom_entry_url", "label": "Custom entry link", "default": "/products/custom-formi" },
+    { "type": "header", "content": "Formi Zodiac glance (tone belt)" },
+    { "type": "text", "id": "tone_glance_1_label", "label": "Cell 1 label", "default": "Format" },
+    { "type": "text", "id": "tone_glance_1_main", "label": "Cell 1 main", "default": "FINISHED CROCHET CHARACTER" },
+    { "type": "text", "id": "tone_glance_1_sub", "label": "Cell 1 sub", "default": "Handmade · Made to order" },
+    { "type": "text", "id": "tone_glance_2_label", "label": "Cell 2 label", "default": "Zodiac Designs" },
+    { "type": "text", "id": "tone_glance_2_main", "label": "Cell 2 main", "default": "12 CHARACTERS" },
+    { "type": "text", "id": "tone_glance_2_sub", "label": "Cell 2 sub", "default": "One for every sign" },
+    { "type": "text", "id": "tone_glance_3_label", "label": "Cell 3 label", "default": "Skin Tones" },
+    { "type": "text", "id": "tone_glance_3_main", "label": "Cell 3 main", "default": "5 OPTIONS" },
+    { "type": "text", "id": "tone_glance_3_sub", "label": "Cell 3 sub", "default": "Choose the one that feels like you" },
+    { "type": "text", "id": "tone_glance_4_label", "label": "Cell 4 label", "default": "Personalization" },
+    { "type": "text", "id": "tone_glance_4_main", "label": "Cell 4 main", "default": "ZODIAC + SKIN TONE" },
+    { "type": "text", "id": "tone_glance_4_sub", "label": "Cell 4 sub", "default": "Selected by you" },
+    { "type": "text", "id": "tone_glance_5_label", "label": "Cell 5 label", "default": "Fulfillment" },
+    { "type": "text", "id": "tone_glance_5_main", "label": "Cell 5 main", "default": "SHIPS IN 2–3 WEEKS" },
+    { "type": "text", "id": "tone_glance_5_sub", "label": "Cell 5 sub", "default": "Made especially for your order" },
+    { "type": "header", "content": "Made by Hand (r136, Formi Zodiac individual)" },
+    { "type": "text", "id": "mbh_eyebrow", "label": "Eyebrow", "default": "Made by hand" },
+    { "type": "text", "id": "mbh_heading", "label": "Heading", "default": "What to Expect From Your Formi" },
+    { "type": "text", "id": "mbh_1_title", "label": "Column 1 title", "default": "Handmade variation" },
+    { "type": "text", "id": "mbh_1_question", "label": "Column 1 question", "default": "Why do handmade pieces look a little different?" },
+    { "type": "textarea", "id": "mbh_1_answer", "label": "Column 1 answer", "default": "Each Formi is crocheted and shaped by hand, so its outline or expression may vary slightly from another piece. Stitch tension and hand shaping can affect those small details. The zodiac design and skin tone you selected should remain recognizable, while natural variations are part of what makes each Formi its own." },
+    { "type": "text", "id": "mbh_2_title", "label": "Column 2 title", "default": "Quality" },
+    { "type": "text", "id": "mbh_2_question", "label": "Column 2 question", "default": "How can you tell natural handmade variation from a quality problem?" },
+    { "type": "textarea", "id": "mbh_2_answer", "label": "Column 2 answer", "default": "When your Formi arrives, compare it with the zodiac design and skin tone you selected. A small difference in the look of a stitch can be part of handwork. An open seam, a part that is visibly coming loose, or a missing selected detail deserves a closer look. Consider whether the difference affects how you planned to display or use the piece." },
+    { "type": "text", "id": "mbh_3_title", "label": "Column 3 title", "default": "Materials & care" },
+    { "type": "text", "id": "mbh_3_question", "label": "Column 3 question", "default": "What should you know about Formi materials and care?" },
+    { "type": "textarea", "id": "mbh_3_answer", "label": "Column 3 answer", "default": "Each Formi is crocheted with cotton yarn, filled with cotton, and assembled with sewn joins. It can be spot-cleaned or gently hand-washed. Whether you keep it on a shelf or pick it up often, look after its shape and joins as you would any handmade piece." },
+
+    { "type": "header", "content": "Formi Zodiac Set (r109e)" },
+    { "type": "checkbox", "id": "zodiac_set_mode", "label": "Formi Zodiac Set page", "info": "One fixed 12-piece set product whose five tone variants are the only axis; the gallery browses the characters without touching the purchase. Gated: other pages keep their current behavior.", "default": false },
+    { "type": "textarea", "id": "set_tone_note_1", "label": "Tone note 1 (below the picker)", "default": "Choose one skin tone for the complete set. Your selection will apply to all 12 Formi characters." },
+    { "type": "textarea", "id": "set_tone_note_2", "label": "Tone note 2", "default": "Images show the twelve zodiac designs in selected examples. Your complete set will be made in the single skin tone you choose." },
+    { "type": "text", "id": "set_individual_title", "label": "Individual entry title", "default": "Prefer to choose a different skin tone for each character?" },
+    { "type": "text", "id": "set_individual_body", "label": "Individual entry body", "default": "Shop the individual Zodiac Formis and choose each one separately." },
+    { "type": "text", "id": "set_individual_label", "label": "Individual entry link label", "default": "Meet the Individual Formis →" },
+    { "type": "text", "id": "set_individual_url", "label": "Individual entry link", "default": "/pages/studio?view=formi-zodiac" },
+    { "type": "image_picker", "id": "set_gallery_1", "label": "Character 1 image" },
+    { "type": "image_picker", "id": "set_gallery_2", "label": "Character 2 image" },
+    { "type": "image_picker", "id": "set_gallery_3", "label": "Character 3 image" },
+    { "type": "image_picker", "id": "set_gallery_4", "label": "Character 4 image" },
+    { "type": "image_picker", "id": "set_gallery_5", "label": "Character 5 image" },
+    { "type": "image_picker", "id": "set_gallery_6", "label": "Character 6 image" },
+    { "type": "image_picker", "id": "set_gallery_7", "label": "Character 7 image" },
+    { "type": "image_picker", "id": "set_gallery_8", "label": "Character 8 image" },
+    { "type": "image_picker", "id": "set_gallery_9", "label": "Character 9 image" },
+    { "type": "image_picker", "id": "set_gallery_10", "label": "Character 10 image" },
+    { "type": "image_picker", "id": "set_gallery_11", "label": "Character 11 image" },
+    { "type": "image_picker", "id": "set_gallery_12", "label": "Character 12 image" },
+    { "type": "header", "content": "Set details accordions (r139, two columns)" },
+    { "type": "text", "id": "set_acc_left_title", "label": "Left column title", "default": "About your set" },
+    { "type": "text", "id": "set_acc_right_title", "label": "Right column title", "default": "Questions to help you choose" },
+    { "type": "text", "id": "set_acc_l1_heading", "label": "Left 1 heading", "default": "What's included in the set?" },
+    { "type": "textarea", "id": "set_acc_l1_body", "label": "Left 1 body", "default": "One complete set of 12 finished crochet Formi characters: Aries, Taurus, Gemini, Cancer, Leo, Virgo, Libra, Scorpio, Sagittarius, Capricorn, Aquarius, and Pisces.\nAll twelve characters will be handmade in the single skin tone selected for your set. Decorative props shown in photographs are not included." },
+    { "type": "text", "id": "set_acc_l2_heading", "label": "Left 2 heading", "default": "How long will the set take to make?" },
+    { "type": "textarea", "id": "set_acc_l2_body", "label": "Left 2 body", "default": "This collection is handmade to order. Please allow 2–3 weeks for your complete set to be made before it ships." },
+    { "type": "text", "id": "set_acc_l3_heading", "label": "Left 3 heading", "default": "What are Formi made from, and how should I care for them?" },
+    { "type": "textarea", "id": "set_acc_l3_body", "label": "Left 3 body", "default": "Each Formi is crocheted with cotton yarn, filled with cotton, and assembled with sewn joins.\nThe figures can be spot-cleaned or gently hand-washed. Handle their shapes and joined parts with the same care you would give any handmade piece." },
+    { "type": "text", "id": "set_acc_r1_heading", "label": "Right 1 heading", "default": "Can I choose a different skin tone for each character?" },
+    { "type": "textarea", "id": "set_acc_r1_body", "label": "Right 1 body", "default": "The skin tone you select applies to all 12 characters in this set. Product images show selected design examples and may include more than one skin tone.\nIf you would like to choose a different skin tone for each zodiac character, please shop the Individual Formis separately." },
+    { "type": "text", "id": "set_acc_r2_heading", "label": "Right 2 heading", "default": "Why might the twelve handmade Formi look slightly different?" },
+    { "type": "textarea", "id": "set_acc_r2_body", "label": "Right 2 body", "default": "Each Formi is crocheted and shaped by hand, so its outline, stitch tension, or expression may vary slightly from another piece.\nThese small differences are a natural part of handwork. Each figure should still be recognizable as its zodiac design, remain intact, and belong clearly to the full collection." },
+    { "type": "text", "id": "set_acc_r3_heading", "label": "Right 3 heading", "default": "How can I tell natural handmade variation from a quality problem?" },
+    { "type": "textarea", "id": "set_acc_r3_body", "label": "Right 3 body", "default": "A small visual difference in a stitch, outline, or expression can be part of handwork when the zodiac design is recognizable and the piece remains intact.\nAn open seam, a visibly loose part, or a missing design detail deserves a closer look. Being handmade does not explain away differences that affect the structure, agreed design, or intended use of the piece." },
+    { "type": "header", "content": "Newsletter" },
+    { "type": "text", "id": "newsletter_heading", "label": "Heading", "default": "A new project, now and then." },
+    { "type": "textarea", "id": "newsletter_description", "label": "Description", "default": "Occasional tutorials, studio notes and new pieces—shared when there is something worth making." },
+    { "type": "text", "id": "newsletter_note", "label": "Note", "default": "No noise. Just considered notes from Tending." },
+    { "type": "text", "id": "newsletter_button", "label": "Button label", "default": "Subscribe" }
+  ]
+}
+{% endschema %}

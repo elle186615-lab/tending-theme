@@ -1,0 +1,619 @@
+<div class="tending-page">
+  <style>
+    @font-face { font-family: 'Tending Serif'; font-style: italic; font-weight: 500; font-display: swap; size-adjust: 128%; src: url('{{ 'cormorant-garamond-italic.woff2' | asset_url }}') format('woff2'); }
+    @font-face { font-family: 'Tending Serif'; font-style: italic; font-weight: 600; font-display: swap; size-adjust: 128%; src: url('{{ 'cormorant-garamond-italic.woff2' | asset_url }}') format('woff2'); }
+    @font-face { font-family: 'Tending Serif'; font-style: normal; font-weight: 500; font-display: swap; size-adjust: 128%; src: url('{{ 'cormorant-garamond-regular.woff2' | asset_url }}') format('woff2'); }
+    @font-face { font-family: 'Tending Serif'; font-style: normal; font-weight: 600; font-display: swap; size-adjust: 128%; src: url('{{ 'cormorant-garamond-regular.woff2' | asset_url }}') format('woff2'); }
+  </style>
+  <script>
+    /* The header-group on this store renders a custom header (no #header-component), so the
+       theme's measureHeaderHeights() bails. Measure #header-group directly so the hero's
+       calc(100svh - var(--header-group-height)) tracks the real header height. */
+    (function () {
+      if (!window.matchMedia('(min-width: 821px)').matches) return;
+      var group = document.querySelector('#header-group');
+      if (!group) return;
+      var measure = function () {
+        document.body.style.setProperty('--header-group-height', group.offsetHeight + 'px');
+      };
+      measure();
+      window.addEventListener('resize', measure);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    })();
+  </script>
+  {% assign gift_product = all_products['the-first-tending-gift-box'] %}
+  {% assign gifts_link = section.settings.gifts_link | default: gift_product.url | default: '#featured-gift' %}
+  {% assign studio_link = section.settings.studio_link | default: '#studio-paths' %}
+  {% assign studio_formats_note = section.settings.studio_formats_note | default: 'Available formats vary by project.' %}
+  {% assign feature_eyebrow = section.settings.feature_eyebrow | default: 'First curated gift box' %}
+  {% assign feature_title = section.settings.feature_title | default: 'A Gift Designed
+as a Complete Gesture' %}
+  {% assign feature_intro = section.settings.feature_intro | default: 'Six considered pieces, selected for comfort and personalization, each thoughtfully presented and brought together in one coordinated Tending gift box.' %}
+  {% assign feature_item_1_name = section.settings.feature_item_1_name | default: 'Personalized Cosmetic Bag' %}
+  {% assign feature_item_1_desc = section.settings.feature_item_1_desc | default: 'Custom embroidered with her name, turning an everyday essential into something distinctly hers.' %}
+  {% assign feature_item_2_name = section.settings.feature_item_2_name | default: 'Heart-Shaped Gua Sha Tool' %}
+  {% assign feature_item_2_desc = section.settings.feature_item_2_desc | default: 'A smooth facial massage tool for a quiet daily care ritual, presented in its own protective gift box.' %}
+  {% assign feature_item_3_name = section.settings.feature_item_3_name | default: 'Birthstone Initial Necklace' %}
+  {% assign feature_item_3_desc = section.settings.feature_item_3_desc | default: 'A delicate 18K gold-plated necklace personalized with her initial and birthstone, presented in its own jewelry box.' %}
+  {% assign feature_item_4_name = section.settings.feature_item_4_name | default: '100% Mulberry Silk Eye Mask' %}
+  {% assign feature_item_4_desc = section.settings.feature_item_4_desc | default: 'Soft, breathable mulberry silk designed for gentle, light-blocking comfort at rest.' %}
+  {% assign feature_item_5_name = section.settings.feature_item_5_name | default: '100% Mulberry Silk Scrunchie' %}
+  {% assign feature_item_5_desc = section.settings.feature_item_5_desc | default: 'A soft silk hair tie designed to hold hair gently, presented in a coordinated velvet pouch.' %}
+  {% assign feature_item_6_name = section.settings.feature_item_6_name | default: 'Velvet Drawstring Pouch' %}
+  {% assign feature_item_6_desc = section.settings.feature_item_6_desc | default: 'A soft pouch for keeping the smaller pieces together.' %}
+  {% assign purpose_eyebrow = section.settings.purpose_eyebrow | default: 'OUR PURPOSE' %}
+  {% assign purpose_title = section.settings.purpose_title | default: 'Made for the Moment.
+Chosen for What Comes After.' %}
+  {% assign purpose_february = section.settings.purpose_february | default: 'A gift box she will still use in February.' %}
+  {% assign purpose_paragraph_1 = section.settings.purpose_paragraph_1 | default: 'A meaningful gift should feel special when it is opened—and still belong in her life long after.' %}
+  {% assign purpose_paragraph_2 = section.settings.purpose_paragraph_2 | default: 'Every piece in a Tending gift box is chosen for genuine usefulness and personally tested before it joins the collection. Because thoughtfulness is not only in how a gift is presented, but in how naturally it stays.' %}
+  {% assign story_eyebrow = section.settings.story_eyebrow | default: 'WHERE CARE TOOK ROOT' %}
+  {% assign story_title = section.settings.story_title | default: 'Before Our First Order.' %}
+  {% assign story_paragraph_1 = section.settings.story_paragraph_1 | default: 'Before Tending sold its first gift, founder Elle planted more than thirty saxaul trees in Minqin, Gansu, where restoration efforts are helping hold back desertification. She arrived wearing the same birthstone initial necklace now included in Tending’s first gift box.' %}
+  {% assign story_paragraph_2 = section.settings.story_paragraph_2 | default: 'That day gave visible form to a belief already taking shape at Tending: care should leave something meaningful behind—for the person who receives it, and for the world beyond the gift.' %}
+  {% assign next_eyebrow = section.settings.next_eyebrow | default: 'WHAT COMES NEXT' %}
+  {% assign next_title = section.settings.next_title | default: 'Care That Reaches Further.' %}
+  {% assign next_paragraph_1 = section.settings.next_paragraph_1 | default: 'As Tending grows, we intend to direct a defined portion of gift-box sales toward verified land-restoration and desertification-control work.' %}
+  {% assign next_paragraph_2 = section.settings.next_paragraph_2 | default: 'Once the model is confirmed, we will publish the project partner, contribution method, and reporting details—so the impact can be followed, not simply claimed.' %}
+  {% assign purpose_closing = section.settings.purpose_closing | default: 'Care for the person. Chosen with intention. Reaching beyond the gift.' %}
+  {% assign purpose_image_alt = section.settings.purpose_image_alt | default: 'Founder Elle planting saxaul trees in Minqin, Gansu, while wearing the birthstone initial necklace selected for Tending’s first gift box.' %}
+  {% assign purpose_caption = section.settings.purpose_caption | default: 'Elle planting saxaul trees in Minqin, Gansu.
+October 30, 2026.' %}
+  {% assign purpose_focal = '50% 50%' %}
+  {% if section.settings.purpose_image != blank and section.settings.purpose_image.presentation.focal_point %}
+    {% assign purpose_focal = section.settings.purpose_image.presentation.focal_point %}
+  {% endif %}
+  {% assign purpose_img_style = 'object-position:' | append: purpose_focal %}
+  <section class="tending-split-hero" aria-labelledby="tending-hero-title">
+    <div class="tending-split-hero__statement">
+      <h1 id="tending-hero-title" class="tending-subhead">Thoughtful enough to give. Useful enough to keep.</h1>
+    </div>
+    <div class="tending-split-hero__panels">
+      <a id="tending-gifts" class="tending-split-panel tending-split-panel--gifts" href="{{ gifts_link }}" aria-label="View The First Tending Gift Box">
+        {% if section.settings.gifts_video != blank %}
+          <video class="tending-split-panel__video" autoplay muted loop playsinline preload="metadata"
+            {% if section.settings.gifts_image != blank %}poster="{{ section.settings.gifts_image | image_url: width: 1800 }}"{% endif %}
+            aria-hidden="true">
+            {% for source in section.settings.gifts_video.sources %}
+              <source src="{{ source.url }}" type="{{ source.mime_type }}">
+            {% endfor %}
+          </video>
+        {% elsif section.settings.gifts_image != blank %}
+          {{ section.settings.gifts_image | image_url: width: 1800 | image_tag: class: 'tending-split-panel__image', widths: '600, 900, 1200, 1500, 1800', sizes: '(min-width: 750px) 60vw, 100vw', loading: 'eager', fetchpriority: 'high', alt: '' }}
+        {% else %}
+          <div class="tending-split-panel__placeholder" role="img" aria-label="Replaceable Tending Gifts hero image"><span>Tending Gifts image</span></div>
+        {% endif %}
+        <span class="tending-split-panel__scrim" aria-hidden="true"></span>
+        <span class="tending-split-panel__content">
+          <span class="tending-split-panel__number">01</span>
+          <span class="tending-split-panel__title tending-display">Tending Gifts</span>
+          <span class="tending-split-panel__description tending-subhead">Thoughtfully gathered</span>
+          <span class="tending-split-panel__cta">Explore Gifts <span aria-hidden="true">→</span></span>
+        </span>
+      </a>
+      <a id="tending-studio" class="tending-split-panel tending-split-panel--studio" href="{{ studio_link }}">
+        {% if section.settings.studio_image != blank %}
+          {{ section.settings.studio_image | image_url: width: 1800 | image_tag: class: 'tending-split-panel__image', widths: '600, 900, 1200, 1500, 1800', sizes: '(min-width: 750px) 60vw, 100vw', loading: 'eager', alt: '' }}
+        {% else %}
+          <div class="tending-split-panel__placeholder" role="img" aria-label="Replaceable Tending Studio hero image"><span>Tending Studio image</span></div>
+        {% endif %}
+        <span class="tending-split-panel__scrim" aria-hidden="true"></span>
+        <span class="tending-split-panel__content">
+          <span class="tending-split-panel__number">02</span>
+          <span class="tending-split-panel__title tending-display">Tending Studio</span>
+          <span class="tending-split-panel__description tending-subhead">Made by us—or by you</span>
+          <span class="tending-split-panel__cta">Enter the Studio <span aria-hidden="true">→</span></span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <section id="featured-gift" class="tending-feature" aria-labelledby="featured-gift-title">
+    <div class="tending-feature__media">
+      <a class="tending-feature__frame" href="{{ gift_product.url }}" aria-label="View The First Tending Gift Box">
+        <div class="tending-feature__img tending-feature__img--closed">
+          {% if section.settings.feature_image != blank %}
+            {{ section.settings.feature_image | image_url: width: 1400 | image_tag: class: 'tending-feature__img-el', widths: '400, 600, 800, 1000, 1200, 1400', sizes: '(min-width: 821px) 40vw, 90vw', loading: 'eager', alt: section.settings.feature_image.alt | default: 'Tending gift box, packaged' }}
+          {% else %}
+            <div class="tending-placeholder" role="img" aria-label="Replaceable packaged gift image placeholder"><span>Packaged gift image</span></div>
+          {% endif %}
+        </div>
+        <div class="tending-feature__img tending-feature__img--open">
+          {% if section.settings.feature_open_image != blank %}
+            {{ section.settings.feature_open_image | image_url: width: 1400 | image_tag: class: 'tending-feature__img-el', widths: '400, 600, 800, 1000, 1200, 1400', sizes: '(min-width: 821px) 40vw, 90vw', loading: 'lazy', decoding: 'async', alt: section.settings.feature_open_image.alt | default: 'Tending gift box, opened with contents' }}
+          {% else %}
+            <div class="tending-placeholder" role="img" aria-label="Replaceable open gift image placeholder"><span>Open gift image</span></div>
+          {% endif %}
+        </div>
+      </a>
+    </div>
+    <div class="tending-feature__copy">
+      <p class="tending-eyebrow">{{ feature_eyebrow }}</p>
+      <h2 id="featured-gift-title" class="tending-display">{{ feature_title }}</h2>
+      <p class="tending-lede">{{ feature_intro }}</p>
+      <ul class="tending-list">
+        <li>
+          <h3 class="tending-list__name">{{ feature_item_1_name }}</h3>
+          <p class="tending-list__desc">{{ feature_item_1_desc }}</p>
+        </li>
+        <li>
+          <h3 class="tending-list__name">{{ feature_item_2_name }}</h3>
+          <p class="tending-list__desc">{{ feature_item_2_desc }}</p>
+        </li>
+        <li>
+          <h3 class="tending-list__name">{{ feature_item_3_name }}</h3>
+          <p class="tending-list__desc">{{ feature_item_3_desc }}</p>
+        </li>
+        <li>
+          <h3 class="tending-list__name">{{ feature_item_4_name }}</h3>
+          <p class="tending-list__desc">{{ feature_item_4_desc }}</p>
+        </li>
+        <li>
+          <h3 class="tending-list__name">{{ feature_item_5_name }}</h3>
+          <p class="tending-list__desc">{{ feature_item_5_desc }}</p>
+        </li>
+        <li>
+          <h3 class="tending-list__name">{{ feature_item_6_name }}</h3>
+          <p class="tending-list__desc">{{ feature_item_6_desc }}</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="studio-paths" class="tending-studio" aria-labelledby="studio-title">
+    {% content_for 'block', type: '_studio-heading', id: 'studio-heading' %}
+    {% comment %} r95: one unified blush container — the heading block above, then a
+      single framework carrying the A Note blush surface: the project paths
+      (Individual / Set / Collection, title above image above one description
+      line) as the top layer, and the embedded rounded dusty-rose formats
+      waistband (Learn / Make / Keep + centered note) as an inner panel with
+      pink margins on its left, right, bottom and above. Both backgrounds reuse
+      the A Note area's established colors (--color-inner-blush-surface /
+      --color-inner-dusty-rose); no new palette, no card borders, no shadows.
+      The heading, the three project paths and the three format cells are static
+      blocks (blocks/_studio-heading, _studio-path, _studio-format) placed at
+      fixed structural locations; their settings stay editable in the theme
+      editor through the matching static entries in templates/index.json.
+      Unconfigured items render nothing, so no empty placeholder boxes appear. {% endcomment %}
+    {% capture studio_paths_output %}
+      {% content_for 'block', type: '_studio-path', id: 'studio-path-individual' %}
+      {% content_for 'block', type: '_studio-path', id: 'studio-path-set' %}
+      {% content_for 'block', type: '_studio-path', id: 'studio-path-collection' %}
+    {% endcapture %}
+    {% assign studio_paths_rendered = studio_paths_output | strip %}
+    {% capture studio_formats_output %}
+      {% content_for 'block', type: '_studio-format', id: 'studio-format-learn' %}
+      {% content_for 'block', type: '_studio-format', id: 'studio-format-make' %}
+      {% content_for 'block', type: '_studio-format', id: 'studio-format-keep' %}
+    {% endcapture %}
+    {% assign studio_formats_rendered = studio_formats_output | strip %}
+    {% if studio_paths_rendered != blank or studio_formats_rendered != blank %}
+    <div class="tending-studio__framework">
+      {% if studio_paths_rendered != blank %}
+      <div class="tending-studio__paths">
+        {{ studio_paths_output }}
+      </div>
+      {% endif %}
+      {% if studio_formats_rendered != blank %}
+      <div class="tending-studio__formats">
+        {{ studio_formats_output }}
+        {% if studio_formats_note != blank %}<p class="tending-studio__formats-note">{{ studio_formats_note | escape }}</p>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </section>
+
+  <section id="our-purpose" class="tending-purpose" aria-labelledby="purpose-title">
+    <div class="tending-purpose__claim">
+      <div class="tending-purpose__claim-copy">
+        <p class="tending-eyebrow">{{ purpose_eyebrow }}</p>
+        <h2 id="purpose-title" class="tending-display">{{ purpose_title }}</h2>
+        <p class="tending-purpose__february tending-subhead">{{ purpose_february }}</p>
+      </div>
+      <div class="tending-purpose__claim-body">
+        <p>{{ purpose_paragraph_1 }}</p>
+        <p>{{ purpose_paragraph_2 }}</p>
+      </div>
+    </div>
+    <div class="tending-purpose__story">
+      <div class="tending-purpose__media">
+        <div class="tending-purpose__image">
+          {% if section.settings.purpose_image != blank %}
+            {{ section.settings.purpose_image | image_url: width: 800 | image_tag: class: 'tending-purpose__img-el', widths: '400, 640, 800', sizes: '(min-width: 861px) 32vw, 100vw', loading: 'lazy', decoding: 'async', alt: purpose_image_alt, style: purpose_img_style }}
+          {% else %}
+            <div class="tending-placeholder" role="img" aria-label="Replaceable founder photo placeholder"><span>Founder in Minqin photo</span></div>
+          {% endif %}
+        </div>
+        <p class="tending-purpose__caption">{{ purpose_caption }}</p>
+      </div>
+      <div class="tending-purpose__story-copy">
+        <p class="tending-eyebrow">{{ story_eyebrow }}</p>
+        <h3 class="tending-purpose__story-title tending-display">{{ story_title }}</h3>
+        <div class="tending-purpose__story-body">
+          <p>{{ story_paragraph_1 }}</p>
+          <p>{{ story_paragraph_2 }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="tending-purpose__next">
+      <div class="tending-purpose__next-head">
+        <p class="tending-eyebrow">{{ next_eyebrow }}</p>
+        <h3 class="tending-purpose__next-title tending-display">{{ next_title }}</h3>
+      </div>
+      <div class="tending-purpose__next-body">
+        <p>{{ next_paragraph_1 }}</p>
+        <p>{{ next_paragraph_2 }}</p>
+      </div>
+    </div>
+    <p class="tending-purpose__closing tending-display">{{ purpose_closing }}</p>
+  </section>
+
+  <section class="tending-signup" aria-labelledby="signup-title">
+    <div>
+      <p class="tending-eyebrow">From Tending</p>
+      <h2 id="signup-title">A Note, Now and Then.</h2>
+      <p class="tending-signup__intro">New gifts, studio projects, and thoughtful ideas—sent only when we have something worth sharing.</p>
+    </div>
+    {% form 'customer', class: 'tending-signup__form' %}
+      <input type="hidden" name="contact[tags]" value="newsletter">
+      <label for="TendingEmail">Email address</label>
+      <div class="tending-signup__field">
+        <input id="TendingEmail" type="email" name="contact[email]" autocomplete="email" required placeholder="Your email address">
+        <button type="submit">Sign me up</button>
+      </div>
+      {{ form.errors | default_errors }}
+      {% if form.posted_successfully? %}<p>Thank you for signing up.</p>{% endif %}
+    {% endform %}
+  </section>
+</div>
+
+<script>
+  /* Pause the hero panel video for visitors who prefer reduced motion
+     (shows the poster frame instead). The homepage section has no block
+     script slot, so this lives inline after the markup. */
+  (function () {
+    var video = document.querySelector('.tending-split-panel__video');
+    if (!video) return;
+    var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var apply = function () { if (mq.matches) video.pause(); };
+    apply();
+    if (mq.addEventListener) mq.addEventListener('change', apply);
+    else mq.addListener(apply);
+  })();
+</script>
+
+{% stylesheet %}
+  .tending-page { --ivory: #f7f3ec; --charcoal: #2b2a28; --gray: #d4d0c9; --blue: #aabac4; --yellow: #e5d59b; --tending-serif: 'Tending Serif', 'Cormorant Garamond', Georgia, 'Times New Roman', serif; --tending-statement-size: clamp(1rem, 1.3vw, 1.25rem); background: var(--ivory); color: var(--charcoal); font-family: var(--font-body--family); }
+  .tending-page *, .tending-page *::before, .tending-page *::after { box-sizing: border-box; }
+  .tending-page h1, .tending-page h2, .tending-page h3 { font-family: var(--font-heading--family); font-weight: 500; letter-spacing: -0.035em; line-height: 1.02; margin: 0; text-wrap: balance; }
+  .tending-page h1 { font-size: clamp(3rem, 7vw, 7rem); max-width: 11ch; }
+  .tending-page h2 { font-size: clamp(2.25rem, 4.2vw, 4.5rem); }
+  .tending-page h3 { font-size: clamp(1.5rem, 2.3vw, 2.25rem); }
+  .tending-page .tending-display { font-family: var(--tending-serif); font-style: italic; font-weight: 600; letter-spacing: 0.01em; }
+  .tending-page .tending-display--roman { font-style: normal; }
+  /* r39: the closing line shares the brand statement's full typography */
+  .tending-page .tending-subhead, .tending-page .tending-purpose__closing { font-family: var(--tending-serif); font-style: italic; font-weight: 500; letter-spacing: 0.015em; }
+  .tending-page p { line-height: 1.65; }
+  .tending-eyebrow { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.16em; margin: 0 0 24px; text-transform: uppercase; }
+  .tending-placeholder { align-items: center; aspect-ratio: 4 / 3; background: #dedbd5; border: 1px solid #c6c2bb; color: #5c5a56; display: flex; flex-direction: column; font-size: 0.78rem; gap: 8px; justify-content: center; letter-spacing: 0.09em; min-height: 180px; padding: 24px; text-align: center; text-transform: uppercase; }
+  .tending-placeholder small { font-size: 0.65rem; letter-spacing: 0.06em; text-transform: none; }
+  .tending-split-hero { background: var(--ivory); }
+  .tending-split-hero__statement { align-items: center; display: flex; justify-content: center; min-height: 0; padding: 34px 24px 28px; text-align: center; }
+  .tending-page .tending-split-hero__statement h1 { font-size: var(--tending-statement-size); line-height: 1.56; max-width: none; text-wrap: balance; }
+  .tending-split-hero__panels { background: #d0ccc4; display: flex; height: clamp(560px, 80vh, 920px); overflow: hidden; position: relative; }
+  /* r118: luxury split hero — the two photos meet directly at the 50% seam
+     (no masks, no wash column); text rests on a bottom-up cream scrim. The
+     image is the only moving layer: panels are plain in-flow <a>s, so the
+     absolutely positioned scrim and text anchor to the panels container and
+     stay put while hover flex-grow animates the images beneath them. */
+  .tending-split-panel { color: #242320; display: block; flex: 1 1 0%; min-width: 0; overflow: hidden; text-decoration: none; transition: flex-grow 600ms cubic-bezier(.25,1,.5,1); }
+  .tending-split-panel:focus-visible { flex-grow: 1.5; outline: 2px solid #2b2a28; outline-offset: -8px; }
+  .tending-split-panel__image, .tending-split-panel__placeholder, .tending-split-panel__video { display: block; height: 100%; object-fit: cover; width: 100%; }
+  .tending-split-panel__image { transform: scale(1.01); transition: transform 600ms cubic-bezier(.25,1,.5,1); }
+  .tending-split-panel__video { transform: scale(1.01); transition: transform 600ms cubic-bezier(.25,1,.5,1); }
+  .tending-split-panel__placeholder { align-items: center; display: flex; justify-content: center; letter-spacing: .14em; text-transform: uppercase; }
+  .tending-split-panel--gifts .tending-split-panel__placeholder { background: #d6c9c7; }
+  .tending-split-panel--studio .tending-split-panel__placeholder { background: #cfcbc4; }
+  @media (hover: hover) and (pointer: fine) {
+    .tending-split-panel:hover { flex-grow: 1.5; }
+    .tending-split-panel:hover .tending-split-panel__image,
+    .tending-split-panel:hover .tending-split-panel__video { transform: scale(1.02); }
+  }
+  /* r117: rule 7 — at the default 50% framing the studio photo's dark band
+     sits right behind the title (measured 1.3). Shifting the cover window to
+     26% slides the band out of the text zone (title 3.3 / desc 4.7 / CTA 6.1
+     on the raw image) while keeping the window light and worktable in frame;
+     gifts stays at the default 50%. */
+  .tending-split-panel--studio .tending-split-panel__image { object-position: 26% 50%; }
+  /* r118c: ONE shared full-width scrim on the banner container. A single
+     continuous bottom-up cream gradient spans both halves — no segmentation
+     at the 50% line, so the center shows no color shift, vertical line,
+     highlight or opacity break. It sits above the two moving images and
+     below both text groups (z4); pointer-events: none keeps every hover and
+     link intact. The photos meet at the seam with no masks, feathers or
+     overlap — any real 1px container-background leak is a geometry fix, not
+     a mask job. The per-panel scrim spans stay in the DOM for the stacked
+     mobile layout only (off on desktop). */
+  .tending-split-panel__scrim { background: linear-gradient(to top, color-mix(in srgb, var(--ivory) 91%, transparent) 0%, color-mix(in srgb, var(--ivory) 74%, transparent) 15%, color-mix(in srgb, var(--ivory) 35%, transparent) 30%, transparent 48%); bottom: 0; display: none; height: 100%; pointer-events: none; position: absolute; z-index: 3; }
+  .tending-split-hero__panels::after { background: linear-gradient(to top, color-mix(in srgb, var(--ivory) 91%, transparent) 0%, color-mix(in srgb, var(--ivory) 74%, transparent) 15%, color-mix(in srgb, var(--ivory) 35%, transparent) 30%, transparent 48%); content: ''; inset: 0; pointer-events: none; position: absolute; z-index: 3; }
+  /* r126: gentle extra cream wash behind the Studio text only. Anchored to
+     the bottom-right corner of the right half (like the shared scrim and the
+     text column, it is container-anchored so hover never moves it) and fades
+     out in all directions — fully gone before the 50% seam and before the
+     image's top half, so there is no edge, bar or block. The left half, the
+     image top, the shared scrim and every hover/link behavior stay exactly
+     as they were. */
+  @media (min-width: 861px) {
+    .tending-split-panel--studio::after { background: radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--ivory) 78%, transparent) 0%, color-mix(in srgb, var(--ivory) 45%, transparent) 30%, transparent 58%); bottom: 0; content: ''; height: 50%; pointer-events: none; position: absolute; right: 0; width: 50%; z-index: 3; }
+  }
+  /* r118: text column — smaller, quieter, sunk to the bottom. Anchored to the
+     panels container (not the growing panel), so hover never moves it; both
+     sides share these values, keeping baselines and offsets identical. */
+  .tending-split-panel__content { bottom: clamp(48px, 6vh, 64px); display: flex; flex-direction: column; position: absolute; z-index: 4; }
+  .tending-split-panel--gifts .tending-split-panel__content { left: clamp(24px, 5vw, 76px); max-width: min(38rem, calc(50vw - 48px)); }
+  .tending-split-panel--studio .tending-split-panel__content { max-width: min(38rem, calc(50vw - 48px)); right: clamp(24px, 5vw, 76px); }
+  .tending-split-panel__number { font-size: .72rem; font-weight: 700; letter-spacing: .18em; margin-bottom: 10px; }
+  .tending-split-panel__title { font-size: clamp(1.6rem, 2.5vw, 2.7rem); line-height: 1.08; white-space: nowrap; }
+  .tending-split-panel__description { font-size: clamp(0.85rem, 1.1vw, 0.95rem); margin-top: 8px; }
+  .tending-split-panel__cta { border-bottom: 1px solid currentColor; font-size: .75rem; font-weight: 700; letter-spacing: .08em; margin-top: 16px; padding-bottom: 4px; text-transform: uppercase; width: fit-content; }
+  .tending-feature { display: grid; gap: clamp(28px, 3.1vw, 50px); grid-template-columns: minmax(0, 12fr) minmax(0, 13fr); overflow: clip; padding: clamp(44px, 4vw, 48px) clamp(24px, 4vw, 64px); }
+  .tending-feature__media { min-width: 0; position: relative; }
+  .tending-feature__frame { inset: 0; outline: none; overflow: hidden; position: absolute; }
+  .tending-feature__frame:focus-visible { outline: 2px solid var(--charcoal); outline-offset: 8px; }
+  .tending-feature__img { inset: 0; position: absolute; }
+  .tending-feature__img-el { display: block; height: 100%; object-fit: cover; width: 100%; }
+  .tending-feature__img .tending-placeholder { aspect-ratio: auto; font-size: 0.7rem; height: 100%; min-height: 0; width: 100%; }
+  .tending-feature__img--open .tending-placeholder { background: #d0ccc4; border-color: #bdb9b1; }
+  .tending-feature__img--open { opacity: 0; transform: scale(1); transition: opacity 380ms ease, transform 380ms ease; }
+  @media (hover: hover) and (pointer: fine) {
+    .tending-feature__frame:hover .tending-feature__img--open,
+    .tending-feature__frame:focus-within .tending-feature__img--open { opacity: 1; transform: scale(1.01); }
+  }
+  @media (hover: none) {
+    .tending-feature__img--open { display: none; }
+  }
+  .tending-feature__copy { min-width: 0; }
+  /* r41s: the sixth list item required tightening the copy column's vertical
+     rhythm so the added row does not grow the left image. Eyebrow and lede
+     margins are trimmed; font sizes are unchanged. r41u then put the title on
+     one line and handed most of that room back to the list (see below). */
+  .tending-feature .tending-eyebrow { font-size: 0.75rem; letter-spacing: 0.18em; line-height: 1.3; margin: 0 0 10px; }
+  .tending-page .tending-feature h2, .tending-page .tending-studio h2, .tending-page .tending-purpose h2 { line-height: 1.1; white-space: pre-line; }
+  .tending-page .tending-feature h2, .tending-page .tending-studio h2 { font-size: clamp(1.625rem, 2.6vw, 3rem); }
+  /* r41u: one-line title on wide desktop — collapse the setting's hard line
+     break, drop the 12em wrap cap and ease the clamp slope to 2.5vw so the
+     full title (≈18.2em) fits the copy column from ~1280px up; the freed line
+     is handed back to the list rhythm below. Narrow widths wrap naturally. */
+  .tending-page .tending-feature h2 { font-size: clamp(1.625rem, 2.5vw, 3rem); max-width: none; white-space: normal; }
+  .tending-page .tending-lede { font-size: clamp(1.0625rem, 1.15vw, 1.1875rem); line-height: 1.45; margin: 10px 0 12px; max-width: 44em; }
+  .tending-list { list-style: none; margin: 0; padding: 0; }
+  /* r41u: list rhythm breathes again (r41s 9px padding + the title's freed
+     line are balanced so the left image keeps its ~630px desktop height) */
+  .tending-list li { border-bottom: 1px solid #e6e2db; padding: 12px 0; }
+  .tending-page .tending-list h3 { font-family: var(--font-body--family); font-size: clamp(1.125rem, 1.15vw, 1.3125rem); font-weight: 600; letter-spacing: 0.01em; line-height: 1.2; margin: 0 0 4px; }
+  .tending-page .tending-list__desc { color: #5b5955; font-size: clamp(0.9375rem, 1vw, 1.0625rem); line-height: 1.4; margin: 0; max-width: 44em; }
+  .tending-studio { background: #efede8; padding: clamp(40px, 4.5vw, 48px) clamp(24px, 6vw, 90px); }
+  .tending-section-heading { margin-bottom: 28px; max-width: 840px; }
+  .tending-studio .tending-eyebrow { font-size: 0.75rem; letter-spacing: 0.18em; line-height: 1.3; margin: 0 0 12px; }
+  /* r95: one unified blush container — the framework itself carries the A Note
+     blush surface and its padding forms the pink inset around the embedded
+     formats waistband. The three project paths sit directly on that surface
+     (no own background, no dividers, no cards); the Learn / Make / Keep band is
+     an inner rounded dusty-rose panel whose gap above the paths equals the pink
+     margins around it. Both backgrounds reuse the A Note area's colors
+     (--color-inner-blush-surface / --color-inner-dusty-rose); no new palette.
+     Component rules for the heading, path and format pieces live in their owning
+     static blocks (blocks/_studio-*.liquid); the section keeps the framework
+     composition and the responsive grid. */
+  .tending-studio__framework { background: var(--color-inner-blush-surface); margin-top: clamp(30px, 3.6vw, 44px); padding: clamp(26px, 3.2vw, 40px); }
+  .tending-studio__paths { display: grid; gap: clamp(28px, 3.4vw, 48px); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* r95: each static block renders inside its own .shopify-block wrapper, so the
+     grid items are those wrappers; dividers between format cells reach through
+     the wrapper to the cell. Cells carry no vertical padding of their own, so
+     the two thin vertical rules stay clear of the panel's top and bottom edges. */
+  .tending-studio__paths > .shopify-block, .tending-studio__formats > .shopify-block { min-width: 0; }
+  .tending-studio__formats { background: var(--color-inner-dusty-rose); border-radius: 10px; color: var(--color-text-primary); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: clamp(26px, 3.2vw, 40px); padding: clamp(26px, 3vw, 34px) clamp(22px, 3.4vw, 44px); }
+  .tending-studio__format { min-width: 0; padding: 0 clamp(16px, 2.6vw, 36px); text-align: center; }
+  .tending-studio__formats > .shopify-block + .shopify-block > .tending-studio__format { border-left: 1px solid rgba(43, 42, 40, 0.28); }
+  /* r97: serif italic (same face as the Purpose closing line) at the same
+     size as the Learn/Make/Keep titles */
+  .tending-studio__formats-note { color: #5b5955; font-family: var(--tending-serif); font-size: clamp(0.9375rem, 1vw, 1.0625rem); font-style: italic; font-weight: 500; grid-column: 1 / -1; letter-spacing: 0.015em; margin: clamp(18px, 2vw, 24px) 0 0; text-align: center; }
+  .tending-purpose { padding: clamp(64px, 6vw, 88px) clamp(24px, 6vw, 90px) clamp(64px, 5vw, 80px); }
+  .tending-purpose__claim { align-items: start; display: grid; grid-template-columns: minmax(0, 54fr) minmax(0, 38fr); column-gap: clamp(48px, 9vw, 173px); }
+  .tending-purpose__claim-copy { min-width: 0; }
+  .tending-purpose__claim-body { min-width: 0; transform: translateX(calc(-1 * max(0px, (100vw - 2 * clamp(24px, 6vw, 90px) - clamp(48px, 8vw, 154px)) * 56 / 92 - clamp(16px, 1.1vw, 18px) * 36))); }
+  .tending-purpose .tending-purpose__claim-copy .tending-eyebrow { color: var(--charcoal); font-size: 0.75rem; letter-spacing: 0.18em; line-height: 1.3; margin: 0 0 16px; }
+  .tending-page .tending-purpose h2 { font-size: clamp(1.625rem, 2.6vw, 3rem); margin: 0 0 18px; }
+  .tending-page .tending-purpose__february { font-size: clamp(1.375rem, 1.6vw, 1.75rem); line-height: 1.35; margin: 0; max-width: 30em; text-wrap: balance; }
+  .tending-purpose__story { align-items: center; display: grid; grid-template-columns: minmax(0, 36fr) minmax(0, 56fr); column-gap: clamp(48px, 8vw, 154px); margin-top: clamp(46px, 3.4vw, 54px); }
+  .tending-purpose__media { max-width: 600px; min-width: 0; }
+  .tending-purpose__image { aspect-ratio: 1 / 1; background: #dedbd5; overflow: hidden; width: 100%; }
+  .tending-purpose__img-el { display: block; height: 100%; object-fit: cover; width: 100%; }
+  .tending-purpose__image .tending-placeholder { aspect-ratio: 1 / 1; height: 100%; width: 100%; }
+  .tending-page .tending-purpose__caption { color: #5b5955; font-size: 0.875rem; line-height: 1.5; margin: 14px 0 0; white-space: pre-line; }
+  .tending-purpose__story-copy { min-width: 0; }
+  .tending-purpose .tending-purpose__story-copy .tending-eyebrow { color: var(--charcoal); font-size: 0.75rem; letter-spacing: 0.18em; line-height: 1.3; margin: 0 0 20px; }
+  .tending-page .tending-purpose__story-title { font-size: clamp(1.375rem, 2.4vw, 2.375rem); line-height: 1.15; margin: 0 0 32px; }
+  .tending-page .tending-purpose__claim-body p, .tending-page .tending-purpose__story-body p, .tending-page .tending-purpose__next-body p { color: #4a4743; font-size: clamp(1rem, 1.1vw, 1.125rem); line-height: 1.6; margin: 0; max-width: 36em; }
+  .tending-page .tending-purpose__claim-body p + p, .tending-page .tending-purpose__story-body p + p, .tending-page .tending-purpose__next-body p + p { margin-top: 26px; }
+  .tending-page .tending-purpose__next-body p { font-size: clamp(1rem, 1.05vw, 1.0625rem); }
+  .tending-page .tending-purpose__next-body p + p { margin-top: 12px; }
+  .tending-purpose__next { align-items: center; background: #f1ede5; display: grid; grid-template-columns: minmax(0, 34fr) minmax(0, 56fr); column-gap: clamp(48px, 9vw, 174px); margin-top: clamp(36px, 3vw, 48px); padding: clamp(56px, 4.2vw, 64px) clamp(28px, 3.5vw, 48px); }
+  .tending-purpose__next-head { min-width: 0; }
+  .tending-purpose__next-body { min-width: 0; }
+  .tending-purpose .tending-purpose__next-head .tending-eyebrow { color: var(--charcoal); font-size: 0.75rem; letter-spacing: 0.18em; line-height: 1.3; margin: 0 0 18px; }
+  .tending-page .tending-purpose__next-title { font-size: clamp(1.125rem, 2.12vw, 1.875rem); line-height: 1.15; margin: 0 0 16px; text-wrap: balance; }
+  .tending-page .tending-purpose__closing { color: rgba(43, 42, 40, 0.82); font-size: var(--tending-statement-size); line-height: 1.56; margin: clamp(32px, 2.6vw, 42px) auto 0; max-width: clamp(1100px, 72vw, 1200px); text-align: center; text-wrap: balance; }
+  /* r37: sage green replaced by the established pale blush / dusty rose system.
+     Blush surface, charcoal/gray text, dusty rose for the button and small accents.
+     r38: type scale and spacing aligned to the S&R "Still need help?" card, so the
+     section reads as a compact signup band, not a hero. */
+  .tending-signup { align-items: center; background: var(--color-inner-blush-surface); color: var(--color-text-primary); display: grid; grid-template-columns: minmax(0, 52fr) minmax(0, 40fr); column-gap: 8%; padding: clamp(36px, 2.8vw, 44px) clamp(24px, 6vw, 90px); }
+  .tending-signup .tending-eyebrow { color: var(--color-inner-dusty-rose-hover); font-size: 0.6875rem; letter-spacing: 0.16em; line-height: 1.3; margin: 0 0 8px; }
+  /* r40: the FAQ category titles ("The Gift Box" / "Personalization") have no
+     'Tending Serif' @font-face on the FAQ page, so they actually render in
+     Georgia Bold Italic — a thick-stroke serif. The homepage registers
+     'Tending Serif' → the thin high-contrast Cormorant webfont (see the
+     @font-face block at the top of this file), so to show the SAME glyphs the
+     h2 must bypass that family and use the FAQ titles' effective family.
+     Size/weight/letter-spacing/line-height stay as aligned in r38-r39f. */
+  .tending-page .tending-signup h2 { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.625rem, 2vw, 2rem); font-style: italic; font-weight: 600; letter-spacing: 0.01em; line-height: 1.1; margin: 0 0 10px; }
+  /* r39: intro, label and input text share the FAQ help-card body typography
+     (Inter, clamp(0.9375rem, 0.9vw, 1rem), 400, 1.6, normal, charcoal) */
+  .tending-page .tending-signup__intro,
+  .tending-signup__form label,
+  .tending-signup input {
+    color: var(--color-text-primary);
+    font-size: clamp(0.9375rem, 0.9vw, 1rem);
+    font-weight: 400;
+    letter-spacing: normal;
+    line-height: 1.6;
+  }
+  .tending-page .tending-signup__intro { margin: 0; max-width: 420px; }
+  .tending-signup__form label { display: block; margin-bottom: 8px; }
+  .tending-signup__field { display: flex; gap: 16px; }
+  .tending-signup input { background: transparent; border: 0; border-bottom: 1px solid var(--color-inner-dusty-rose); border-radius: 0; flex: 1; margin: 0; min-width: 0; padding: 10px 4px; }
+  .tending-signup input::placeholder { color: rgba(91, 89, 85, 0.5); }
+  .tending-signup input:focus { border-bottom-color: var(--color-inner-dusty-rose-hover); }
+  .tending-signup button { align-self: stretch; background: var(--color-inner-dusty-rose); border: 0; border-radius: 0; color: var(--color-text-primary); cursor: pointer; font-size: 0.875rem; font-weight: 600; letter-spacing: 0.02em; padding: 0 22px; white-space: nowrap; }
+  .tending-signup button:hover { background: var(--color-inner-dusty-rose-hover); color: var(--color-page-ivory); }
+  @media (max-width: 820px) {
+    .tending-feature, .tending-signup { grid-template-columns: 1fr; }
+    .tending-signup { gap: 28px; padding: clamp(32px, 8vw, 40px) 24px; }
+    .tending-signup__field { flex-direction: column; gap: 14px; }
+    .tending-signup input { width: 100%; }
+    .tending-signup button { align-self: auto; height: 44px; width: 100%; }
+    .tending-feature { gap: 28px; padding: clamp(32px, 7vw, 40px) 24px; }
+    .tending-list li { padding: 13px 0; }
+    .tending-page .tending-list h3 { margin: 0 0 5px; }
+    .tending-feature__frame { aspect-ratio: 4 / 5; display: block; position: static; }
+    .tending-page .tending-feature h2, .tending-page .tending-studio h2 { font-size: clamp(1.75rem, 7vw, 2.5rem); }
+    .tending-page .tending-studio h2 { text-wrap: balance; white-space: normal; }
+    .tending-studio { padding: clamp(32px, 7vw, 40px) 24px; }
+    .tending-split-hero__panels { flex-direction: column; height: auto; }
+    /* r118: stacked entries, image on top at a stable 16/9 (reserves space, no
+       CLS); each panel becomes the anchor for its own scrim and text column */
+    .tending-split-panel { aspect-ratio: 16 / 9; flex: none; min-height: 0; position: relative; }
+    .tending-split-panel:hover, .tending-split-panel:focus-visible { flex-grow: 0; }
+    .tending-split-panel--gifts .tending-split-panel__scrim, .tending-split-panel--studio .tending-split-panel__scrim { display: block; left: 0; right: auto; width: 100%; }
+    /* r118c: the shared container scrim is desktop-only; stacked mobile
+       panels keep their own per-panel scrims */
+    .tending-split-hero__panels::after { display: none; }
+    .tending-split-panel--gifts .tending-split-panel__content, .tending-split-panel--studio .tending-split-panel__content { bottom: 24px; left: 24px; max-width: calc(100% - 48px); right: 24px; }
+    .tending-split-panel__title { font-size: clamp(1.6rem, 7.4vw, 1.9rem); white-space: normal; }
+    .tending-studio__framework { padding: 20px; }
+    .tending-studio__paths { gap: 36px; grid-template-columns: 1fr; }
+    .tending-studio__formats { grid-template-columns: 1fr; margin-top: 20px; padding: 24px 18px; }
+    .tending-studio__format { padding: 14px 0; }
+    .tending-studio__formats > .shopify-block + .shopify-block > .tending-studio__format { border-left: 0; border-top: 1px solid rgba(43, 42, 40, 0.28); }
+  }
+  /* r123 (2026-11-23, Astra P2): mobile-only contrast lift for the studio
+     banner. On the 16/9 stacked crop the text column sits above the scrim's
+     strong zone (390px measured 3.4/4.0). A local ivory gradient directly
+     behind the text column — not the image, not the panel scrim — lifts it
+     to >= 4.5:1. Desktop, image composition, panel height, the shared
+     full-width desktop scrim and the hover push/pull are untouched (this
+     block only exists under 861px and only styles the studio panel). */
+  @media (max-width: 860px) {
+    .tending-split-panel--studio .tending-split-panel__content {
+      background: linear-gradient(to top, color-mix(in srgb, var(--ivory) 94%, transparent) 0%, color-mix(in srgb, var(--ivory) 78%, transparent) 55%, color-mix(in srgb, var(--ivory) 55%, transparent) 100%);
+      bottom: 12px;
+      left: 8px;
+      padding: 18px 16px 12px;
+    }
+  }
+  @media (max-width: 860px) {
+    .tending-purpose { padding: clamp(56px, 7vw, 64px) 24px; }
+    .tending-purpose__claim, .tending-purpose__story { display: flex; flex-direction: column; align-items: stretch; }
+    .tending-purpose__claim-body { margin-top: 28px; }
+    .tending-purpose__story { margin-top: clamp(56px, 7vw, 64px); }
+    .tending-purpose__story-copy { margin-top: 40px; }
+    .tending-purpose__next { align-items: center; display: flex; flex-direction: column; margin-top: clamp(48px, 6vw, 60px); padding: clamp(44px, 5vw, 52px) 20px; }
+    .tending-page .tending-purpose h2 { font-size: clamp(1.75rem, 7vw, 2.5rem); margin: 0 0 16px; text-wrap: pretty; }
+    .tending-page .tending-purpose__february { font-size: clamp(1.125rem, 4.6vw, 1.25rem); }
+    .tending-page .tending-purpose__story-title { font-size: clamp(1.375rem, 6vw, 1.5rem); }
+    .tending-page .tending-purpose__next-title { font-size: clamp(1.25rem, 5vw, 1.375rem); text-wrap: balance; }
+    .tending-page .tending-purpose__closing { margin-top: clamp(36px, 6vw, 44px); }
+  }
+  @media (min-width: 821px) and (max-width: 1100px) {
+    .tending-feature { padding: 40px; }
+    .tending-feature .tending-eyebrow { margin-bottom: 8px; }
+    .tending-page .tending-lede { margin: 12px 0 16px; }
+  }
+  @media (min-width: 861px) and (max-width: 1100px) {
+    .tending-purpose__claim { grid-template-columns: minmax(0, 50fr) minmax(0, 42fr); column-gap: clamp(40px, 8vw, 88px); }
+    .tending-page .tending-purpose__february { font-size: clamp(1.25rem, 2vw, 1.5rem); }
+    .tending-page .tending-purpose__story-title { font-size: clamp(1.25rem, 2.2vw, 1.75rem); }
+    .tending-page .tending-purpose__next-title { font-size: clamp(1.125rem, 1.8vw, 1.375rem); }
+  }
+  @media (max-width: 600px) {
+    .tending-page h1 { font-size: clamp(2.8rem, 15vw, 4.7rem); }
+    .tending-page h2 { font-size: clamp(2.1rem, 10vw, 3.4rem); }
+    .tending-feature__img--open { display: none; }
+    .tending-signup { gap: 28px; }
+  }
+  @media (min-width: 821px) {
+    .tending-split-hero { display: flex; flex-direction: column; height: calc(100vh - var(--header-group-height, 60px)); height: calc(100svh - var(--header-group-height, 60px)); }
+    .tending-split-hero__panels { flex: 1 1 auto; height: auto; min-height: 440px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tending-split-panel, .tending-split-panel__image { transition: none; }
+    .tending-split-panel:hover, .tending-split-panel:focus-visible { flex-grow: 1; }
+    .tending-split-panel:hover .tending-split-panel__image, .tending-split-panel:focus-visible .tending-split-panel__image { transform: scale(1.01); }
+    .tending-feature__img--open { transform: none; transition: none; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Tending homepage",
+  "settings": [
+    { "type": "image_picker", "id": "gifts_image", "label": "Tending Gifts image", "info": "Poster while the video loads, and the fallback whenever the video is empty." },
+    { "type": "video", "id": "gifts_video", "label": "Tending Gifts video (optional)", "info": "Plays automatically, muted and looping, in place of the image. Leave empty to keep the image." },
+    { "type": "url", "id": "gifts_link", "label": "Tending Gifts link", "info": "Leave empty to link to The First Tending Gift Box product page." },
+    { "type": "image_picker", "id": "studio_image", "label": "Tending Studio image" },
+    { "type": "url", "id": "studio_link", "label": "Tending Studio link" },
+    { "type": "header", "content": "Featured gift" },
+    { "type": "text", "id": "feature_eyebrow", "label": "Eyebrow", "default": "First curated gift box" },
+    { "type": "textarea", "id": "feature_title", "label": "Heading", "default": "A Gift Designed\nas a Complete Gesture" },
+    { "type": "textarea", "id": "feature_intro", "label": "Introduction", "default": "Six considered pieces, selected for comfort and personalization, each thoughtfully presented and brought together in one coordinated Tending gift box." },
+    { "type": "text", "id": "feature_item_1_name", "label": "Item 1 name", "default": "Personalized Cosmetic Bag" },
+    { "type": "textarea", "id": "feature_item_1_desc", "label": "Item 1 description", "default": "Custom embroidered with her name, turning an everyday essential into something distinctly hers." },
+    { "type": "text", "id": "feature_item_2_name", "label": "Item 2 name", "default": "Heart-Shaped Gua Sha Tool" },
+    { "type": "textarea", "id": "feature_item_2_desc", "label": "Item 2 description", "default": "A smooth facial massage tool for a quiet daily care ritual, presented in its own protective gift box." },
+    { "type": "text", "id": "feature_item_3_name", "label": "Item 3 name", "default": "Birthstone Initial Necklace" },
+    { "type": "textarea", "id": "feature_item_3_desc", "label": "Item 3 description", "default": "A delicate 18K gold-plated necklace personalized with her initial and birthstone, presented in its own jewelry box." },
+    { "type": "text", "id": "feature_item_4_name", "label": "Item 4 name", "default": "100% Mulberry Silk Eye Mask" },
+    { "type": "textarea", "id": "feature_item_4_desc", "label": "Item 4 description", "default": "Soft, breathable mulberry silk designed for gentle, light-blocking comfort at rest." },
+    { "type": "text", "id": "feature_item_5_name", "label": "Item 5 name", "default": "100% Mulberry Silk Scrunchie" },
+    { "type": "textarea", "id": "feature_item_5_desc", "label": "Item 5 description", "default": "A soft silk hair tie designed to hold hair gently, presented in a coordinated velvet pouch." },
+    { "type": "text", "id": "feature_item_6_name", "label": "Item 6 name", "default": "Velvet Drawstring Pouch" },
+    { "type": "textarea", "id": "feature_item_6_desc", "label": "Item 6 description", "default": "A soft pouch for keeping the smaller pieces together." },
+    { "type": "image_picker", "id": "feature_image", "label": "Default / packaged gift image" },
+    { "type": "image_picker", "id": "feature_open_image", "label": "Hover / open gift image" },
+    { "type": "header", "content": "Brand purpose — product" },
+    { "type": "text", "id": "purpose_eyebrow", "label": "Product label", "default": "OUR PURPOSE" },
+    { "type": "textarea", "id": "purpose_title", "label": "Product headline", "default": "Made for the Moment.\nChosen for What Comes After." },
+    { "type": "text", "id": "purpose_february", "label": "February line", "default": "A gift box she will still use in February." },
+    { "type": "textarea", "id": "purpose_paragraph_1", "label": "Product paragraph 1", "default": "A meaningful gift should feel special when it is opened—and still belong in her life long after." },
+    { "type": "textarea", "id": "purpose_paragraph_2", "label": "Product paragraph 2", "default": "Every piece in a Tending gift box is chosen for genuine usefulness and personally tested before it joins the collection. Because thoughtfulness is not only in how a gift is presented, but in how naturally it stays." },
+    { "type": "header", "content": "Brand purpose — Minqin story" },
+    { "type": "image_picker", "id": "purpose_image", "label": "Founder photo" },
+    { "type": "text", "id": "purpose_image_alt", "label": "Founder photo alt text", "default": "Founder Elle planting saxaul trees in Minqin, Gansu, while wearing the birthstone initial necklace selected for Tending’s first gift box." },
+    { "type": "textarea", "id": "purpose_caption", "label": "Photo caption", "default": "Elle planting saxaul trees in Minqin, Gansu.\nOctober 30, 2026." },
+    { "type": "text", "id": "story_eyebrow", "label": "Story label", "default": "WHERE CARE TOOK ROOT" },
+    { "type": "text", "id": "story_title", "label": "Story headline", "default": "Before Our First Order." },
+    { "type": "textarea", "id": "story_paragraph_1", "label": "Story paragraph 1", "default": "Before Tending sold its first gift, founder Elle planted more than thirty saxaul trees in Minqin, Gansu, where restoration efforts are helping hold back desertification. She arrived wearing the same birthstone initial necklace now included in Tending’s first gift box." },
+    { "type": "textarea", "id": "story_paragraph_2", "label": "Story paragraph 2", "default": "That day gave visible form to a belief already taking shape at Tending: care should leave something meaningful behind—for the person who receives it, and for the world beyond the gift." },
+    { "type": "header", "content": "Brand purpose — what comes next" },
+    { "type": "text", "id": "next_eyebrow", "label": "Next label", "default": "WHAT COMES NEXT" },
+    { "type": "text", "id": "next_title", "label": "Next headline", "default": "Care That Reaches Further." },
+    { "type": "textarea", "id": "next_paragraph_1", "label": "Next paragraph 1", "default": "As Tending grows, we intend to direct a defined portion of gift-box sales toward verified land-restoration and desertification-control work." },
+    { "type": "textarea", "id": "next_paragraph_2", "label": "Next paragraph 2", "default": "Once the model is confirmed, we will publish the project partner, contribution method, and reporting details—so the impact can be followed, not simply claimed." },
+    { "type": "text", "id": "purpose_closing", "label": "Closing line", "default": "Care for the person. Chosen with intention. Reaching beyond the gift." },
+    { "type": "text", "id": "studio_formats_note", "label": "Studio formats note", "default": "Available formats vary by project." }
+  ],
+  "presets": [{ "name": "Tending homepage" }]
+}
+{% endschema %}

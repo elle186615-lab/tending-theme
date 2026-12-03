@@ -1,0 +1,76 @@
+{% comment %}
+  Studio project (r68b) — file-based theme block, kept for editor
+  compatibility with @theme sections. The Studio page itself reads the
+  projects from the LOCALLY scoped studio_project blocks of
+  sections/tending-studio-projects.liquid, because file-based theme blocks
+  exposed through section.blocks do not carry their settings in this theme.
+{% endcomment %}
+{% schema %}
+{
+  "name": "Studio project",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "project_image",
+      "label": "Project image"
+    },
+    {
+      "type": "text",
+      "id": "project_category",
+      "label": "Category"
+    },
+    {
+      "type": "text",
+      "id": "project_name",
+      "label": "Project name"
+    },
+    {
+      "type": "textarea",
+      "id": "project_intro",
+      "label": "Project intro"
+    },
+    {
+      "type": "header",
+      "content": "Way 1 — Digital Tutorial"
+    },
+    {
+      "type": "product",
+      "id": "tutorial_product",
+      "label": "Product"
+    },
+    {
+      "type": "url",
+      "id": "tutorial_url",
+      "label": "Link (used when no product)"
+    },
+    {
+      "type": "header",
+      "content": "Way 2 — Kit + Tutorial"
+    },
+    {
+      "type": "product",
+      "id": "kit_product",
+      "label": "Product"
+    },
+    {
+      "type": "url",
+      "id": "kit_url",
+      "label": "Link (used when no product)"
+    },
+    {
+      "type": "header",
+      "content": "Way 3 — Finished Piece"
+    },
+    {
+      "type": "product",
+      "id": "piece_product",
+      "label": "Product"
+    },
+    {
+      "type": "url",
+      "id": "piece_url",
+      "label": "Link (used when no product)"
+    }
+  ]
+}
+{% endschema %}

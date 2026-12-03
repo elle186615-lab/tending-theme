@@ -1,0 +1,75 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "tending-studio-series",
+      "settings": {
+        "series_title": "Christmas Crochet Bag Charm Sets — Festive Designs",
+        "design_label": "Choose Your Set",
+        "products": [
+          "snowfall-evergreen-crochet-bag-charm-set",
+          "cozy-christmas-crochet-bag-charm-set",
+          "merry-little-companions-crochet-bag-charm-set",
+          "orchard-evergreen-crochet-bag-charm-set",
+          "christmas-morning-crochet-bag-charm-set",
+          "pocketful-of-christmas-crochet-bag-charm-set"
+        ],
+        "glance_format_line": "THREE WAYS TO CHOOSE",
+        "glance_format_sub": "Digital Tutorial · Kit + Tutorial · Finished Pieces",
+        "glance_set_contents": "4 COORDINATED CHARMS",
+        "glance_set_contents_sub": "One festive charm set",
+        "glance_skill": "2 / 5",
+        "glance_skill_sub": "Beginner-friendly",
+        "glance_finished_size": "Approx. 8–13 cm each",
+        "glance_finished_size_sub": "3.1–5.1 in each",
+        "glance_delivery": "BASED ON SELECTED FORMAT",
+        "glance_delivery_sub": "Digital access or physical shipment",
+        "glance_note": "Each set includes four selected charm designs. Measurements refer to the crochet design and may exclude the clasp or hanging hardware. Final size may vary slightly depending on yarn choice, crochet tension, and measuring method.",
+        "story_title": "A Pocketful of Christmas Characters",
+        "story_cap_1_title": "The Season in Miniature",
+        "story_cap_1_text": "Each set gathers four familiar Christmas symbols and cheerful characters into a small collection designed to travel beyond the tree and table.",
+        "story_cap_2_title": "Four Little Personalities",
+        "story_cap_2_text": "Some are classic, some are playful, and some carry a tiny bell—but every group is curated to feel like its own festive cast of companions.",
+        "inuse_title": "Carry the Celebration With You",
+        "inuse_cap_1_title": "On Bags and Pouches",
+        "inuse_cap_1_text": "Clip a finished charm onto a tote, backpack, handbag, or project pouch for a small touch of Christmas wherever the day takes you.",
+        "inuse_cap_2_title": "Tied to Holiday Gifts",
+        "inuse_cap_2_text": "Use the charms as reusable gift toppers or name markers, then let each one become a keepsake after the wrapping is gone.",
+        "inuse_cap_3_title": "Hung Around the Home",
+        "inuse_cap_3_text": "Add them to a tree, hook, stocking, or seasonal display—together as a set or scattered as little festive surprises.",
+        "related_title_1": "Seasonal Crochet Coaster Patterns",
+        "related_url_1": "/pages/studio?view=seasonal-crochet-coaster-patterns",
+        "related_title_2": "Christmas Crochet Charm Patterns",
+        "related_url_2": "/pages/studio?view=christmas-crochet-charm-patterns",
+        "related_title_3": "Evergreen Floral Coaster Patterns",
+        "related_url_3": "/pages/studio?view=evergreen-floral-coaster-patterns",
+        "related_title_4": "Christmas Crochet Coaster Sets",
+        "related_url_4": "/pages/studio?view=christmas-crochet-coaster-sets",
+        "related_title_5": "Floral Crochet Coaster Sets",
+        "related_url_5": "/pages/studio?view=floral-crochet-coaster-sets",
+        "related_image_1": "shopify://shop_images/seasonal-coaster-series-overview.jpg",
+        "related_image_2": "shopify://shop_images/christmas-charm-series-overview.png",
+        "related_image_3": "shopify://shop_images/evergreen-floral-series-overview.png",
+        "related_image_4": "shopify://shop_images/christmas-coaster-sets-card.jpg",
+        "related_image_5": "shopify://shop_images/floral-coaster-sets-card.jpg",
+        "story_image_1": "shopify://shop_images/tending-charm-story-1.png",
+        "story_image_2": "shopify://shop_images/tending-charm-story-2.png",
+        "inuse_image_1": "shopify://shop_images/tending-charm-inuse-1.png",
+        "inuse_image_2": "shopify://shop_images/tending-charm-inuse-2.png",
+        "inuse_image_3": "shopify://shop_images/tending-charm-inuse-3.png",
+        "gallery_image": "shopify://shop_images/tending-charm-gallery.png"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

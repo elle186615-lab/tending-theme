@@ -1,0 +1,76 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "tending-studio-pdp",
+      "settings": {
+        "compare_heading": "Choose Your Way",
+        "difficulty": "3",
+        "glance_1_label": "WHAT IT IS",
+        "glance_1_text": "A transformable crochet coaster with a softly raised center and flexible flower stems.",
+        "glance_2_label": "WHAT IT DOES",
+        "glance_2_text": "It protects the table while changing shape as a cup presses down its raised center.",
+        "glance_3_label": "THE CREATIVE IDEA",
+        "glance_3_text": "A small meadow that responds to the simple act of setting down a cup.",
+        "glance_4_label": "WHY IT'S WORTH MAKING OR KEEPING",
+        "glance_4_text": "Useful enough for every day, with a playful detail that makes an ordinary drink feel considered.",
+        "glance_heading": "Project at a Glance",
+        "kit_fulfilment": "A physical project kit will be shipped. Digital tutorial access is included. The finished piece is not included.",
+        "kit_item_1": "Digital tutorial",
+        "kit_item_2": "Project materials selected for the design",
+        "kit_item_3": "Making guidance",
+        "kit_item_4": "Physical kit shipment",
+        "kit_kicker": "Make It",
+        "kit_name": "Kit + Tutorial",
+        "kit_product": "blue-garden-crochet-mat-digital-tutorial-1",
+        "kit_short": "Make the Blooming Meadow Coaster with the same complete digital tutorial, plus the project materials prepared for you.",
+        "making_time_beginner": "3–4 hours",
+        "making_time_experienced": "About 1.5 hours",
+        "newsletter_button": "Subscribe",
+        "newsletter_description": "Occasional tutorials, studio notes and new pieces—shared when there is something worth making.",
+        "newsletter_heading": "A new project, now and then.",
+        "newsletter_note": "No noise. Just considered notes from Tending.",
+        "piece_fulfilment": "One completed handmade piece will be shipped. No tutorial or material kit is included.",
+        "piece_item_1": "One completed handmade piece",
+        "piece_kicker": "Choose It Finished",
+        "piece_name": "Finished Piece",
+        "piece_product": "blooming-meadow-coaster-finished-piece",
+        "piece_short": "Receive one completed Blooming Meadow Coaster, handmade and ready to use. No tutorial or material kit is included.",
+        "project_category": "CROCHET PROJECT",
+        "project_intro": "A transformable crochet coaster that opens like a small meadow, then gathers its flowers softly around your cup.",
+        "story_title": "Inspired by a Meadow in Bloom.",
+        "story_cap_1_title": "A Meadow in Miniature",
+        "story_cap_1_text": "A textured green base and small white blossoms turn a familiar coaster into a tiny handmade landscape.",
+        "story_cap_2_title": "Shape, Texture and Contrast",
+        "story_cap_2_text": "Layered green stitches, raised floral stems and crisp white petals create depth within a soft, natural palette.",
+        "inuse_title": "Made for Slow, Everyday Moments.",
+        "inuse_cap_1_title": "With a Favorite Cup",
+        "inuse_cap_1_text": "Use it beneath tea, coffee or another favorite drink while adding a small handmade detail to the table.",
+        "inuse_cap_2_title": "On a Bedside Table",
+        "inuse_cap_2_text": "Bring soft color and texture to a quiet corner, shelf or bedside surface.",
+        "inuse_cap_3_title": "A Small Decorative Accent",
+        "inuse_cap_3_text": "Designed to be useful on its own and charming enough to remain on display between everyday uses.",
+        "project_name": "Blooming Meadow Coaster",
+        "related_heading": "More from the Studio",
+        "related_kicker": "Studio project",
+        "related_kit_product_1": "blue-garden-crochet-mat-kit-tutorial",
+        "related_name_1": "Blue Garden Crochet Mat",
+        "related_piece_product_1": "blue-garden-crochet-mat-finished-piece",
+        "related_tutorial_product_1": "blue-garden-crochet-mat-digital-tutorial",
+        "tutorial_product": "",
+        "tutorial_short": "Make the Blooming Meadow Coaster with a complete digital tutorial and source your own materials."
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

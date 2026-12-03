@@ -1,0 +1,28 @@
+{% comment %}
+  Tending Journal article — section wrapper for templates/article.journal.json.
+
+  All markup and styles live in snippets/tending-journal-article-content.liquid
+  (single source of truth) so the article router (templates/article.json ->
+  sections/tending-article-router.liquid) can render the exact same content for
+  the live store articles. The admin template dropdown only lists templates
+  from the PUBLISHED theme, so journal articles render through the router until
+  this theme is published; this template remains the spec'd one for that day.
+
+  Byline rule: article.metafields.custom.display_byline, else "Tending".
+  article.author is never rendered on the storefront.
+{% endcomment %}
+
+{% render 'tending-journal-article-content', settings: section.settings, from_section: true %}
+
+{% schema %}
+{
+  "name": "Tending journal article",
+  "settings": [
+    { "type": "checkbox", "id": "show_date", "label": "Show publish date", "default": true },
+    { "type": "checkbox", "id": "show_reading_time", "label": "Show reading time", "default": true },
+    { "type": "checkbox", "id": "show_image_disclaimer", "label": "Show image disclaimer", "default": true },
+    { "type": "range", "id": "hero_max_width", "label": "Hero image max width (desktop)", "min": 720, "max": 1440, "step": 20, "unit": "px", "default": 740 },
+    { "type": "range", "id": "body_max_width", "label": "Body text max width", "min": 640, "max": 960, "step": 20, "unit": "px", "default": 740 }
+  ]
+}
+{% endschema %}

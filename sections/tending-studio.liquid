@@ -1,0 +1,165 @@
+{% comment %}
+  Tending Studio (r61, r83) — section wrapper for templates/page.studio.json.
+
+  All markup and styles live in snippets/tending-studio-content.liquid
+  (single source of truth) so the page router (templates/page.json ->
+  sections/tending-page-router.liquid) can render the same content for the
+  live /pages/studio record. The admin template dropdown only lists
+  templates from the PUBLISHED theme, so the studio page renders through
+  the router until this theme is published; this template remains the
+  spec'd one for that day.
+
+  r83: this section now renders the hero only (top band). The old floating
+  three-ways belt and the projects settings are gone; product discovery
+  lives in the new Studio Collections section next to this one.
+{% endcomment %}
+
+{% render 'tending-studio-content', settings: section.settings, bands: 'top' %}
+
+{% stylesheet %}
+  /* Full styles live in snippets/tending-studio-content.liquid (single source
+     of truth — the router path renders that snippet without this section).
+     This empty rule exists only so theme check can resolve the section scope
+     for the snippet's classes. */
+  .tending-studio {}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Tending Studio",
+  "class": "tending-studio-section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Hero image"
+    },
+    {
+      "type": "text",
+      "id": "hero_kicker",
+      "label": "Hero kicker",
+      "default": "Tending Studio"
+    },
+    {
+      "type": "text",
+      "id": "hero_title",
+      "label": "Hero title",
+      "default": "Make something worth keeping."
+    },
+    {
+      "type": "textarea",
+      "id": "hero_description",
+      "label": "Hero description",
+      "default": "Patterns, thoughtfully prepared kits, finished pieces and personal creations—each offered where it makes the most sense."
+    },
+    {
+      "type": "header",
+      "content": "How Studio Works"
+    },
+    {
+      "type": "text",
+      "id": "how_title",
+      "label": "Section title",
+      "default": "How Studio Works"
+    },
+    {
+      "type": "text",
+      "id": "how_step1_title",
+      "label": "Step 1 title",
+      "default": "Choose a project"
+    },
+    {
+      "type": "textarea",
+      "id": "how_step1_desc",
+      "label": "Step 1 text",
+      "default": "Find a single design, a curated set or a complete collection."
+    },
+    {
+      "type": "text",
+      "id": "how_step2_title",
+      "label": "Step 2 title",
+      "default": "See what is available"
+    },
+    {
+      "type": "textarea",
+      "id": "how_step2_desc",
+      "label": "Step 2 text",
+      "default": "Each project offers only the formats that make sense for it."
+    },
+    {
+      "type": "text",
+      "id": "how_step3_title",
+      "label": "Step 3 title",
+      "default": "Make it or keep it"
+    },
+    {
+      "type": "textarea",
+      "id": "how_step3_desc",
+      "label": "Step 3 text",
+      "default": "Follow the pattern, begin with a prepared kit, or choose the finished work."
+    },
+    {
+      "type": "header",
+      "content": "Philosophy"
+    },
+    {
+      "type": "text",
+      "id": "philosophy_title",
+      "label": "Philosophy title",
+      "default": "Making changes the way we value things."
+    },
+    {
+      "type": "textarea",
+      "id": "philosophy_body",
+      "label": "Philosophy text",
+      "default": "When we understand the time, materials and judgment behind an object, we begin to see it differently. Tending Studio exists to bring that process a little closer—whether you make the piece yourself or choose one made with care."
+    },
+    {
+      "type": "url",
+      "id": "philosophy_link",
+      "label": "Article link",
+      "info": "Leave empty to link to the Hands Behind the Gift article."
+    },
+    {
+      "type": "text",
+      "id": "philosophy_link_label",
+      "label": "Article link label",
+      "default": "Read: The Hands Behind the Gift"
+    },
+    {
+      "type": "header",
+      "content": "Newsletter"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_heading",
+      "label": "Newsletter heading",
+      "default": "A new project, now and then."
+    },
+    {
+      "type": "textarea",
+      "id": "newsletter_description",
+      "label": "Newsletter text",
+      "default": "Occasional tutorials, studio notes and new pieces—shared when there is something worth making."
+    },
+    {
+      "type": "text",
+      "id": "newsletter_note",
+      "label": "Newsletter note",
+      "default": "No noise. Just considered notes from Tending."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Subscribe"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@theme"
+    }
+  ],
+  "max_blocks": 2
+}
+{% endschema %}

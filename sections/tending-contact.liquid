@@ -1,0 +1,62 @@
+{% comment %}
+  Tending Contact page — section wrapper for templates/page.contact.json.
+
+  All markup and styles live in snippets/tending-contact-content.liquid
+  (single source of truth) so the page router (templates/page.json ->
+  sections/tending-page-router.liquid) can render the exact same content for
+  the live store page. If the store has no Contact page record yet, create one
+  in admin with the Default page template (the admin template dropdown only
+  lists templates from the PUBLISHED theme); this template remains the spec'd
+  one for the day the theme is published.
+{% endcomment %}
+
+{% render 'tending-contact-content', settings: section.settings %}
+
+{% schema %}
+{
+  "name": "Tending contact page",
+  "tag": "section",
+  "class": "tending-contact-section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Hero eyebrow", "default": "Customer care" },
+    { "type": "text", "id": "title", "label": "Hero title", "default": "Contact Us" },
+    { "type": "textarea", "id": "intro", "label": "Hero body", "default": "We’re here to help with questions about your order, personalization or delivery. Send us a message and we’ll get back to you as soon as possible." },
+    { "type": "text", "id": "form_eyebrow", "label": "Form eyebrow", "default": "Send a message" },
+    { "type": "text", "id": "form_title", "label": "Form title", "default": "How can we help?" },
+    { "type": "textarea", "id": "form_note", "label": "Form note", "default": "Please include your order number if you’re contacting us about an existing order." },
+    { "type": "text", "id": "card_eyebrow", "label": "Card eyebrow", "default": "Before you write" },
+    { "type": "text", "id": "card_eyebrow_mobile", "label": "Card eyebrow (mobile)", "default": "Helpful details" },
+    { "type": "text", "id": "card_title", "label": "Card title", "default": "A few details help us assist you faster." },
+    { "type": "text", "id": "g1_title", "label": "Card group 1 title", "default": "Order questions" },
+    { "type": "textarea", "id": "g1_body", "label": "Card group 1 text", "default": "Please include your order number and the email address used at checkout." },
+    { "type": "text", "id": "g2_title", "label": "Card group 2 title", "default": "Personalization" },
+    { "type": "textarea", "id": "g2_body", "label": "Card group 2 text", "default": "Tell us which personalized detail your question relates to, such as embroidery, initial or birth month." },
+    { "type": "text", "id": "g3_title", "label": "Card group 3 title", "default": "Damaged, incorrect or missing items" },
+    { "type": "textarea", "id": "g3_body", "label": "Card group 3 text", "default": "Please describe the issue in your message. We may request clear photographs after we receive it." },
+    { "type": "text", "id": "quick_eyebrow", "label": "Quick links eyebrow", "default": "Looking for a quick answer?" },
+    {
+      "type": "page",
+      "id": "faq_page",
+      "label": "FAQ page",
+      "info": "Linked from the quick-answers block. If unset, the page falls back to /pages/faq."
+    },
+    {
+      "type": "page",
+      "id": "sr_page",
+      "label": "Shipping & Returns page",
+      "info": "Linked from the quick-answers block. If unset, the page falls back to /pages/shipping-returns."
+    },
+    { "type": "text", "id": "b1_title", "label": "Belt item 1 title", "default": "24-hour response" },
+    { "type": "textarea", "id": "b1_body", "label": "Belt item 1 text", "default": "We aim to respond within 24 hours." },
+    { "type": "text", "id": "b2_title", "label": "Belt item 2 title", "default": "Include your order number" },
+    { "type": "textarea", "id": "b2_body", "label": "Belt item 2 text", "default": "It helps us locate an existing order faster." },
+    { "type": "text", "id": "b3_title", "label": "Belt item 3 title", "default": "Quick answers" },
+    { "type": "textarea", "id": "b3_body", "label": "Belt item 3 text", "default": "Visit our FAQ or Shipping & Returns page for common questions." }
+  ],
+  "presets": [
+    {
+      "name": "Tending contact page"
+    }
+  ]
+}
+{% endschema %}

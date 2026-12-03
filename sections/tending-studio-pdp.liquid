@@ -1,0 +1,1822 @@
+{% comment %}
+  Tending Studio product page (r74) — shared Studio PDP component system.
+
+  One section serves both Studio project templates:
+    * templates/product.studio-blue-garden.json   (Blue Garden Crochet Mat)
+    * templates/product.studio-blooming-meadow.json (Blooming Meadow Coaster)
+  plus the guarded Studio instances inside templates/product.json.
+
+  Real backend model (read-only): each Way is its own Shopify product with a
+  single Default Title variant. The template settings carry the real product
+  picks (handles stored by the Theme Editor), and every price, variant id,
+  availability flag and media URL on this page is rendered from those Shopify
+  products at render time. Nothing about the catalogue is hardcoded here.
+
+  The Hero is the only place a Way can be selected AND the only place that
+  buys: native radio inputs named "id" carry the real variant ids inside the
+  single product form, and the page's one Add to Cart submits that form. An
+  order confirmation box inside the Hero mirrors Format / Price / Delivery /
+  Quantity / Availability from the selected radio. The comparison table
+  highlight and the mobile comparison tabs are the only other mirrors — and
+  they are read-only.
+
+  Choose Your Way is one component (r80): a read-only three-column
+  comparison under a page-width heading and an always-visible
+  dusty-rose details band inside one blush-light container with a
+  single outer boundary. One inner content area carries the columns
+  and the band with identical side padding, so the band's dusty block
+  matches the columns' left and right edges and the frame's blush
+  padding stays visible around the whole component. The selected
+  column meets the band directly — no bottom spacing, margin, gap or
+  rounding sits between them — so the chosen Way reads as flowing
+  straight into its details. The band shows the current option's
+  title, then (Digital Tutorial and Kit + Tutorial) the product-level
+  Estimated Making Time and Difficulty, or (Finished Piece) the fixed
+  Availability ("Ready to use") and Making Required ("No making
+  required") pair instead, then the way-level description. There is
+  no collapse interaction. The comparison only mirrors the Hero's
+  selected Way (full dusty column with white text) — it never selects
+  a Way itself, never touches the Hero selection and never triggers
+  Add to Cart; switching Ways moves the highlight and updates the
+  band's title, meta pair and description.
+
+  Page order (r73): hero gallery + purchase (with confirmation box) ->
+  Project at a Glance dusty belt -> Choose Your Way comparison + details
+  band -> The Design Story + Project in Use dual cards -> Related
+  Studio Projects -> Newsletter.
+
+  Removed in r72: the standalone Project Details module, the standalone
+  Project Gallery strip, the old three-card Choose Your Way, the repeated
+  three-image Project in Use strip and its big heading.
+  Removed in r73: the standalone What Is Included module (merged into View
+  details), the standalone Delivery Information bar and the Final Purchase
+  bar with its second Add to Cart (delivery and availability now live in
+  the Hero confirmation box; the Hero is the single purchase entry).
+  Unconfirmed detail fields (dimensions, materials, skill, time, etc.)
+  remain unrendered — they come back only when real data is confirmed.
+
+  r74: the hero gallery is shrunk and its thumbnail strip is always visible
+  (a single media still shows its one thumbnail, real media only — never
+  duplicated); the project intro is demoted to supporting copy; the order
+  confirmation box right-aligns its Price and Availability group; the
+  Glance belt gets more title line-height, a wider gap before its columns,
+  and larger light-pink headings and icons; Choose Your Way drops the left
+  title column and table lines for a title-on-top, full-width blush block
+  of three read-only columns with per-column View details buttons; and the
+  What's Included lists become icon + text pairs whose icon is chosen from
+  the item's own configured wording (same wording -> same icon).
+
+  r75: one shared editorial grid — a narrow left title column and a wide
+  right content column — now drives Project at a Glance, Project in Use
+  and The Design Story (identical column widths, gap, title treatment and
+  mobile stacking). The hero image column shrinks again (38fr/62fr), the
+  main media is capped at 388px and the intro drops to 13px so the full
+  sentence sits on one desktop line and the thumbnail row bottoms out at
+  the Add to Cart bottom. Choose Your Way drops its Availability rows for
+  all Ways (availability stays in the Hero confirmation box) and its
+  heading takes the Glance title size. The shared View details included
+  items become equal-width centered cells, and the icons grow slightly.
+  Project in Use becomes title + supporting sentence over two landscape
+  images; The Design Story becomes title + paragraph over one wide
+  landscape image. The story kicker field is retired.
+
+  r76: Project at a Glance vertically centers its title in the belt and
+  releases real column width (tighter title gap, slimmer cell padding), so
+  the four columns run wider with shorter text lines and a lower belt.
+  Choose Your Way's six per-column and per-panel View details buttons
+  become ONE full-width trigger centered under the whole module; it opens
+  the shared region for the Hero's selected Way, follows selection changes
+  while open, and the expanded region is one centered reading path
+  (centered eyebrow, Way name, What Is Included cells and Delivery).
+  Project in Use and The Design Story drop the editorial grid entirely and
+  are replaced by the Gifts page's dual-card system: two equal pink cards,
+  The Design Story (two images, fixed captions) left, Project in Use
+  (three images, fixed captions) right, all five images sharing one media
+  height variable with object-fit cover, equal card heights via grid
+  stretch, stacked on mobile exactly like Gifts. story_heading,
+  story_copy and in_use_copy retire; story_image renames to story_image_1
+  with new story_image_2 and in_use_image_3 fields.
+
+  r77: the shared View details region now starts expanded on every Studio
+  product page (chevron up, the selected Way's content rendered) and stays
+  open while the Hero selection changes; the trigger still collapses and
+  re-expands it. The dual cards switch from blush-surface to the same
+  blush-light the View details panel uses, so all three large panels share
+  one pink. The thumbnail strip gains the main image's horizontal
+  centering (388px cap + auto margins) so the first thumbnail starts
+  exactly on the main's left edge on every viewport. The Design Story and
+  Project in Use titles and captions become per-product section settings
+  (story_title, story_cap_1/2_title/text, inuse_title,
+  inuse_cap_1/2/3_title/text) whose defaults carry Blue Garden's copy;
+  Blooming Meadow overrides them in its template JSON.
+
+  r78: Choose Your Way and the details area merge into one component — a
+  single blush-light container whose top holds the three comparison
+  columns (or the mobile tabs + panel) and whose bottom, directly
+  beneath with no gap, is an always-visible dusty-rose details band:
+  current option title, Estimated Making Time, Difficulty, Description.
+  The collapse interaction is deleted entirely (View details trigger,
+  chevron, Viewing details kicker, expand/collapse state and logic, the
+  per-Way Included/Delivery panels; the now-unused What Is Included
+  heading setting retires with them). Long descriptions leave the
+  comparison columns and the mobile panels and live only in the details
+  band. Making time and difficulty are product-level section settings
+  (making_time_beginner, making_time_experienced, difficulty 1–5) shown
+  as one side-by-side cell pair with an accessible star rating; every
+  Way of a product shares them, Finished Piece included. The band's
+  title and description follow the Hero's selected Way while time and
+  difficulty never change with the selection. Blue Garden's values are
+  the schema defaults; Blooming Meadow overrides them, and carries its
+  three way descriptions, in its template JSON.
+
+  r79: the comparison columns sit flush against the details band — the
+  cards' container drops its bottom padding and stretches every column
+  to its bottom edge, so the selected dusty column and the dusty band
+  touch directly with no margin, gap, spacing or rounding between them
+  (the wrapper clips with overflow: hidden, and switching Ways keeps
+  the connection). The details band becomes way-aware: Digital
+  Tutorial and Kit + Tutorial keep the product-level Estimated Making
+  Time and Difficulty (star rating with accessible label), while
+  Finished Piece swaps them for the fixed Availability ("Ready to
+  use") and Making Required ("No making required") pair and never
+  inherits the hours or stars; the band's description is unchanged.
+  The Design Story / Project in Use dual cards move from 50:50 to
+  40:60 on desktop (minmax(0, 2fr) / minmax(0, 3fr)) so the
+  three-column side gets per-unit width comparable to the two-column
+  side; mobile stacking is unchanged.
+
+  r80: the details band stops bleeding into the blush frame's side
+  padding — the columns and the band now share one inner content area
+  with identical side padding, so the band's left/right edges align
+  exactly with the first and third columns while the frame's blush
+  padding stays visible around the whole component; the vertical
+  connection is untouched. The duo media leave their fixed
+  landscape-height rule and become identical 1:1 squares
+  (aspect-ratio: 1/1, width: 100%, height: auto, object-fit: cover),
+  so the 40:60 split changes only horizontal proportions, card
+  heights are content-driven again with the shorter card naturally
+  matching the taller one, and the page's vertical footprint shrinks
+  back; mobile keeps its previous responsive media heights instead of
+  full-width squares.
+
+  r80b: the five duo squares now align — the two cards span one shared
+  head/media/captions row structure (subgrid, desktop only), so the
+  five squares sit on a single top line and their captions on a single
+  line even when one card's title wraps; the three-column card's side
+  padding is tuned so its three units measure exactly like the
+  two-column card's two units (no fixed heights anywhere). Mobile
+  stacking is untouched.
+
+  r80c: the Choose Your Way row labels (Price, What's included,
+  Delivery in the columns and the mobile panel) and the details-band
+  labels (Estimated Making Time, Difficulty, Availability, Making
+  Required) step one size up, 0.6875rem -> 0.75rem, so the small
+  uppercase labels sit closer to the body text. r80d: one more step,
+  0.75rem -> 0.8125rem, at Elle's request.
+
+  r81: the third Studio project arrives — Christmas Bear Crochet
+  Coasters. The making-time cell gains an optional scope note
+  (making_time_note, hidden when blank) between the label and the two
+  time lines; every existing project renders exactly as before.
+
+  r82: the fourth project — Christmas Crochet Decorations — ships with
+  two ways only (Kit + Tutorial, Finished Piece; the existing
+  ways_count layout already fills two columns). Two per-project
+  opt-outs land for projects whose values are not confirmed yet: the
+  making-time cell renders only when a time is set (beginner or
+  experienced), and the difficulty cell only when difficulty is set —
+  projects with blank values simply drop the cells, while every
+  existing project keeps its values and renders exactly as before.
+  The Finished Piece availability line becomes per-project copy via
+  the new piece_availability setting (default "Ready to use", so
+  existing projects are unchanged).
+
+  Colors: only tokens already defined in layout/theme.liquid plus the exact
+  literals used by existing Tending sections. No new colors.
+{% endcomment %}
+
+{%- liquid
+  # r68b guard: render only when the current product is one of this section's
+  # configured Way products — the same product.id comparison the page itself
+  # uses to pick the default Way. Studio instances also live in
+  # templates/product.json (default product template), so each one must take
+  # exactly its own project's products and stay silent everywhere else.
+  assign pdp_is_project_page = false
+  if section.settings.tutorial_product != blank and product.id == section.settings.tutorial_product.id
+    assign pdp_is_project_page = true
+  elsif section.settings.kit_product != blank and product.id == section.settings.kit_product.id
+    assign pdp_is_project_page = true
+  elsif section.settings.piece_product != blank and product.id == section.settings.piece_product.id
+    assign pdp_is_project_page = true
+  endif
+-%}
+{% if pdp_is_project_page %}
+{%- liquid
+  assign s = section.settings
+  assign pdp_root_id = 'tending-pdp-' | append: section.id
+  assign pdp_form_id = 'tending-pdp-form-' | append: section.id
+
+  assign pdp_category = s.project_category | default: 'Crochet project'
+  assign pdp_name = s.project_name | default: product.title
+  assign pdp_intro = s.project_intro
+
+  assign tutorial_p = s.tutorial_product
+  assign kit_p = s.kit_product
+  assign piece_p = s.piece_product
+
+  assign ways_count = 0
+  if tutorial_p != blank
+    assign ways_count = ways_count | plus: 1
+  endif
+  if kit_p != blank
+    assign ways_count = ways_count | plus: 1
+  endif
+  if piece_p != blank
+    assign ways_count = ways_count | plus: 1
+  endif
+
+  # default Way: the URL's own product when it is one of the configured ways,
+  # otherwise the first available way in tutorial -> kit -> piece order
+  assign selected_way = blank
+  if product.id == tutorial_p.id
+    assign selected_way = 'tutorial'
+  elsif product.id == kit_p.id
+    assign selected_way = 'kit'
+  elsif product.id == piece_p.id
+    assign selected_way = 'piece'
+  endif
+  if selected_way == blank
+    if tutorial_p != blank and tutorial_p.available
+      assign selected_way = 'tutorial'
+    elsif kit_p != blank and kit_p.available
+      assign selected_way = 'kit'
+    elsif piece_p != blank and piece_p.available
+      assign selected_way = 'piece'
+    elsif tutorial_p != blank
+      assign selected_way = 'tutorial'
+    elsif kit_p != blank
+      assign selected_way = 'kit'
+    elsif piece_p != blank
+      assign selected_way = 'piece'
+    endif
+  endif
+
+  assign tutorial_v = blank
+  assign kit_v = blank
+  assign piece_v = blank
+  assign tutorial_name = s.tutorial_name | default: 'Digital Tutorial'
+  assign kit_name = s.kit_name | default: 'Kit + Tutorial'
+  assign piece_name = s.piece_name | default: 'Finished Piece'
+  assign tutorial_kicker = s.tutorial_kicker | default: 'Learn It'
+  assign kit_kicker = s.kit_kicker | default: 'Make It'
+  assign piece_kicker = s.piece_kicker | default: 'Choose It Finished'
+  assign tutorial_short = s.tutorial_short
+  assign kit_short = s.kit_short
+  assign piece_short = s.piece_short
+  assign tutorial_fulfilment = s.tutorial_fulfilment
+  assign kit_fulfilment = s.kit_fulfilment
+  assign piece_fulfilment = s.piece_fulfilment
+  if tutorial_p != blank
+    assign tutorial_v = tutorial_p.selected_or_first_available_variant
+  endif
+  if kit_p != blank
+    assign kit_v = kit_p.selected_or_first_available_variant
+  endif
+  if piece_p != blank
+    assign piece_v = piece_p.selected_or_first_available_variant
+  endif
+
+  # hero media = the default Way's real product media (first image)
+  assign hero_media = product.featured_media
+  if hero_media == blank and product.media != blank
+    assign hero_media = product.media[0]
+  endif
+  assign hero_alt = hero_media.alt | default: pdp_name
+  if selected_way == 'tutorial' and tutorial_p != blank
+    assign hero_media = tutorial_p.featured_media
+    if hero_media == blank and tutorial_p.media != blank
+      assign hero_media = tutorial_p.media[0]
+    endif
+    assign hero_alt = hero_media.alt | default: tutorial_name
+  elsif selected_way == 'kit' and kit_p != blank
+    assign hero_media = kit_p.featured_media
+    if hero_media == blank and kit_p.media != blank
+      assign hero_media = kit_p.media[0]
+    endif
+    assign hero_alt = hero_media.alt | default: kit_name
+  elsif selected_way == 'piece' and piece_p != blank
+    assign hero_media = piece_p.featured_media
+    if hero_media == blank and piece_p.media != blank
+      assign hero_media = piece_p.media[0]
+    endif
+    assign hero_alt = hero_media.alt | default: piece_name
+  endif
+
+  # related projects: up to three real slots (related_*_1..3), each computed
+  # at render time from its own configured Way products — no hardcoded
+  # related product, and unconfigured slots render nothing
+  assign rel_has_any = false
+  for i in (1..3)
+    assign rel_slot_tut = 'related_tutorial_product_' | append: i
+    assign rel_slot_kit = 'related_kit_product_' | append: i
+    assign rel_slot_piece = 'related_piece_product_' | append: i
+    if s[rel_slot_tut] != blank or s[rel_slot_kit] != blank or s[rel_slot_piece] != blank
+      assign rel_has_any = true
+    endif
+  endfor
+
+  # delivery title/note: split the confirmed fulfilment copy at its first
+  # sentence — no new wording is introduced, only the existing text laid out
+  assign tutorial_delivery_title = tutorial_fulfilment
+  assign tutorial_delivery_note = blank
+  assign kit_delivery_title = kit_fulfilment
+  assign kit_delivery_note = blank
+  assign piece_delivery_title = piece_fulfilment
+  assign piece_delivery_note = blank
+  if tutorial_fulfilment != blank
+    assign tutorial_delivery_parts = tutorial_fulfilment | split: '. '
+    if tutorial_delivery_parts.size > 1
+      assign tutorial_delivery_title = tutorial_delivery_parts[0] | append: '.'
+      assign tutorial_delivery_note = tutorial_delivery_parts | slice: 1, 99 | join: '. '
+    endif
+  endif
+  if kit_fulfilment != blank
+    assign kit_delivery_parts = kit_fulfilment | split: '. '
+    if kit_delivery_parts.size > 1
+      assign kit_delivery_title = kit_delivery_parts[0] | append: '.'
+      assign kit_delivery_note = kit_delivery_parts | slice: 1, 99 | join: '. '
+    endif
+  endif
+  if piece_fulfilment != blank
+    assign piece_delivery_parts = piece_fulfilment | split: '. '
+    if piece_delivery_parts.size > 1
+      assign piece_delivery_title = piece_delivery_parts[0] | append: '.'
+      assign piece_delivery_note = piece_delivery_parts | slice: 1, 99 | join: '. '
+    endif
+  endif
+
+  # comparison Description cell: the configured short summary first (the
+  # project's content lives in the data layer), the way product's own
+  # description only when the summary is unconfigured
+  assign tutorial_desc_cell = tutorial_short
+  if tutorial_desc_cell == blank and tutorial_p != blank and tutorial_p.description != blank
+    assign tutorial_desc_cell = tutorial_p.description | strip_html | strip
+  endif
+  assign kit_desc_cell = kit_short
+  if kit_desc_cell == blank and kit_p != blank and kit_p.description != blank
+    assign kit_desc_cell = kit_p.description | strip_html | strip
+  endif
+  assign piece_desc_cell = piece_short
+  if piece_desc_cell == blank and piece_p != blank and piece_p.description != blank
+    assign piece_desc_cell = piece_p.description | strip_html | strip
+  endif
+
+  # making time and difficulty are product-level settings shared by Digital
+  # Tutorial and Kit + Tutorial; Finished Piece shows the fixed Availability
+  # / Making Required pair instead and never inherits them (r79)
+  assign making_time_beginner = s.making_time_beginner
+  assign making_time_experienced = s.making_time_experienced
+  # optional scope note between the making-time label and the two time
+  # lines (r81); blank on projects that do not need it, and hidden then
+  assign making_time_note = s.making_time_note
+  assign difficulty_n = s.difficulty | plus: 0
+  if difficulty_n < 1 or difficulty_n > 5
+    assign difficulty_n = 2
+  endif
+-%}
+
+{%- capture pdp_icon_file -%}
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4"/><path d="M9.5 12h5M9.5 15.5h5"/></svg>
+{%- endcapture -%}
+{%- capture pdp_icon_tablet -%}
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M10 17h4"/></svg>
+{%- endcapture -%}
+{%- capture pdp_icon_tools -%}
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9l-3.8 3.8z"/></svg>
+{%- endcapture -%}
+{%- capture pdp_icon_yarn -%}
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v2.4M7.2 7.2c.6-1.3 1.5-2.2 2.8-2.8M16.8 7.2c-.6-1.3-1.5-2.2-2.8-2.8M7.5 12.6c1.4 1 2.9 1.5 4.5 1.5s3.1-.5 4.5-1.5"/></svg>
+{%- endcapture -%}
+{%- capture pdp_icon_package -%}
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8.5L12 4.5l7.5 4v7l-7.5 4-7.5-4z"/><path d="M4.5 8.5l7.5 4 7.5-4"/><path d="M12 12.5v7"/></svg>
+{%- endcapture -%}
+{%- capture pdp_icon_bloom -%}
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v3.4M12 17.8v3.4M2.8 12h3.4M17.8 12h3.4M5.5 5.5l2.4 2.4M16.1 16.1l2.4 2.4M18.5 5.5l-2.4 2.4M7.9 16.1l-2.4 2.4"/></svg>
+{%- endcapture -%}
+{%- capture pdp_icon_cup -%}
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 15.5h17"/><path d="M9 15.5V9.8h6v5.7"/><path d="M15 10.8h1.8a1.8 1.8 0 0 1 0 3.6H15"/></svg>
+{%- endcapture -%}
+{%- capture pdp_icon_sparkle -%}
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.7 5.1 5.3 1.7-5.3 1.7L12 17l-1.7-5-5.3-1.7 5.3-1.7z"/></svg>
+{%- endcapture -%}
+{%- capture pdp_icon_heart -%}
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.3C7 16.6 4.5 13.8 4.5 10.9a3.9 3.9 0 0 1 7.5-1.3 3.9 3.9 0 0 1 7.5 1.3c0 2.9-2.5 5.7-7.5 9.4z"/></svg>
+{%- endcapture -%}
+{%- capture pdp_icon_arrow_left -%}
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5L8 12l6.5 7"/></svg>
+{%- endcapture -%}
+{%- capture pdp_icon_arrow_right -%}
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5l6.5 7-6.5 7"/></svg>
+{%- endcapture -%}
+
+{%- comment %} What's Included item lists: one capture per Way, emitted in the
+compare columns and the mobile compare panels. Each item's icon is chosen
+from its own configured wording — the same wording always gets the same
+icon, whichever Way it appears in, and unrecognised wording falls back to
+the bloom mark. {%- endcomment -%}
+{%- capture pdp_included_tutorial -%}
+  {%- for i in (1..4) -%}
+    {%- assign pdp_item_key = 'tutorial_item_' | append: i -%}
+    {%- assign pdp_item = s[pdp_item_key] -%}
+    {%- if pdp_item != blank -%}
+      {%- if pdp_item contains 'Downloadable' or pdp_item contains 'files' -%}
+        {%- assign pdp_item_icon = 'file' -%}
+      {%- elsif pdp_item contains 'guide' or pdp_item contains 'guidance' or pdp_item contains 'tools' -%}
+        {%- assign pdp_item_icon = 'tools' -%}
+      {%- elsif pdp_item contains 'materials' -%}
+        {%- assign pdp_item_icon = 'yarn' -%}
+      {%- elsif pdp_item contains 'shipment' or pdp_item contains 'delivery' -%}
+        {%- assign pdp_item_icon = 'package' -%}
+      {%- elsif pdp_item contains 'tutorial' -%}
+        {%- assign pdp_item_icon = 'tablet' -%}
+      {%- else -%}
+        {%- assign pdp_item_icon = 'flower' -%}
+      {%- endif -%}
+      <li>{%- if pdp_item_icon == 'file' -%}{{ pdp_icon_file }}{%- elsif pdp_item_icon == 'tools' -%}{{ pdp_icon_tools }}{%- elsif pdp_item_icon == 'yarn' -%}{{ pdp_icon_yarn }}{%- elsif pdp_item_icon == 'package' -%}{{ pdp_icon_package }}{%- elsif pdp_item_icon == 'tablet' -%}{{ pdp_icon_tablet }}{%- else -%}{{ pdp_icon_bloom }}{%- endif -%}<span>{{ pdp_item }}</span></li>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- capture pdp_included_kit -%}
+  {%- for i in (1..5) -%}
+    {%- assign pdp_item_key = 'kit_item_' | append: i -%}
+    {%- assign pdp_item = s[pdp_item_key] -%}
+    {%- if pdp_item != blank -%}
+      {%- if pdp_item contains 'Downloadable' or pdp_item contains 'files' -%}
+        {%- assign pdp_item_icon = 'file' -%}
+      {%- elsif pdp_item contains 'guide' or pdp_item contains 'guidance' or pdp_item contains 'tools' -%}
+        {%- assign pdp_item_icon = 'tools' -%}
+      {%- elsif pdp_item contains 'materials' -%}
+        {%- assign pdp_item_icon = 'yarn' -%}
+      {%- elsif pdp_item contains 'shipment' or pdp_item contains 'delivery' -%}
+        {%- assign pdp_item_icon = 'package' -%}
+      {%- elsif pdp_item contains 'tutorial' -%}
+        {%- assign pdp_item_icon = 'tablet' -%}
+      {%- else -%}
+        {%- assign pdp_item_icon = 'flower' -%}
+      {%- endif -%}
+      <li>{%- if pdp_item_icon == 'file' -%}{{ pdp_icon_file }}{%- elsif pdp_item_icon == 'tools' -%}{{ pdp_icon_tools }}{%- elsif pdp_item_icon == 'yarn' -%}{{ pdp_icon_yarn }}{%- elsif pdp_item_icon == 'package' -%}{{ pdp_icon_package }}{%- elsif pdp_item_icon == 'tablet' -%}{{ pdp_icon_tablet }}{%- else -%}{{ pdp_icon_bloom }}{%- endif -%}<span>{{ pdp_item }}</span></li>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- capture pdp_included_piece -%}
+  {%- for i in (1..2) -%}
+    {%- assign pdp_item_key = 'piece_item_' | append: i -%}
+    {%- assign pdp_item = s[pdp_item_key] -%}
+    {%- if pdp_item != blank -%}
+      {%- if pdp_item contains 'Downloadable' or pdp_item contains 'files' -%}
+        {%- assign pdp_item_icon = 'file' -%}
+      {%- elsif pdp_item contains 'guide' or pdp_item contains 'guidance' or pdp_item contains 'tools' -%}
+        {%- assign pdp_item_icon = 'tools' -%}
+      {%- elsif pdp_item contains 'materials' -%}
+        {%- assign pdp_item_icon = 'yarn' -%}
+      {%- elsif pdp_item contains 'shipment' or pdp_item contains 'delivery' -%}
+        {%- assign pdp_item_icon = 'package' -%}
+      {%- elsif pdp_item contains 'tutorial' -%}
+        {%- assign pdp_item_icon = 'tablet' -%}
+      {%- else -%}
+        {%- assign pdp_item_icon = 'flower' -%}
+      {%- endif -%}
+      <li>{%- if pdp_item_icon == 'file' -%}{{ pdp_icon_file }}{%- elsif pdp_item_icon == 'tools' -%}{{ pdp_icon_tools }}{%- elsif pdp_item_icon == 'yarn' -%}{{ pdp_icon_yarn }}{%- elsif pdp_item_icon == 'package' -%}{{ pdp_icon_package }}{%- elsif pdp_item_icon == 'tablet' -%}{{ pdp_icon_tablet }}{%- else -%}{{ pdp_icon_bloom }}{%- endif -%}<span>{{ pdp_item }}</span></li>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+<div id="{{ pdp_root_id }}" class="tending-pdp" data-project="{{ pdp_name | escape }}">
+  <style>
+    @font-face { font-family: 'Tending Serif'; font-style: italic; font-weight: 500; font-display: swap; size-adjust: 128%; src: url('{{ 'cormorant-garamond-italic.woff2' | asset_url }}') format('woff2'); }
+    @font-face { font-family: 'Tending Serif'; font-style: italic; font-weight: 600; font-display: swap; size-adjust: 128%; src: url('{{ 'cormorant-garamond-italic.woff2' | asset_url }}') format('woff2'); }
+    @font-face { font-family: 'Tending Serif'; font-style: normal; font-weight: 500; font-display: swap; size-adjust: 128%; src: url('{{ 'cormorant-garamond-regular.woff2' | asset_url }}') format('woff2'); }
+    @font-face { font-family: 'Tending Serif'; font-style: normal; font-weight: 600; font-display: swap; size-adjust: 128%; src: url('{{ 'cormorant-garamond-regular.woff2' | asset_url }}') format('woff2'); }
+  </style>
+
+  {% comment %} ---- 1. hero: real product-media gallery left, purchase panel right; the only Way selector ---- {% endcomment %}
+  <section class="tending-pdp__hero" aria-label="Project gallery and purchase options">
+    <div class="tending-pdp__container">
+      {% form 'product', product, id: pdp_form_id, class: 'tending-pdp__form', novalidate: 'novalidate' %}
+        <div class="tending-pdp__gallery-col">
+          <figure class="tending-pdp__main">
+            {% if hero_media != blank %}
+              <img
+                class="tending-pdp__main-img"
+                src="{{ hero_media | image_url: width: 1400 }}"
+                alt="{{ hero_alt | escape }}"
+                width="{{ hero_media.width | default: 1200 }}"
+                height="{{ hero_media.height | default: 900 }}"
+                loading="eager"
+                decoding="async"
+              >
+            {% else %}
+              <div class="tending-pdp__placeholder" role="img" aria-label="Product image placeholder"><span>Project image</span></div>
+            {% endif %}
+          </figure>
+
+          <div class="tending-pdp__thumbs" role="group" aria-label="Product images">
+            {% if tutorial_p != blank %}
+              {%- for media in tutorial_p.media -%}
+                <button type="button" class="tending-pdp__thumb" data-gallery-set="tutorial"
+                  data-src="{{ media | image_url: width: 1400 }}"
+                  data-alt="{{ media.alt | default: tutorial_name | escape }}">
+                  <img src="{{ media | image_url: width: 160 }}" alt="{{ media.alt | default: tutorial_name | escape }}" width="{{ media.width | default: 80 }}" height="{{ media.height | default: 60 }}" loading="lazy" decoding="async">
+                </button>
+              {%- endfor -%}
+            {% endif %}
+            {% if kit_p != blank %}
+              {%- for media in kit_p.media -%}
+                <button type="button" class="tending-pdp__thumb" data-gallery-set="kit"
+                  data-src="{{ media | image_url: width: 1400 }}"
+                  data-alt="{{ media.alt | default: kit_name | escape }}">
+                  <img src="{{ media | image_url: width: 160 }}" alt="{{ media.alt | default: kit_name | escape }}" width="{{ media.width | default: 80 }}" height="{{ media.height | default: 60 }}" loading="lazy" decoding="async">
+                </button>
+              {%- endfor -%}
+            {% endif %}
+            {% if piece_p != blank %}
+              {%- for media in piece_p.media -%}
+                <button type="button" class="tending-pdp__thumb" data-gallery-set="piece"
+                  data-src="{{ media | image_url: width: 1400 }}"
+                  data-alt="{{ media.alt | default: piece_name | escape }}">
+                  <img src="{{ media | image_url: width: 160 }}" alt="{{ media.alt | default: piece_name | escape }}" width="{{ media.width | default: 80 }}" height="{{ media.height | default: 60 }}" loading="lazy" decoding="async">
+                </button>
+              {%- endfor -%}
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="tending-pdp__info-col">
+          {% if pdp_category != blank %}
+            <p class="tending-pdp__kicker">{{ pdp_category }}</p>
+          {% endif %}
+          <h1 class="tending-pdp__title">{{ pdp_name }}</h1>
+          {% if pdp_intro != blank %}
+            <p class="tending-pdp__intro">{{ pdp_intro }}</p>
+          {% endif %}
+
+          <fieldset class="tending-pdp__ways">
+            <legend>Choose your way</legend>
+            <div class="tending-pdp__way-list">
+              {% if tutorial_p != blank %}
+                <label class="tending-pdp__way-opt">
+                  <input
+                    type="radio"
+                    name="id"
+                    value="{{ tutorial_v.id }}"
+                    data-way="tutorial"
+                    data-price="{{ tutorial_v.price | money }}"
+                    data-available="{{ tutorial_v.available }}"
+                    data-format="{{ tutorial_name | escape }}"
+                    data-desc="{{ tutorial_desc_cell | escape }}"
+                    data-delivery-title="{{ tutorial_delivery_title | escape }}"
+                    data-media-src="{{ tutorial_p.featured_media | image_url: width: 1400 }}"
+                    data-media-alt="{{ tutorial_p.featured_media.alt | default: tutorial_name | escape }}"
+                    {% unless tutorial_v.available %}disabled{% endunless %}
+                    {% if selected_way == 'tutorial' %}checked{% endif %}
+                  >
+                  <span class="tending-pdp__way-opt-inner">
+                    <span class="tending-pdp__way-kicker">{{ tutorial_kicker }}</span>
+                    <span class="tending-pdp__way-name">{{ tutorial_name }}</span>
+                    <span class="tending-pdp__way-price">{{ tutorial_v.price | money }}</span>
+                    {% unless tutorial_v.available %}
+                      <span class="tending-pdp__way-soldout">Sold out</span>
+                    {% endunless %}
+                  </span>
+                </label>
+              {% endif %}
+
+              {% if kit_p != blank %}
+                <label class="tending-pdp__way-opt">
+                  <input
+                    type="radio"
+                    name="id"
+                    value="{{ kit_v.id }}"
+                    data-way="kit"
+                    data-price="{{ kit_v.price | money }}"
+                    data-available="{{ kit_v.available }}"
+                    data-format="{{ kit_name | escape }}"
+                    data-desc="{{ kit_desc_cell | escape }}"
+                    data-delivery-title="{{ kit_delivery_title | escape }}"
+                    data-media-src="{{ kit_p.featured_media | image_url: width: 1400 }}"
+                    data-media-alt="{{ kit_p.featured_media.alt | default: kit_name | escape }}"
+                    {% unless kit_v.available %}disabled{% endunless %}
+                    {% if selected_way == 'kit' %}checked{% endif %}
+                  >
+                  <span class="tending-pdp__way-opt-inner">
+                    <span class="tending-pdp__way-kicker">{{ kit_kicker }}</span>
+                    <span class="tending-pdp__way-name">{{ kit_name }}</span>
+                    <span class="tending-pdp__way-price">{{ kit_v.price | money }}</span>
+                    {% unless kit_v.available %}
+                      <span class="tending-pdp__way-soldout">Sold out</span>
+                    {% endunless %}
+                  </span>
+                </label>
+              {% endif %}
+
+              {% if piece_p != blank %}
+                <label class="tending-pdp__way-opt">
+                  <input
+                    type="radio"
+                    name="id"
+                    value="{{ piece_v.id }}"
+                    data-way="piece"
+                    data-price="{{ piece_v.price | money }}"
+                    data-available="{{ piece_v.available }}"
+                    data-format="{{ piece_name | escape }}"
+                    data-desc="{{ piece_desc_cell | escape }}"
+                    data-delivery-title="{{ piece_delivery_title | escape }}"
+                    data-media-src="{{ piece_p.featured_media | image_url: width: 1400 }}"
+                    data-media-alt="{{ piece_p.featured_media.alt | default: piece_name | escape }}"
+                    {% unless piece_v.available %}disabled{% endunless %}
+                    {% if selected_way == 'piece' %}checked{% endif %}
+                  >
+                  <span class="tending-pdp__way-opt-inner">
+                    <span class="tending-pdp__way-kicker">{{ piece_kicker }}</span>
+                    <span class="tending-pdp__way-name">{{ piece_name }}</span>
+                    <span class="tending-pdp__way-price">{{ piece_v.price | money }}</span>
+                    {% unless piece_v.available %}
+                      <span class="tending-pdp__way-soldout">Sold out</span>
+                    {% endunless %}
+                  </span>
+                </label>
+              {% endif %}
+            </div>
+          </fieldset>
+
+          {% comment %} order confirmation box: one compact mirror of the selected
+          Way's Format / Price / Delivery / Availability + Quantity; the page's
+          single Add to Cart sits directly below it inside the same form {% endcomment %}
+          <div class="tending-pdp__confirm" aria-label="Order confirmation">
+            <div class="tending-pdp__confirm-grid">
+              <div class="tending-pdp__confirm-cell">
+                <p class="tending-pdp__confirm-label">Format</p>
+                <p class="tending-pdp__confirm-value" data-format-name>
+                  {% if selected_way == 'tutorial' %}{{ tutorial_name }}
+                  {% elsif selected_way == 'kit' %}{{ kit_name }}
+                  {% elsif selected_way == 'piece' %}{{ piece_name }}{% endif %}
+                </p>
+              </div>
+              <div class="tending-pdp__confirm-cell tending-pdp__confirm-cell--right">
+                <p class="tending-pdp__confirm-label">Price</p>
+                <p class="tending-pdp__confirm-value tending-pdp__confirm-price" data-current-price aria-live="polite">
+                  {% if selected_way == 'tutorial' and tutorial_v != blank %}{{ tutorial_v.price | money }}
+                  {% elsif selected_way == 'kit' and kit_v != blank %}{{ kit_v.price | money }}
+                  {% elsif selected_way == 'piece' and piece_v != blank %}{{ piece_v.price | money }}
+                  {% else %}{{ product.price | money }}{% endif %}
+                </p>
+              </div>
+              <div class="tending-pdp__confirm-cell">
+                <p class="tending-pdp__confirm-label">Delivery</p>
+                <p class="tending-pdp__confirm-value" data-hero-delivery>
+                  {% if selected_way == 'tutorial' %}{{ tutorial_delivery_title }}
+                  {% elsif selected_way == 'kit' %}{{ kit_delivery_title }}
+                  {% elsif selected_way == 'piece' %}{{ piece_delivery_title }}{% endif %}
+                </p>
+              </div>
+              <div class="tending-pdp__confirm-cell tending-pdp__confirm-cell--right">
+                <p class="tending-pdp__confirm-label">Availability</p>
+                <p class="tending-pdp__confirm-value" data-confirm-avail>
+                  {% if selected_way == 'tutorial' and tutorial_v != blank %}
+                    {% if tutorial_v.available %}<span class="tending-pdp__compare-dot" aria-hidden="true"></span>In stock{% else %}Sold out{% endif %}
+                  {% elsif selected_way == 'kit' and kit_v != blank %}
+                    {% if kit_v.available %}<span class="tending-pdp__compare-dot" aria-hidden="true"></span>In stock{% else %}Sold out{% endif %}
+                  {% elsif selected_way == 'piece' and piece_v != blank %}
+                    {% if piece_v.available %}<span class="tending-pdp__compare-dot" aria-hidden="true"></span>In stock{% else %}Sold out{% endif %}
+                  {% else %}In stock{% endif %}
+                </p>
+              </div>
+            </div>
+            <div class="tending-pdp__qty-row">
+              <label class="tending-pdp__field-label" for="tending-pdp-qty-{{ section.id }}">Quantity</label>
+              <div class="tending-pdp__qty">
+                <button type="button" data-qty="-1" aria-label="Decrease quantity">&#8722;</button>
+                <input type="number" id="tending-pdp-qty-{{ section.id }}" name="quantity" value="1" min="1" inputmode="numeric" aria-label="Quantity">
+                <button type="button" data-qty="1" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="tending-pdp__atc" data-atc>Add to cart</button>
+          <div class="tending-pdp__form-errors">
+            {{ form.errors | default_errors }}
+          </div>
+        </div>
+      {% endform %}
+    </div>
+  </section>
+
+  {% comment %} ---- 2. Project at a Glance: one compact dusty-rose information belt ---- {% endcomment %}
+  <section class="tending-pdp__glance" aria-labelledby="tending-pdp-glance-title-{{ section.id }}">
+    <div class="tending-pdp__container">
+      <div class="tending-pdp__glance-belt tending-pdp__editorial">
+        <div class="tending-pdp__editorial-title-col">
+          <h2 class="tending-pdp__editorial-title" id="tending-pdp-glance-title-{{ section.id }}">{{ s.glance_heading | default: 'Project at a Glance' }}</h2>
+        </div>
+        <dl class="tending-pdp__glance-items">
+          {% if s.glance_1_text != blank %}
+            <div class="tending-pdp__glance-cell">
+              <dt><span class="tending-pdp__glance-icon">{{ pdp_icon_bloom }}</span>{{ s.glance_1_label | default: 'What it is' }}</dt>
+              <dd>{{ s.glance_1_text }}</dd>
+            </div>
+          {% endif %}
+          {% if s.glance_2_text != blank %}
+            <div class="tending-pdp__glance-cell">
+              <dt><span class="tending-pdp__glance-icon">{{ pdp_icon_cup }}</span>{{ s.glance_2_label | default: 'What it does' }}</dt>
+              <dd>{{ s.glance_2_text }}</dd>
+            </div>
+          {% endif %}
+          {% if s.glance_3_text != blank %}
+            <div class="tending-pdp__glance-cell">
+              <dt><span class="tending-pdp__glance-icon">{{ pdp_icon_sparkle }}</span>{{ s.glance_3_label | default: 'The creative idea' }}</dt>
+              <dd>{{ s.glance_3_text }}</dd>
+            </div>
+          {% endif %}
+          {% if s.glance_4_text != blank %}
+            <div class="tending-pdp__glance-cell">
+              <dt><span class="tending-pdp__glance-icon">{{ pdp_icon_heart }}</span>{{ s.glance_4_label | default: "Why it's worth making or keeping" }}</dt>
+              <dd>{{ s.glance_4_text }}</dd>
+            </div>
+          {% endif %}
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  {% comment %} ---- 3. Choose Your Way: one blush-light component — the
+  three-way comparison on top and an always-visible dusty details band
+  directly beneath sharing one inner content width, no collapse interaction,
+  read-only (r80) ---- {% endcomment %}
+  <section class="tending-pdp__compare" aria-labelledby="tending-pdp-compare-title-{{ section.id }}">
+    <div class="tending-pdp__container">
+      <div class="tending-pdp__compare-grid">
+        <h2 class="tending-pdp__compare-title" id="tending-pdp-compare-title-{{ section.id }}">{{ s.compare_heading | default: 'Choose Your Way' }}</h2>
+        {% if ways_count > 0 %}
+        <div class="tending-pdp__choose">
+          {% comment %} one inner content area shared by the columns and the
+          details band: both inset identically from the blush frame, so the
+          band's dusty block never bleeds into the frame's side padding (r80) {% endcomment %}
+          <div class="tending-pdp__choose-inner">
+          <div class="tending-pdp__compare-table-wrap" style="--pdp-compare-cols: {{ ways_count }}">
+            {% comment %} desktop: three read-only columns on one continuous blush
+            block; the Hero's selected Way gets a full dusty column with white
+            text, but nothing here can select a Way or buy. The long
+            Description lives only in the details band below (r78). {% endcomment %}
+            <div class="tending-pdp__compare-cards">
+              {% if tutorial_p != blank %}
+                <article class="tending-pdp__compare-card" data-way-col="tutorial">
+                  <header class="tending-pdp__compare-card-head">
+                    <p class="tending-pdp__compare-kicker">{{ tutorial_kicker }}</p>
+                    <h3 class="tending-pdp__compare-card-name">{{ tutorial_name }}</h3>
+                  </header>
+                  <div class="tending-pdp__compare-price-group">
+                    <p class="tending-pdp__compare-rowlabel">Price</p>
+                    <p class="tending-pdp__compare-price">{{ tutorial_v.price | money }}</p>
+                  </div>
+                  <p class="tending-pdp__compare-rowlabel">What's included</p>
+                  <ul class="tending-pdp__compare-included">{{ pdp_included_tutorial }}</ul>
+                  <p class="tending-pdp__compare-rowlabel">Delivery</p>
+                  <p class="tending-pdp__compare-value">{{ tutorial_delivery_title }}</p>
+                </article>
+              {% endif %}
+              {% if kit_p != blank %}
+                <article class="tending-pdp__compare-card" data-way-col="kit">
+                  <header class="tending-pdp__compare-card-head">
+                    <p class="tending-pdp__compare-kicker">{{ kit_kicker }}</p>
+                    <h3 class="tending-pdp__compare-card-name">{{ kit_name }}</h3>
+                  </header>
+                  <div class="tending-pdp__compare-price-group">
+                    <p class="tending-pdp__compare-rowlabel">Price</p>
+                    <p class="tending-pdp__compare-price">{{ kit_v.price | money }}</p>
+                  </div>
+                  <p class="tending-pdp__compare-rowlabel">What's included</p>
+                  <ul class="tending-pdp__compare-included">{{ pdp_included_kit }}</ul>
+                  <p class="tending-pdp__compare-rowlabel">Delivery</p>
+                  <p class="tending-pdp__compare-value">{{ kit_delivery_title }}</p>
+                </article>
+              {% endif %}
+              {% if piece_p != blank %}
+                <article class="tending-pdp__compare-card" data-way-col="piece">
+                  <header class="tending-pdp__compare-card-head">
+                    <p class="tending-pdp__compare-kicker">{{ piece_kicker }}</p>
+                    <h3 class="tending-pdp__compare-card-name">{{ piece_name }}</h3>
+                  </header>
+                  <div class="tending-pdp__compare-price-group">
+                    <p class="tending-pdp__compare-rowlabel">Price</p>
+                    <p class="tending-pdp__compare-price">{{ piece_v.price | money }}</p>
+                  </div>
+                  <p class="tending-pdp__compare-rowlabel">What's included</p>
+                  <ul class="tending-pdp__compare-included">{{ pdp_included_piece }}</ul>
+                  <p class="tending-pdp__compare-rowlabel">Delivery</p>
+                  <p class="tending-pdp__compare-value">{{ piece_delivery_title }}</p>
+                </article>
+              {% endif %}
+            </div>
+          </div>
+
+          {% comment %} mobile: horizontal tabs + one shared read-only panel
+          inside the same pink container (r78) {% endcomment %}
+          <div class="tending-pdp__compare-tabs" role="tablist" aria-label="Compare ways">
+            {% if tutorial_p != blank %}<button type="button" class="tending-pdp__compare-tab" role="tab" data-compare-tab="tutorial"{% if selected_way == 'tutorial' %} aria-selected="true"{% else %} aria-selected="false"{% endif %}>{{ tutorial_name }}</button>{% endif %}
+            {% if kit_p != blank %}<button type="button" class="tending-pdp__compare-tab" role="tab" data-compare-tab="kit"{% if selected_way == 'kit' %} aria-selected="true"{% else %} aria-selected="false"{% endif %}>{{ kit_name }}</button>{% endif %}
+            {% if piece_p != blank %}<button type="button" class="tending-pdp__compare-tab" role="tab" data-compare-tab="piece"{% if selected_way == 'piece' %} aria-selected="true"{% else %} aria-selected="false"{% endif %}>{{ piece_name }}</button>{% endif %}
+          </div>
+          {% if tutorial_p != blank %}
+            <dl class="tending-pdp__compare-panel" data-compare-panel="tutorial"{% unless selected_way == 'tutorial' %} hidden{% endunless %}>
+              <div><dt>Price</dt><dd>{{ tutorial_v.price | money }}</dd></div>
+              <div><dt>What's included</dt><dd><ul class="tending-pdp__compare-included">{{ pdp_included_tutorial }}</ul></dd></div>
+              <div><dt>Delivery</dt><dd>{{ tutorial_delivery_title }}</dd></div>
+            </dl>
+          {% endif %}
+          {% if kit_p != blank %}
+            <dl class="tending-pdp__compare-panel" data-compare-panel="kit"{% unless selected_way == 'kit' %} hidden{% endunless %}>
+              <div><dt>Price</dt><dd>{{ kit_v.price | money }}</dd></div>
+              <div><dt>What's included</dt><dd><ul class="tending-pdp__compare-included">{{ pdp_included_kit }}</ul></dd></div>
+              <div><dt>Delivery</dt><dd>{{ kit_delivery_title }}</dd></div>
+            </dl>
+          {% endif %}
+          {% if piece_p != blank %}
+            <dl class="tending-pdp__compare-panel" data-compare-panel="piece"{% unless selected_way == 'piece' %} hidden{% endunless %}>
+              <div><dt>Price</dt><dd>{{ piece_v.price | money }}</dd></div>
+              <div><dt>What's included</dt><dd><ul class="tending-pdp__compare-included">{{ pdp_included_piece }}</ul></dd></div>
+              <div><dt>Delivery</dt><dd>{{ piece_delivery_title }}</dd></div>
+            </dl>
+          {% endif %}
+
+          {% comment %} the shared details band: always visible, no trigger, the
+          same dusty rose and white text as the selected column; title and
+          description follow the Hero's selected Way. Digital Tutorial and
+          Kit + Tutorial show the product-level making time and difficulty;
+          Finished Piece shows the fixed Availability / Making Required
+          pair instead — the finished piece is already made (r79) {% endcomment %}
+          <div class="tending-pdp__way-details" role="region" aria-label="Way details">
+            <h3 class="tending-pdp__way-details-name" data-way-details-name aria-live="polite">{% case selected_way %}{% when 'tutorial' %}{{ tutorial_name }}{% when 'kit' %}{{ kit_name }}{% else %}{{ piece_name }}{% endcase %}</h3>
+            <div class="tending-pdp__way-details-meta">
+              {% if making_time_beginner != blank or making_time_experienced != blank %}
+              <div class="tending-pdp__way-details-cell" data-way-meta="make"{% if selected_way == 'piece' %} hidden{% endif %}>
+                <h4 class="tending-pdp__way-details-label">Estimated Making Time</h4>
+                {% if making_time_note != blank %}
+                  <p class="tending-pdp__way-details-note">{{ making_time_note }}</p>
+                {% endif %}
+                <p class="tending-pdp__way-details-line">Beginner: {{ making_time_beginner }}</p>
+                <p class="tending-pdp__way-details-line">Experienced maker: {{ making_time_experienced }}</p>
+              </div>
+              {% endif %}
+              {% if s.difficulty != blank %}
+              <div class="tending-pdp__way-details-cell" data-way-meta="make"{% if selected_way == 'piece' %} hidden{% endif %}>
+                <h4 class="tending-pdp__way-details-label">Difficulty</h4>
+                <p class="tending-pdp__way-details-stars" role="img" aria-label="Difficulty: {{ difficulty_n }} out of 5">
+                  {%- for i in (1..5) -%}
+                    <span aria-hidden="true"{% if i > difficulty_n %} class="tending-pdp__star is-empty"{% endif %}>★</span>
+                  {%- endfor -%}
+                </p>
+              </div>
+              {% endif %}
+              <div class="tending-pdp__way-details-cell" data-way-meta="piece"{% unless selected_way == 'piece' %} hidden{% endunless %}>
+                <h4 class="tending-pdp__way-details-label">Availability</h4>
+                <p class="tending-pdp__way-details-line">{{ s.piece_availability | default: 'Ready to use' }}</p>
+              </div>
+              <div class="tending-pdp__way-details-cell" data-way-meta="piece"{% unless selected_way == 'piece' %} hidden{% endunless %}>
+                <h4 class="tending-pdp__way-details-label">Making Required</h4>
+                <p class="tending-pdp__way-details-line">No making required</p>
+              </div>
+            </div>
+            <p class="tending-pdp__way-details-desc" data-way-details-desc>{% case selected_way %}{% when 'tutorial' %}{{ tutorial_desc_cell }}{% when 'kit' %}{{ kit_desc_cell }}{% else %}{{ piece_desc_cell }}{% endcase %}</p>
+          </div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  {% comment %} ---- 4. The Design Story + Project in Use: the Gifts page's
+  dual-card system — two pink cards side by side at 40:60 on desktop
+  (r79), all five images as identical 1:1 squares on shared row tracks so
+  the five blocks and their captions align across the two cards (r80b),
+  captions aligned under their own image. story_image_1/2 and
+  in_use_image_1/2/3 are the
+  replaceable image interface (Theme Editor); placeholders show until
+  photos are uploaded. Titles and captions are per-product section
+  settings (r77): the schema defaults carry Blue Garden's copy, and other
+  Studio products override them in their template JSON {% endcomment %}
+  <section class="tending-pdp__duo" aria-label="The Design Story and Project in Use">
+    <div class="tending-pdp__container">
+      <div class="tending-pdp__duo-grid">
+        <article class="tending-pdp__duo-card" aria-labelledby="tending-pdp-story-title-{{ section.id }}">
+          <header class="tending-pdp__duo-head">
+            <p class="tending-pdp__duo-eyebrow">The Design Story</p>
+            <h2 class="tending-pdp__duo-title" id="tending-pdp-story-title-{{ section.id }}">{{ s.story_title }}</h2>
+          </header>
+          <div class="tending-pdp__duo-story-media">
+            {% if s.story_image_1 != blank %}
+              <figure class="tending-pdp__duo-media">
+                <img src="{{ s.story_image_1 | image_url: width: 900 }}" alt="{{ s.story_image_1.alt | default: pdp_name | escape }}" width="{{ s.story_image_1.width }}" height="{{ s.story_image_1.height }}" loading="lazy" decoding="async">
+              </figure>
+            {% else %}
+              <div class="tending-pdp__duo-placeholder" role="img" aria-label="Design story image 1 placeholder"><span>Design story 1</span></div>
+            {% endif %}
+            {% if s.story_image_2 != blank %}
+              <figure class="tending-pdp__duo-media">
+                <img src="{{ s.story_image_2 | image_url: width: 900 }}" alt="{{ s.story_image_2.alt | default: pdp_name | escape }}" width="{{ s.story_image_2.width }}" height="{{ s.story_image_2.height }}" loading="lazy" decoding="async">
+              </figure>
+            {% else %}
+              <div class="tending-pdp__duo-placeholder" role="img" aria-label="Design story image 2 placeholder"><span>Design story 2</span></div>
+            {% endif %}
+          </div>
+          <div class="tending-pdp__duo-story-caps">
+            <div class="tending-pdp__duo-cap">
+              <h3 class="tending-pdp__duo-cap-title">{{ s.story_cap_1_title }}</h3>
+              <p class="tending-pdp__duo-cap-text">{{ s.story_cap_1_text }}</p>
+            </div>
+            <div class="tending-pdp__duo-cap">
+              <h3 class="tending-pdp__duo-cap-title">{{ s.story_cap_2_title }}</h3>
+              <p class="tending-pdp__duo-cap-text">{{ s.story_cap_2_text }}</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="tending-pdp__duo-card" aria-labelledby="tending-pdp-inuse-title-{{ section.id }}">
+          <header class="tending-pdp__duo-head">
+            <p class="tending-pdp__duo-eyebrow">Project in Use</p>
+            <h2 class="tending-pdp__duo-title" id="tending-pdp-inuse-title-{{ section.id }}">{{ s.inuse_title }}</h2>
+          </header>
+          <div class="tending-pdp__duo-inuse-media">
+            {% if s.in_use_image_1 != blank %}
+              <figure class="tending-pdp__duo-media">
+                <img src="{{ s.in_use_image_1 | image_url: width: 900 }}" alt="{{ s.in_use_image_1.alt | default: pdp_name | escape }}" width="{{ s.in_use_image_1.width }}" height="{{ s.in_use_image_1.height }}" loading="lazy" decoding="async">
+              </figure>
+            {% else %}
+              <div class="tending-pdp__duo-placeholder" role="img" aria-label="Project in use image 1 placeholder"><span>Project in use 1</span></div>
+            {% endif %}
+            {% if s.in_use_image_2 != blank %}
+              <figure class="tending-pdp__duo-media">
+                <img src="{{ s.in_use_image_2 | image_url: width: 900 }}" alt="{{ s.in_use_image_2.alt | default: pdp_name | escape }}" width="{{ s.in_use_image_2.width }}" height="{{ s.in_use_image_2.height }}" loading="lazy" decoding="async">
+              </figure>
+            {% else %}
+              <div class="tending-pdp__duo-placeholder" role="img" aria-label="Project in use image 2 placeholder"><span>Project in use 2</span></div>
+            {% endif %}
+            {% if s.in_use_image_3 != blank %}
+              <figure class="tending-pdp__duo-media">
+                <img src="{{ s.in_use_image_3 | image_url: width: 900 }}" alt="{{ s.in_use_image_3.alt | default: pdp_name | escape }}" width="{{ s.in_use_image_3.width }}" height="{{ s.in_use_image_3.height }}" loading="lazy" decoding="async">
+              </figure>
+            {% else %}
+              <div class="tending-pdp__duo-placeholder" role="img" aria-label="Project in use image 3 placeholder"><span>Project in use 3</span></div>
+            {% endif %}
+          </div>
+          <div class="tending-pdp__duo-inuse-caps">
+            <div class="tending-pdp__duo-cap">
+              <h3 class="tending-pdp__duo-cap-title">{{ s.inuse_cap_1_title }}</h3>
+              <p class="tending-pdp__duo-cap-text">{{ s.inuse_cap_1_text }}</p>
+            </div>
+            <div class="tending-pdp__duo-cap">
+              <h3 class="tending-pdp__duo-cap-title">{{ s.inuse_cap_2_title }}</h3>
+              <p class="tending-pdp__duo-cap-text">{{ s.inuse_cap_2_text }}</p>
+            </div>
+            <div class="tending-pdp__duo-cap">
+              <h3 class="tending-pdp__duo-cap-title">{{ s.inuse_cap_3_title }}</h3>
+              <p class="tending-pdp__duo-cap-text">{{ s.inuse_cap_3_text }}</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  {% comment %} r73: no standalone Delivery Information section and no Final
+  Purchase bar — delivery/availability live in the Hero confirmation box and
+  the comparison + details band; the Hero is the only purchase entry. {% endcomment %}
+
+  {% comment %} ---- 6. related Studio projects: up to three real cards, arrows
+  past three, mobile swipe ---- {% endcomment %}
+  {% if rel_has_any %}
+    <section class="tending-pdp__related" aria-labelledby="tending-pdp-related-title-{{ section.id }}">
+      <div class="tending-pdp__container">
+        <div class="tending-pdp__related-head">
+          <h2 class="tending-pdp__related-title" id="tending-pdp-related-title-{{ section.id }}">{{ s.related_heading | default: 'More from the Studio' }}</h2>
+          <div class="tending-pdp__related-nav" data-related-nav hidden>
+            <button type="button" class="tending-pdp__related-arrow" data-related-prev aria-label="Previous projects">{{ pdp_icon_arrow_left }}</button>
+            <button type="button" class="tending-pdp__related-arrow" data-related-next aria-label="Next projects">{{ pdp_icon_arrow_right }}</button>
+          </div>
+        </div>
+        <div class="tending-pdp__related-track" data-related-track>
+          {% for i in (1..3) %}
+            {% assign rel_slot_name = 'related_name_' | append: i %}
+            {% assign rel_slot_tut = 'related_tutorial_product_' | append: i %}
+            {% assign rel_slot_kit = 'related_kit_product_' | append: i %}
+            {% assign rel_slot_piece = 'related_piece_product_' | append: i %}
+            {% assign rel_name = s[rel_slot_name] %}
+            {% assign rel_tutorial_p = s[rel_slot_tut] %}
+            {% assign rel_kit_p = s[rel_slot_kit] %}
+            {% assign rel_piece_p = s[rel_slot_piece] %}
+            {% assign rel_link = blank %}
+            {% assign rel_image = blank %}
+            {% assign rel_min = blank %}
+            {% if rel_tutorial_p != blank %}
+              {% assign rel_min = rel_tutorial_p.price %}
+              {% assign rel_link = rel_tutorial_p.url %}
+              {% assign rel_image = rel_tutorial_p.featured_media %}
+            {% endif %}
+            {% if rel_kit_p != blank %}
+              {% if rel_min == blank or rel_kit_p.price < rel_min %}
+                {% assign rel_min = rel_kit_p.price %}
+              {% endif %}
+              {% assign rel_link = rel_kit_p.url %}
+              {% assign rel_image = rel_kit_p.featured_media %}
+            {% endif %}
+            {% if rel_piece_p != blank %}
+              {% if rel_min == blank or rel_piece_p.price < rel_min %}
+                {% assign rel_min = rel_piece_p.price %}
+              {% endif %}
+              {% assign rel_link = rel_piece_p.url %}
+              {% assign rel_image = rel_piece_p.featured_media %}
+            {% endif %}
+            {% assign rel_card_name = rel_name %}
+            {% if rel_card_name == blank and rel_piece_p != blank %}
+              {% assign rel_card_name = rel_piece_p.title %}
+            {% elsif rel_card_name == blank and rel_kit_p != blank %}
+              {% assign rel_card_name = rel_kit_p.title %}
+            {% elsif rel_card_name == blank and rel_tutorial_p != blank %}
+              {% assign rel_card_name = rel_tutorial_p.title %}
+            {% endif %}
+            {% if rel_link != blank %}
+              <a class="tending-pdp__related-card" href="{{ rel_link }}">
+                {% if rel_image != blank %}
+                  <span class="tending-pdp__related-media">
+                    <img src="{{ rel_image | image_url: width: 800 }}" alt="{{ rel_image.alt | default: rel_card_name | escape }}" width="{{ rel_image.width }}" height="{{ rel_image.height }}" loading="lazy" decoding="async">
+                  </span>
+                {% endif %}
+                <span class="tending-pdp__related-copy">
+                  <span class="tending-pdp__related-kicker">{{ s.related_kicker | default: 'Studio project' }}</span>
+                  <span class="tending-pdp__related-name">{{ rel_card_name }}</span>
+                  <span class="tending-pdp__related-ways">
+                    {%- if rel_tutorial_p != blank -%}Digital Tutorial{%- endif -%}
+                    {%- if rel_kit_p != blank -%}{%- if rel_tutorial_p != blank -%} · {%- endif -%}Kit + Tutorial{%- endif -%}
+                    {%- if rel_piece_p != blank -%}{%- if rel_tutorial_p != blank or rel_kit_p != blank -%} · {%- endif -%}Finished Piece{%- endif -%}
+                  </span>
+                  <span class="tending-pdp__related-price">From {{ rel_min | money }}</span>
+                </span>
+              </a>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  {% comment %} ---- 8. newsletter: the existing Studio module's visuals and copy, own form id ---- {% endcomment %}
+  <section class="tending-pdp__newsletter" aria-labelledby="tending-pdp-newsletter-title-{{ section.id }}">
+    <div class="tending-pdp__container">
+      <div class="tending-pdp__newsletter-grid">
+        <div class="tending-pdp__newsletter-copy">
+          <h2 class="tending-pdp__newsletter-heading" id="tending-pdp-newsletter-title-{{ section.id }}">{{ s.newsletter_heading | default: 'A new project, now and then.' }}</h2>
+          <p class="tending-pdp__newsletter-desc">{{ s.newsletter_description | default: 'Occasional tutorials, studio notes and new pieces—shared when there is something worth making.' }}</p>
+        </div>
+        <div class="tending-pdp__newsletter-formcol">
+          {% form 'customer', class: 'tending-pdp__newsletter-form' %}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <label class="tending-pdp__visually-hidden" for="TendingStudioPdpEmail-{{ section.id }}">Email address</label>
+            <div class="tending-pdp__newsletter-row">
+              <input id="TendingStudioPdpEmail-{{ section.id }}" type="email" name="contact[email]" autocomplete="email" required placeholder="Email address">
+              <button type="submit">{{ s.newsletter_button | default: 'Subscribe' }}</button>
+            </div>
+            {%- if form.posted_successfully? -%}
+              <p class="tending-pdp__form-success" role="status">Thank you for subscribing.</p>
+            {%- endif -%}
+            {%- if form.errors -%}
+              <div class="tending-pdp__form-errors" role="alert">{{ form.errors | default_errors }}</div>
+            {%- endif -%}
+            <p class="tending-pdp__newsletter-note">{{ s.newsletter_note | default: 'No noise. Just considered notes from Tending.' }}</p>
+          {% endform %}
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+  .tending-pdp {
+    --tending-serif: 'Tending Serif', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    background: var(--color-page-ivory);
+    color: var(--color-text-primary);
+    font-family: var(--font-body--family);
+  }
+  .tending-pdp *, .tending-pdp *::before, .tending-pdp *::after { box-sizing: border-box; }
+  .tending-pdp :focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 2px; }
+  .tending-pdp [hidden] { display: none !important; }
+
+  .tending-pdp__container { margin: 0 auto; max-width: 1240px; padding: 0 clamp(24px, 5vw, 60px); }
+
+  .tending-pdp__visually-hidden {
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+
+  .tending-pdp__kicker {
+    color: var(--color-inner-dusty-rose-hover);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    line-height: 1.3;
+    margin: 0 0 8px;
+    text-transform: uppercase;
+  }
+
+  /* ---- 1. hero: gallery + purchase panel ---- */
+  .tending-pdp__hero { padding: clamp(24px, 3vw, 36px) 0 clamp(32px, 3.6vw, 44px); }
+  .tending-pdp__form { align-items: start; column-gap: clamp(24px, 2.8vw, 44px); display: grid; grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); scroll-margin-top: 20px; }
+  .tending-pdp__gallery-col { min-width: 0; }
+  .tending-pdp__main { aspect-ratio: 1 / 1; background: #eeeae3; margin: 0 auto; max-width: 388px; overflow: hidden; width: 100%; }
+  .tending-pdp__main-img { display: block; height: 100%; object-fit: cover; object-position: center; width: 100%; }
+  .tending-pdp__placeholder { align-items: center; background: #dedbd5; border: 1px solid #c6c2bb; color: #5c5a56; display: flex; font-size: 0.78rem; justify-content: center; letter-spacing: 0.09em; min-height: 220px; padding: 24px; text-align: center; text-transform: uppercase; }
+  /* the thumb strip shares the main image's horizontal centering so the
+  first thumbnail starts exactly on the main's left edge (r77) */
+  .tending-pdp__thumbs { display: flex; gap: 10px; margin: 10px auto 0; max-width: 388px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .tending-pdp__thumbs::-webkit-scrollbar { display: none; }
+  .tending-pdp__thumb { background: var(--color-page-ivory); border: 1px solid transparent; cursor: pointer; flex: 0 0 auto; margin: 0; padding: 0; }
+  .tending-pdp__thumb img { display: block; height: 96px; object-fit: cover; object-position: center; width: 96px; }
+  .tending-pdp__thumb:hover { border-color: var(--color-border-soft); }
+  .tending-pdp__thumb--active { border-color: var(--color-inner-dusty-rose); }
+
+  .tending-pdp__info-col { min-width: 0; }
+  .tending-pdp__title {
+    font-family: var(--tending-serif);
+    font-size: clamp(1.875rem, 2.6vw, 2.75rem);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.08;
+    margin: 0;
+    text-wrap: pretty;
+  }
+  .tending-pdp__intro { color: #4a4743; font-size: 0.8125rem; line-height: 1.6; margin: 10px 0 0; }
+
+  /* ---- hero way selector: native radios, the page's only selection point ---- */
+  .tending-pdp__ways { border: 0; margin: 12px 0 0; min-width: 0; padding: 0; }
+  .tending-pdp__ways legend { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.16em; margin: 0 0 8px; text-transform: uppercase; }
+  .tending-pdp__way-list { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+  .tending-pdp__way-opt { cursor: pointer; display: block; position: relative; }
+  .tending-pdp__way-opt input { position: absolute; opacity: 0; }
+  .tending-pdp__way-opt-inner {
+    align-items: center;
+    background: var(--color-page-ivory);
+    border: 1px solid var(--color-border-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    height: 100%;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .tending-pdp__way-opt:hover .tending-pdp__way-opt-inner { border-color: #a8a39a; }
+  .tending-pdp__way-opt:has(input:checked) .tending-pdp__way-opt-inner { background: var(--color-inner-blush-light); border-color: var(--color-inner-dusty-rose); }
+  .tending-pdp__way-opt:has(input:focus-visible) .tending-pdp__way-opt-inner { outline: 2px solid var(--color-text-primary); outline-offset: 2px; }
+  .tending-pdp__way-opt:has(input:disabled) { cursor: not-allowed; }
+  .tending-pdp__way-opt:has(input:disabled) .tending-pdp__way-opt-inner { background: var(--color-sand-surface); border-color: var(--color-border-soft); color: var(--color-text-secondary); }
+  .tending-pdp__way-kicker { color: var(--color-inner-dusty-rose-hover); font-size: 0.625rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+  .tending-pdp__way-name { font-size: 0.875rem; font-weight: 600; letter-spacing: 0.01em; line-height: 1.3; }
+  .tending-pdp__way-price { font-family: var(--tending-serif); font-size: 0.9375rem; font-style: italic; font-weight: 600; }
+  .tending-pdp__way-soldout { color: var(--color-inner-dusty-rose-hover); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+
+  /* ---- hero order confirmation box: one compact mirror of the selected Way ---- */
+  .tending-pdp__confirm { background: var(--color-inner-blush-light); margin: 12px 0 0; padding: clamp(12px, 1.6vw, 16px); }
+  .tending-pdp__confirm-grid { column-gap: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
+  .tending-pdp__confirm-cell { min-width: 0; }
+  .tending-pdp__confirm-cell--right { text-align: right; }
+  .tending-pdp__confirm-label { color: var(--color-text-secondary); font-size: 0.625rem; font-weight: 700; letter-spacing: 0.16em; margin: 0 0 4px; text-transform: uppercase; }
+  .tending-pdp__confirm-value { font-size: 0.875rem; font-weight: 600; letter-spacing: 0.01em; line-height: 1.45; margin: 0; }
+  .tending-pdp__confirm-price { font-family: var(--tending-serif); font-size: 1.125rem; font-style: italic; font-weight: 600; }
+  .tending-pdp__confirm-value .tending-pdp__compare-dot { margin-right: 6px; vertical-align: 1px; }
+  .tending-pdp__confirm .tending-pdp__qty-row { border-top: 1px solid var(--color-border-soft); margin: 12px 0 0; padding-top: 12px; }
+
+  .tending-pdp__qty-row { align-items: center; display: flex; gap: 16px; justify-content: space-between; margin: 12px 0 8px; }
+  .tending-pdp__field-label { display: block; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.01em; }
+  .tending-pdp__qty { border: 1px solid #cfcbc4; display: flex; }
+  .tending-pdp__qty button { background: transparent; border: 0; color: var(--color-text-primary); cursor: pointer; font-size: 1.0625rem; line-height: 1; padding: 0 14px; }
+  .tending-pdp__qty button:hover { background: var(--color-sand-surface); }
+  .tending-pdp__qty input { appearance: textfield; -moz-appearance: textfield; -webkit-appearance: none; background: #fdfbf7; border: 0; border-left: 1px solid #cfcbc4; border-right: 1px solid #cfcbc4; border-radius: 0; color: var(--color-text-primary); font-size: 0.9375rem; height: 42px; margin: 0; padding: 0; text-align: center; width: 56px; }
+  .tending-pdp__qty input::-webkit-outer-spin-button, .tending-pdp__qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  .tending-pdp__atc {
+    background: var(--color-text-primary);
+    border: 0;
+    border-radius: 0;
+    color: var(--color-page-ivory);
+    cursor: pointer;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    height: 46px;
+    letter-spacing: 0.1em;
+    margin-top: 10px;
+    padding: 0 24px;
+    text-transform: uppercase;
+    width: 100%;
+  }
+  .tending-pdp__atc:hover { background: #1f1e1c; }
+  .tending-pdp__atc:disabled { background: #cfcbc4; color: #5b5955; cursor: not-allowed; }
+  .tending-pdp__form-errors { margin-top: 12px; }
+  .tending-pdp__form-errors ul { color: var(--color-inner-dusty-rose-hover); font-size: 0.8125rem; line-height: 1.5; list-style: none; margin: 0; padding: 0; }
+
+  /* ---- 2. Project at a Glance: compact dusty-rose belt ---- */
+  .tending-pdp__glance { background: var(--color-inner-dusty-rose); padding: clamp(20px, 2.4vw, 30px) 0; }
+
+  /* ---- the Glance belt's editorial grid: one narrow left title column and
+  one wide right content column sharing the same vertical center (r76) ---- */
+  .tending-pdp__editorial { align-items: center; column-gap: clamp(28px, 3vw, 40px); display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); }
+  .tending-pdp__editorial-title-col { min-width: 0; }
+  .tending-pdp__editorial-title {
+    color: var(--color-text-primary);
+    font-family: var(--tending-serif);
+    font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.3;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .tending-pdp__glance-items { column-gap: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+  .tending-pdp__glance-cell { border-left: 1px solid rgba(43, 42, 40, 0.22); min-width: 0; padding: 0 clamp(10px, 1.2vw, 14px); text-align: center; }
+  .tending-pdp__glance-cell:first-child { border-left: 0; }
+  .tending-pdp__glance-cell dt { font-size: 0.875rem; font-weight: 700; letter-spacing: 0.14em; line-height: 1.4; text-transform: uppercase; }
+  .tending-pdp__glance-icon { color: var(--color-inner-blush-light); display: block; margin: 0 auto 10px; width: 32px; }
+  .tending-pdp__glance-icon svg { height: 32px; width: 32px; }
+  .tending-pdp__glance-cell dd { color: rgba(43, 42, 40, 0.8); font-size: 0.875rem; line-height: 1.6; margin: 8px 0 0; }
+
+  /* ---- 3. Choose Your Way: one continuous blush block of three read-only
+  columns under a page-width heading; no table lines, the Hero's selected
+  Way is mirrored as a full dusty column with white text. One inner content
+  area holds the columns and the details band with identical side padding,
+  so the band's dusty block matches the columns' left and right edges and
+  never bleeds into the blush frame's padding (r80). The cards' container
+  has no bottom padding and stretches every column to its bottom edge, so
+  the selected dusty column meets the details band directly (r79) ---- */
+  .tending-pdp__compare { padding: clamp(36px, 4vw, 52px) 0; }
+  .tending-pdp__compare-grid { display: block; }
+  .tending-pdp__compare-title {
+    font-family: var(--tending-serif);
+    font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.3;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .tending-pdp__compare-table-wrap { min-width: 0; }
+  .tending-pdp__compare-cards {
+    align-items: stretch;
+    background: var(--color-inner-blush-light);
+    display: grid;
+    gap: clamp(20px, 2.6vw, 32px);
+    grid-template-columns: repeat(var(--pdp-compare-cols), minmax(0, 1fr));
+    padding: clamp(20px, 3vw, 32px) 0 0;
+  }
+  .tending-pdp__compare-card { min-width: 0; padding: clamp(14px, 1.8vw, 20px); }
+  .tending-pdp__compare-card.is-selected { background: var(--color-inner-dusty-rose); color: var(--color-page-ivory); }
+  .tending-pdp__compare-card-head { text-align: center; }
+  .tending-pdp__compare-kicker { color: var(--color-inner-dusty-rose-hover); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.16em; line-height: 1.4; margin: 0 0 8px; text-transform: uppercase; }
+  .tending-pdp__compare-card-name { font-size: 1rem; font-weight: 700; letter-spacing: 0.02em; line-height: 1.35; margin: 0; text-wrap: balance; }
+  .tending-pdp__compare-price-group { margin: 12px 0 0; text-align: center; }
+  .tending-pdp__compare-rowlabel { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.14em; line-height: 1.4; margin: 14px 0 6px; text-transform: uppercase; }
+  .tending-pdp__compare-price { font-family: var(--tending-serif); font-size: 1.25rem; font-style: italic; font-weight: 600; letter-spacing: 0.01em; line-height: 1.2; margin: 0; }
+  .tending-pdp__compare-value { color: var(--color-text-secondary); font-size: 0.875rem; line-height: 1.6; margin: 0; }
+  .tending-pdp__compare-included { list-style: none; margin: 0; padding: 0; }
+  .tending-pdp__compare-included li { align-items: center; color: var(--color-text-secondary); display: flex; font-size: 0.8125rem; gap: 9px; line-height: 1.5; margin: 0; }
+  .tending-pdp__compare-included li + li { margin-top: 7px; }
+  .tending-pdp__compare-included li svg { color: var(--color-inner-dusty-rose-hover); flex: 0 0 auto; height: 16px; width: 16px; }
+  .tending-pdp__compare-dot { background: var(--color-inner-dusty-rose); border-radius: 50%; display: inline-block; flex: 0 0 auto; height: 8px; width: 8px; }
+  .tending-pdp__compare-card.is-selected .tending-pdp__compare-kicker,
+  .tending-pdp__compare-card.is-selected .tending-pdp__compare-value,
+  .tending-pdp__compare-card.is-selected .tending-pdp__compare-included li { color: var(--color-page-ivory); }
+  .tending-pdp__compare-card.is-selected .tending-pdp__compare-included li svg { color: var(--color-page-ivory); }
+  .tending-pdp__compare-card.is-selected .tending-pdp__compare-dot { background: var(--color-page-ivory); }
+  .tending-pdp__compare-tabs { display: none; }
+  .tending-pdp__compare-panel { display: none; }
+
+  /* ---- 3b. the shared details band: always visible directly beneath the
+  columns, the same dusty rose and white text as the selected column, so the
+  comparison and its details read as one component. The band shares the
+  columns' inner content width (r80); the wrapper clips so the selected
+  column's bottom edge and the band's top edge meet with nothing between
+  them (r79) ---- */
+  .tending-pdp__choose { background: var(--color-inner-blush-light); margin-top: clamp(16px, 2.4vw, 24px); overflow: hidden; }
+  .tending-pdp__choose-inner { padding: 0 clamp(20px, 3vw, 32px); }
+  .tending-pdp__way-details {
+    background: var(--color-inner-dusty-rose);
+    color: var(--color-page-ivory);
+    margin: 0;
+    padding: clamp(20px, 3vw, 32px);
+    text-align: center;
+  }
+  .tending-pdp__way-details-name {
+    font-family: var(--tending-serif);
+    font-size: clamp(1.375rem, 2vw, 1.75rem);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.15;
+    margin: 0;
+  }
+  .tending-pdp__way-details-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(36px, 5vw, 72px);
+    justify-content: center;
+    margin: clamp(16px, 2.4vw, 24px) auto 0;
+    max-width: 100%;
+  }
+  .tending-pdp__way-details-cell { min-width: 0; }
+  .tending-pdp__way-details-label { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.16em; line-height: 1.4; margin: 0 0 8px; text-transform: uppercase; }
+  .tending-pdp__way-details-line { font-size: 0.9375rem; line-height: 1.6; margin: 0; }
+  .tending-pdp__way-details-line + .tending-pdp__way-details-line { margin-top: 2px; }
+  /* r81: optional scope note under the making-time label (blank -> hidden) */
+  .tending-pdp__way-details-note { font-size: 0.8125rem; line-height: 1.5; margin: -2px 0 6px; opacity: 0.82; }
+  .tending-pdp__way-details-stars { font-size: 1.0625rem; letter-spacing: 0.16em; line-height: 1.4; margin: 0; }
+  .tending-pdp__star.is-empty { color: rgba(255, 255, 255, 0.38); }
+  .tending-pdp__way-details-desc { font-size: 0.9375rem; line-height: 1.7; margin: clamp(16px, 2.4vw, 22px) auto 0; max-width: 72ch; }
+
+  /* ---- 4. The Design Story + Project in Use: the Gifts page's dual-card
+  system — two pink cards side by side at 40:60 (r79) so the three-column
+  side gets per-unit width comparable to the two-column side, all five
+  images as identical 1:1 squares so they display identically (r80),
+  captions aligned under their own image (r76) ---- */
+  .tending-pdp__duo { padding: clamp(36px, 4.5vw, 56px) 0; }
+  .tending-pdp__duo-grid { display: grid; gap: 0 clamp(24px, 2.2vw, 32px); grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .tending-pdp__duo-card { background: var(--color-inner-blush-light); border-radius: 6px; display: flex; flex-direction: column; min-width: 0; padding: clamp(28px, 2.4vw, 36px); }
+  .tending-pdp__duo-head { margin: 0 0 16px; }
+  .tending-pdp__duo-eyebrow { color: var(--color-inner-dusty-rose-hover); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.18em; line-height: 1.3; margin: 0 0 8px; text-transform: uppercase; }
+  .tending-pdp__duo-title {
+    color: var(--color-text-primary);
+    font-family: var(--tending-serif);
+    font-size: clamp(1rem, 1.8vw, 2.25rem);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.15;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .tending-pdp__duo-story-media { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tending-pdp__duo-inuse-media { display: grid; gap: clamp(14px, 1.6vw, 22px); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tending-pdp__duo-media { aspect-ratio: 1 / 1; background: #eeeae3; height: auto; margin: 0; overflow: hidden; width: 100%; }
+  .tending-pdp__duo-media img { display: block; height: 100%; object-fit: cover; object-position: center; width: 100%; }
+  .tending-pdp__duo-placeholder {
+    align-items: center;
+    aspect-ratio: 1 / 1;
+    background: #dedbd5;
+    border: 1px solid #c6c2bb;
+    color: #5c5a56;
+    display: flex;
+    font-size: 0.72rem;
+    justify-content: center;
+    letter-spacing: 0.09em;
+    text-align: center;
+    text-transform: uppercase;
+    width: 100%;
+  }
+  .tending-pdp__duo-story-caps { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+  .tending-pdp__duo-inuse-caps { display: grid; gap: clamp(14px, 1.6vw, 22px); grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 12px; }
+  .tending-pdp__duo-cap { min-width: 0; }
+  .tending-pdp__duo-cap-title { font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.01em; line-height: 1.2; margin: 0 0 4px; }
+  .tending-pdp__duo-cap-text { color: #4a4743; font-size: 0.8125rem; line-height: 1.45; margin: 0; }
+
+  /* ---- 4b. shared rows + equal squares (r80b): the two cards span the
+  same three row tracks (subgrid) so the five squares share one top line
+  and their captions one line even when one card's title wraps; the
+  three-column card takes a little more side padding so its three units
+  measure exactly like the two-column card's two units — all five squares
+  come out identical, with no fixed heights ---- */
+  @media (min-width: 821px) {
+    @supports (grid-template-rows: subgrid) {
+      .tending-pdp__duo-grid { grid-template-rows: auto auto auto; }
+      .tending-pdp__duo-card { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+    }
+    .tending-pdp__duo-card:nth-child(2) { padding: calc(1.5 * clamp(28px, 2.4vw, 36px) + 12px - clamp(14px, 1.6vw, 22px)); }
+  }
+
+  /* ---- 6. related Studio projects: up to three cards per view, arrows past
+  three, swipe on mobile; no black borders ---- */
+  .tending-pdp__related { padding: clamp(36px, 4vw, 52px) 0; }
+  .tending-pdp__related-head { align-items: center; display: flex; gap: 16px; justify-content: space-between; }
+  .tending-pdp__related-title {
+    font-family: var(--tending-serif);
+    font-size: clamp(1.625rem, 2.3vw, 2.125rem);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.12;
+    margin: 0;
+  }
+  .tending-pdp__related-nav { display: flex; flex: 0 0 auto; gap: 8px; }
+  .tending-pdp__related-arrow {
+    align-items: center;
+    background: transparent;
+    border: 1px solid var(--color-border-soft);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    display: inline-flex;
+    height: 38px;
+    justify-content: center;
+    padding: 0;
+    width: 38px;
+  }
+  .tending-pdp__related-arrow:hover:not(:disabled) { border-color: var(--color-inner-dusty-rose); color: var(--color-inner-dusty-rose-hover); }
+  .tending-pdp__related-arrow:disabled { cursor: default; opacity: 0.4; }
+  .tending-pdp__related-track {
+    display: flex;
+    gap: 16px;
+    margin-top: clamp(20px, 2.6vw, 28px);
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .tending-pdp__related-track::-webkit-scrollbar { display: none; }
+  .tending-pdp__related-card {
+    background: var(--color-page-ivory);
+    border: 1px solid var(--color-border-soft);
+    color: inherit;
+    display: grid;
+    flex: 0 0 calc((100% - 32px) / 3);
+    grid-template-columns: minmax(0, 1fr);
+    scroll-snap-align: start;
+    text-decoration: none;
+  }
+  .tending-pdp__related-card:hover, .tending-pdp__related-card:focus-visible { border-color: var(--color-inner-dusty-rose); }
+  .tending-pdp__related-media { aspect-ratio: 4 / 3; background: #eeeae3; display: block; overflow: hidden; }
+  .tending-pdp__related-media img { display: block; height: 100%; object-fit: cover; object-position: center; width: 100%; }
+  .tending-pdp__related-copy { display: block; min-width: 0; padding: clamp(14px, 1.8vw, 20px); }
+  .tending-pdp__related-kicker { color: var(--color-inner-dusty-rose-hover); display: block; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.16em; margin: 0 0 8px; text-transform: uppercase; }
+  .tending-pdp__related-name { display: block; font-family: var(--tending-serif); font-size: 1.375rem; font-style: italic; font-weight: 600; letter-spacing: 0.01em; line-height: 1.2; }
+  .tending-pdp__related-card:hover .tending-pdp__related-name, .tending-pdp__related-card:focus-visible .tending-pdp__related-name { text-decoration: underline; text-underline-offset: 3px; }
+  .tending-pdp__related-ways { color: var(--color-text-secondary); display: block; font-size: 0.875rem; line-height: 1.55; margin: 6px 0 0; }
+  .tending-pdp__related-price { display: block; font-family: var(--tending-serif); font-size: 1.0625rem; font-style: italic; font-weight: 600; line-height: 1.3; margin: 8px 0 0; }
+
+  /* ---- 8. newsletter: the Studio module's visuals, own form id ---- */
+  .tending-pdp__newsletter { background: var(--color-inner-blush-surface); padding: clamp(36px, 4.5vw, 50px) 0; }
+  .tending-pdp__newsletter-grid { align-items: center; column-gap: clamp(48px, 6vw, 88px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .tending-pdp__newsletter-copy h2 { font-family: var(--tending-serif); font-size: clamp(1.75rem, 2.45vw, 2.625rem); font-style: italic; font-weight: 600; letter-spacing: 0.01em; line-height: 1.12; margin: 0; text-wrap: pretty; }
+  .tending-pdp__newsletter-desc { color: var(--color-text-secondary); font-size: 0.9375rem; line-height: 1.62; margin: clamp(12px, 1.4vw, 16px) 0 0; max-width: 52ch; }
+  .tending-pdp__newsletter-row { display: flex; gap: 12px; }
+  .tending-pdp__newsletter-row input { background: var(--color-page-ivory); border: 1px solid var(--color-border-soft); color: var(--color-text-primary); flex: 1 1 auto; font-family: inherit; font-size: 0.9375rem; min-height: 52px; min-width: 0; padding: 12px 16px; }
+  .tending-pdp__newsletter-row input::placeholder { color: #8a8782; }
+  .tending-pdp__newsletter-row button { background: var(--color-inner-dusty-rose); border: 0; color: var(--color-text-primary); cursor: pointer; font-size: 0.875rem; font-weight: 700; letter-spacing: 0.1em; min-height: 52px; padding: 14px 28px; text-transform: uppercase; }
+  .tending-pdp__newsletter-row button:hover, .tending-pdp__newsletter-row button:active { background: var(--color-inner-dusty-rose-hover); color: var(--color-page-ivory); }
+  .tending-pdp__form-success { color: var(--color-text-primary); font-size: 0.875rem; line-height: 1.5; margin: 14px 0 0; }
+  .tending-pdp__newsletter-note { color: var(--color-text-secondary); font-size: 0.75rem; letter-spacing: 0.04em; line-height: 1.5; margin: 14px 0 0; }
+
+  /* ---- mobile (same 820px breakpoint as the Studio page) ---- */
+  @media (max-width: 820px) {
+    .tending-pdp__form { grid-template-columns: minmax(0, 1fr); row-gap: clamp(20px, 4.4vw, 28px); }
+    .tending-pdp__way-list { grid-template-columns: minmax(0, 1fr); }
+    .tending-pdp__editorial { grid-template-columns: minmax(0, 1fr); row-gap: clamp(16px, 4vw, 24px); }
+    .tending-pdp__glance-items { column-gap: clamp(14px, 4vw, 24px); grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: clamp(16px, 4vw, 24px); }
+    .tending-pdp__glance-cell { border-left: 0; padding: 0; }
+    .tending-pdp__glance-cell dd { font-size: 0.8125rem; }
+
+    .tending-pdp__compare-table-wrap { display: none; }
+    .tending-pdp__compare-tabs { display: flex; gap: 8px; margin: 0; overflow-x: auto; padding: clamp(12px, 3.4vw, 16px) 0 0; scrollbar-width: none; }
+    .tending-pdp__compare-tabs::-webkit-scrollbar { display: none; }
+    .tending-pdp__compare-tab {
+      background: transparent;
+      border: 1px solid var(--color-border-soft);
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      flex: 0 0 auto;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 8px 14px;
+      text-transform: uppercase;
+    }
+    .tending-pdp__compare-tab:hover { border-color: #a8a39a; color: var(--color-text-primary); }
+    .tending-pdp__compare-tab[aria-selected="true"] { background: var(--color-inner-dusty-rose); border-color: var(--color-inner-dusty-rose); color: var(--color-page-ivory); }
+    .tending-pdp__compare-panel { background: transparent; border: 0; margin: 12px 0 0; padding: 0 clamp(12px, 3vw, 16px); }
+    .tending-pdp__compare-panel:not([hidden]) { display: block; }
+    .tending-pdp__compare-panel div { padding: 8px 0; }
+    .tending-pdp__compare-panel div + div { border-top: 1px solid var(--color-border-soft); }
+    .tending-pdp__compare-panel dt { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+    .tending-pdp__compare-panel dd { font-size: 0.875rem; line-height: 1.6; margin: 6px 0 0; }
+    .tending-pdp__compare-panel div:first-child dd { font-family: var(--tending-serif); font-size: 1.0625rem; font-style: italic; font-weight: 600; }
+
+    .tending-pdp__way-details { padding: clamp(16px, 4.4vw, 22px); }
+    .tending-pdp__way-details-meta { flex-direction: column; gap: clamp(14px, 3.6vw, 20px); }
+    /* mobile keeps the centered natural-width group: the desktop flex rules
+    (justify-content: center + 180px cells) wrap one cell per row (r76) */
+    /* mobile keeps the previous responsive media heights instead of squares:
+    full-width 1:1 tiles would stretch the page (r80) */
+    .tending-pdp__duo-media, .tending-pdp__duo-placeholder { aspect-ratio: auto; height: clamp(150px, 40vw, 200px); }
+    .tending-pdp__duo-grid { gap: 28px 0; grid-template-columns: minmax(0, 1fr); }
+    .tending-pdp__duo-card { padding: 24px; }
+    .tending-pdp__duo-story-media, .tending-pdp__duo-story-caps { grid-template-columns: minmax(0, 1fr); }
+    .tending-pdp__duo-inuse-media, .tending-pdp__duo-inuse-caps { grid-template-columns: minmax(0, 1fr); }
+    .tending-pdp__related-card { flex-basis: 82%; }
+    .tending-pdp__newsletter-grid { grid-template-columns: minmax(0, 1fr); row-gap: clamp(24px, 6vw, 32px); }
+    .tending-pdp__newsletter-copy h2 { font-size: clamp(1.625rem, 6.8vw, 2.25rem); }
+    .tending-pdp__newsletter-row { flex-direction: column; }
+    .tending-pdp__newsletter-row input, .tending-pdp__newsletter-row button { width: 100%; }
+    .tending-pdp__newsletter-row button { min-height: 48px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tending-pdp__thumbs, .tending-pdp__compare-tabs, .tending-pdp__related-track { scroll-behavior: auto; }
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.getElementById('{{ pdp_root_id }}');
+    if (!root) return;
+    var form = document.getElementById('{{ pdp_form_id }}');
+    if (!form) return;
+
+    var radios = [].slice.call(root.querySelectorAll('.tending-pdp__way-opt input[type="radio"]'));
+    var mainImg = root.querySelector('.tending-pdp__main-img');
+    var thumbsStrip = root.querySelector('.tending-pdp__thumbs');
+    function thumbsAll() { return [].slice.call(root.querySelectorAll('.tending-pdp__thumb')); }
+    var priceEl = root.querySelector('[data-current-price]');
+    var formatEls = [].slice.call(root.querySelectorAll('[data-format-name]'));
+    var heroDeliveryEl = root.querySelector('[data-hero-delivery]');
+    var availEl = root.querySelector('[data-confirm-avail]');
+    var atc = root.querySelector('[data-atc]');
+    var qtyInput = form.querySelector('input[name="quantity"]');
+    var compareTabs = [].slice.call(root.querySelectorAll('[data-compare-tab]'));
+    var comparePanels = [].slice.call(root.querySelectorAll('[data-compare-panel]'));
+    var compareCells = [].slice.call(root.querySelectorAll('[data-way-col]'));
+
+    // the shared details band under the comparison: always visible — its
+    // title, description and meta pair follow the Hero's selected Way.
+    // Tutorial/Kit show the product-level time + difficulty; Finished
+    // Piece shows the fixed Availability / Making Required pair (r79)
+    var wayDetailsName = root.querySelector('[data-way-details-name]');
+    var wayDetailsDesc = root.querySelector('[data-way-details-desc]');
+    var wayMetaMake = [].slice.call(root.querySelectorAll('[data-way-meta="make"]'));
+    var wayMetaPiece = [].slice.call(root.querySelectorAll('[data-way-meta="piece"]'));
+
+    // related project arrows
+    var relatedTrack = root.querySelector('[data-related-track]');
+    var relatedNav = root.querySelector('[data-related-nav]');
+    var relatedPrev = root.querySelector('[data-related-prev]');
+    var relatedNext = root.querySelector('[data-related-next]');
+
+    function currentRadio() {
+      for (var i = 0; i < radios.length; i++) { if (radios[i].checked) return radios[i]; }
+      return radios[0] || null;
+    }
+
+    function activeThumbsFor(way) {
+      return thumbsAll().filter(function (b) { return b.getAttribute('data-gallery-set') === way; });
+    }
+
+    function syncGallery(way) {
+      var set = activeThumbsFor(way);
+      var src = null, alt = '';
+      var r = currentRadio();
+      if (r && r.getAttribute('data-way') === way) {
+        src = r.getAttribute('data-media-src') || '';
+        alt = r.getAttribute('data-media-alt') || '';
+      }
+      if (set.length > 0) {
+        var first = set[0];
+        src = first.getAttribute('data-src') || src;
+        alt = first.getAttribute('data-alt') || alt;
+        if (thumbsStrip) thumbsStrip.hidden = false;
+      } else if (thumbsStrip) {
+        thumbsStrip.hidden = true;
+      }
+      thumbsAll().forEach(function (b) {
+        var show = b.getAttribute('data-gallery-set') === way;
+        b.hidden = !show;
+        b.classList.toggle('tending-pdp__thumb--active', show && b === (set.length ? set[0] : null));
+      });
+      if (mainImg && src) {
+        mainImg.src = src;
+        mainImg.alt = alt;
+      }
+    }
+
+    function sync() {
+      var r = currentRadio();
+      if (!r) return;
+      var available = r.getAttribute('data-available') === 'true';
+      var format = r.getAttribute('data-format') || '';
+      var price = r.getAttribute('data-price') || '';
+      var deliveryTitle = r.getAttribute('data-delivery-title') || '';
+      var way = r.getAttribute('data-way') || '';
+
+      if (priceEl) priceEl.textContent = price;
+      formatEls.forEach(function (el) { el.textContent = format; });
+      if (heroDeliveryEl) heroDeliveryEl.textContent = deliveryTitle;
+      if (availEl) {
+        if (available) {
+          availEl.innerHTML = '<span class="tending-pdp__compare-dot" aria-hidden="true"></span>In stock';
+        } else {
+          availEl.textContent = 'Sold out';
+        }
+      }
+      comparePanels.forEach(function (el) { el.hidden = el.getAttribute('data-compare-panel') !== way; });
+      compareTabs.forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-compare-tab') === way ? 'true' : 'false'); });
+      compareCells.forEach(function (c) { c.classList.toggle('is-selected', c.getAttribute('data-way-col') === way); });
+      var isPiece = way === 'piece';
+      wayMetaMake.forEach(function (c) { c.hidden = isPiece; });
+      wayMetaPiece.forEach(function (c) { c.hidden = !isPiece; });
+      if (wayDetailsName) wayDetailsName.textContent = format;
+      if (wayDetailsDesc) wayDetailsDesc.textContent = r.getAttribute('data-desc') || '';
+
+      syncGallery(way);
+
+      if (atc) {
+        atc.disabled = !available;
+        atc.textContent = available ? 'Add to cart' : 'Sold out';
+      }
+    }
+
+    function clampQty(n) {
+      n = parseInt(n, 10);
+      if (isNaN(n) || n < 1) n = 1;
+      if (n > 999) n = 999;
+      return n;
+    }
+
+    function setQty(n) {
+      n = clampQty(n);
+      if (qtyInput) qtyInput.value = n;
+    }
+
+    radios.forEach(function (r) { r.addEventListener('change', sync); });
+
+    // thumbnails: one delegated listener so any thumbnail (including ones a
+    // future admin upload adds) switches the main image and marks its set
+    if (thumbsStrip) {
+      thumbsStrip.addEventListener('click', function (e) {
+        var b = e.target.closest('.tending-pdp__thumb');
+        if (!b || !root.contains(b)) return;
+        if (mainImg) {
+          mainImg.src = b.getAttribute('data-src');
+          mainImg.alt = b.getAttribute('data-alt') || '';
+        }
+        var set = b.getAttribute('data-gallery-set');
+        thumbsAll().filter(function (t) { return t.getAttribute('data-gallery-set') === set; }).forEach(function (t) {
+          t.classList.toggle('tending-pdp__thumb--active', t === b);
+        });
+      });
+    }
+
+    compareTabs.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var way = b.getAttribute('data-compare-tab');
+        comparePanels.forEach(function (el) { el.hidden = el.getAttribute('data-compare-panel') !== way; });
+        compareTabs.forEach(function (t) { t.setAttribute('aria-selected', t === b ? 'true' : 'false'); });
+      });
+    });
+
+    // related arrows: only visible when the track actually overflows
+    function updateRelatedArrows() {
+      if (!relatedTrack || !relatedNav) return;
+      var canScroll = relatedTrack.scrollWidth > relatedTrack.clientWidth + 1;
+      relatedNav.hidden = !canScroll;
+      if (canScroll) {
+        if (relatedPrev) relatedPrev.disabled = relatedTrack.scrollLeft <= 1;
+        if (relatedNext) relatedNext.disabled = relatedTrack.scrollLeft >= relatedTrack.scrollWidth - relatedTrack.clientWidth - 1;
+      }
+    }
+    if (relatedTrack) {
+      var firstRelatedCard = relatedTrack.querySelector('.tending-pdp__related-card');
+      function relatedStep() {
+        if (firstRelatedCard) return firstRelatedCard.getBoundingClientRect().width + 16;
+        return relatedTrack.clientWidth;
+      }
+      if (relatedPrev) relatedPrev.addEventListener('click', function () { relatedTrack.scrollBy({ left: -relatedStep(), behavior: 'smooth' }); });
+      if (relatedNext) relatedNext.addEventListener('click', function () { relatedTrack.scrollBy({ left: relatedStep(), behavior: 'smooth' }); });
+      relatedTrack.addEventListener('scroll', updateRelatedArrows, { passive: true });
+      window.addEventListener('resize', updateRelatedArrows);
+      updateRelatedArrows();
+    }
+
+    if (qtyInput) qtyInput.addEventListener('change', function () { setQty(qtyInput.value); });
+
+    [].slice.call(root.querySelectorAll('.tending-pdp__qty button')).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var delta = parseInt(btn.getAttribute('data-qty'), 10) || 0;
+        setQty(clampQty((qtyInput ? parseInt(qtyInput.value, 10) : 1) + delta));
+      });
+    });
+
+    sync();
+  })();
+</script>
+
+{% endif %}
+{% schema %}
+{
+  "name": "Tending Studio product",
+  "settings": [
+    { "type": "header", "content": "Project" },
+    { "type": "text", "id": "project_category", "label": "Category", "default": "Crochet project" },
+    { "type": "text", "id": "project_name", "label": "Project name" },
+    { "type": "textarea", "id": "project_intro", "label": "Project intro" },
+    { "type": "header", "content": "Ways (one Shopify product per way)" },
+    { "type": "product", "id": "tutorial_product", "label": "Digital Tutorial product" },
+    { "type": "product", "id": "kit_product", "label": "Kit + Tutorial product" },
+    { "type": "product", "id": "piece_product", "label": "Finished Piece product" },
+    { "type": "header", "content": "Way — Digital Tutorial" },
+    { "type": "text", "id": "tutorial_kicker", "label": "Kicker", "default": "Learn It" },
+    { "type": "text", "id": "tutorial_name", "label": "Format name", "default": "Digital Tutorial" },
+    { "type": "textarea", "id": "tutorial_short", "label": "Short comparison summary" },
+    { "type": "text", "id": "tutorial_fulfilment", "label": "Fulfilment note" },
+    { "type": "text", "id": "tutorial_item_1", "label": "Included item 1", "default": "Digital tutorial" },
+    { "type": "text", "id": "tutorial_item_2", "label": "Included item 2", "default": "Downloadable project files" },
+    { "type": "text", "id": "tutorial_item_3", "label": "Included item 3", "default": "Materials & tools guide" },
+    { "type": "text", "id": "tutorial_item_4", "label": "Included item 4" },
+    { "type": "header", "content": "Way — Kit + Tutorial" },
+    { "type": "text", "id": "kit_kicker", "label": "Kicker", "default": "Make It" },
+    { "type": "text", "id": "kit_name", "label": "Format name", "default": "Kit + Tutorial" },
+    { "type": "textarea", "id": "kit_short", "label": "Short comparison summary" },
+    { "type": "text", "id": "kit_fulfilment", "label": "Fulfilment note" },
+    { "type": "text", "id": "kit_item_1", "label": "Included item 1", "default": "Digital tutorial" },
+    { "type": "text", "id": "kit_item_2", "label": "Included item 2", "default": "Downloadable project files" },
+    { "type": "text", "id": "kit_item_3", "label": "Included item 3", "default": "Materials & tools guide" },
+    { "type": "text", "id": "kit_item_4", "label": "Included item 4", "default": "Project materials" },
+    { "type": "text", "id": "kit_item_5", "label": "Included item 5", "default": "Physical kit delivery" },
+    { "type": "header", "content": "Way — Finished Piece" },
+    { "type": "text", "id": "piece_kicker", "label": "Kicker", "default": "Choose It Finished" },
+    { "type": "text", "id": "piece_name", "label": "Format name", "default": "Finished Piece" },
+    { "type": "textarea", "id": "piece_short", "label": "Short comparison summary" },
+    { "type": "text", "id": "piece_fulfilment", "label": "Fulfilment note" },
+    { "type": "text", "id": "piece_item_1", "label": "Included item 1", "default": "One completed handmade piece" },
+    { "type": "text", "id": "piece_item_2", "label": "Included item 2" },
+    { "type": "text", "id": "piece_availability", "label": "Availability text", "default": "Ready to use", "info": "Shown in the details band for Finished Piece." },
+    { "type": "header", "content": "Making time and difficulty", "info": "Shown for Digital Tutorial and Kit + Tutorial. Finished Piece always shows the Availability / Making Required pair. Leave the time fields or difficulty blank to hide that cell." },
+    { "type": "text", "id": "making_time_beginner", "label": "Making time (beginner)", "default": "2–3 hours" },
+    { "type": "text", "id": "making_time_experienced", "label": "Making time (experienced maker)", "default": "About 1 hour" },
+    { "type": "text", "id": "making_time_note", "label": "Making time note", "info": "Optional line shown between the label and the times. Leave blank to hide." },
+    { "type": "text", "id": "difficulty", "label": "Difficulty (1–5)", "default": "2", "info": "Leave blank to hide the difficulty cell." },
+    { "type": "header", "content": "Project at a glance" },
+    { "type": "text", "id": "glance_heading", "label": "Heading", "default": "Project at a Glance" },
+    { "type": "text", "id": "glance_1_label", "label": "Unit 1 label", "default": "What it is" },
+    { "type": "textarea", "id": "glance_1_text", "label": "Unit 1 text" },
+    { "type": "text", "id": "glance_2_label", "label": "Unit 2 label", "default": "What it does" },
+    { "type": "textarea", "id": "glance_2_text", "label": "Unit 2 text" },
+    { "type": "text", "id": "glance_3_label", "label": "Unit 3 label", "default": "The creative idea" },
+    { "type": "textarea", "id": "glance_3_text", "label": "Unit 3 text" },
+    { "type": "text", "id": "glance_4_label", "label": "Unit 4 label", "default": "Why it's worth making or keeping" },
+    { "type": "textarea", "id": "glance_4_text", "label": "Unit 4 text" },
+    { "type": "header", "content": "Project in use" },
+    { "type": "image_picker", "id": "in_use_image_1", "label": "In-use image 1" },
+    { "type": "image_picker", "id": "in_use_image_2", "label": "In-use image 2" },
+    { "type": "image_picker", "id": "in_use_image_3", "label": "In-use image 3" },
+    { "type": "text", "id": "inuse_title", "label": "Heading", "default": "Made for Everyday Moments." },
+    { "type": "text", "id": "inuse_cap_1_title", "label": "Caption 1 title", "default": "On the Table" },
+    { "type": "textarea", "id": "inuse_cap_1_text", "label": "Caption 1 text", "default": "Use it as a soft decorative surface for cups, small objects or tabletop arrangements." },
+    { "type": "text", "id": "inuse_cap_2_title", "label": "Caption 2 title", "default": "In a Quiet Corner" },
+    { "type": "textarea", "id": "inuse_cap_2_text", "label": "Caption 2 text", "default": "Add color and handmade texture to a shelf, bedside table or favorite corner." },
+    { "type": "text", "id": "inuse_cap_3_title", "label": "Caption 3 title", "default": "Made to Be Used" },
+    { "type": "textarea", "id": "inuse_cap_3_text", "label": "Caption 3 text", "default": "A practical handmade piece designed to become part of familiar, everyday spaces." },
+    { "type": "header", "content": "The design story" },
+    { "type": "image_picker", "id": "story_image_1", "label": "Story image 1" },
+    { "type": "image_picker", "id": "story_image_2", "label": "Story image 2" },
+    { "type": "text", "id": "story_title", "label": "Heading", "default": "Inspired by a Garden in Bloom." },
+    { "type": "text", "id": "story_cap_1_title", "label": "Caption 1 title", "default": "Garden-Inspired Layers" },
+    { "type": "textarea", "id": "story_cap_1_text", "label": "Caption 1 text", "default": "Layered petals and repeating shapes give the mat its soft, garden-like structure." },
+    { "type": "text", "id": "story_cap_2_title", "label": "Caption 2 title", "default": "Color, Texture and Repetition" },
+    { "type": "textarea", "id": "story_cap_2_text", "label": "Caption 2 text", "default": "Soft blue, navy, cream, peach and yellow come together through texture and radial detail." },
+    { "type": "header", "content": "Related Studio projects" },
+    { "type": "text", "id": "related_heading", "label": "Heading", "default": "More from the Studio" },
+    { "type": "text", "id": "related_kicker", "label": "Card kicker", "default": "Studio project" },
+    { "type": "header", "content": "Related project 1" },
+    { "type": "text", "id": "related_name_1", "label": "Project name" },
+    { "type": "product", "id": "related_tutorial_product_1", "label": "Digital Tutorial product" },
+    { "type": "product", "id": "related_kit_product_1", "label": "Kit + Tutorial product" },
+    { "type": "product", "id": "related_piece_product_1", "label": "Finished Piece product" },
+    { "type": "header", "content": "Related project 2" },
+    { "type": "text", "id": "related_name_2", "label": "Project name" },
+    { "type": "product", "id": "related_tutorial_product_2", "label": "Digital Tutorial product" },
+    { "type": "product", "id": "related_kit_product_2", "label": "Kit + Tutorial product" },
+    { "type": "product", "id": "related_piece_product_2", "label": "Finished Piece product" },
+    { "type": "header", "content": "Related project 3" },
+    { "type": "text", "id": "related_name_3", "label": "Project name" },
+    { "type": "product", "id": "related_tutorial_product_3", "label": "Digital Tutorial product" },
+    { "type": "product", "id": "related_kit_product_3", "label": "Kit + Tutorial product" },
+    { "type": "product", "id": "related_piece_product_3", "label": "Finished Piece product" },
+    { "type": "header", "content": "Purchase sections" },
+    { "type": "text", "id": "compare_heading", "label": "Choose Your Way heading", "default": "Choose Your Way" },
+    { "type": "header", "content": "Newsletter" },
+    { "type": "text", "id": "newsletter_heading", "label": "Heading", "default": "A new project, now and then." },
+    { "type": "textarea", "id": "newsletter_description", "label": "Description", "default": "Occasional tutorials, studio notes and new pieces—shared when there is something worth making." },
+    { "type": "text", "id": "newsletter_note", "label": "Note", "default": "No noise. Just considered notes from Tending." },
+    { "type": "text", "id": "newsletter_button", "label": "Button label", "default": "Subscribe" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,475 @@
+{% comment %}
+  Tending Journal article page (r58) — single source of truth for the article
+  detail layout.
+
+  Rendered two ways:
+    * sections/tending-journal-article.liquid (templates/article.journal.json)
+      passes its section.settings — fully editable in the Theme Editor.
+    * sections/tending-article-router.liquid renders this snippet directly for
+      the Default-template article record (the admin template dropdown only
+      lists templates from the PUBLISHED theme) — the verbatim defaults below
+      apply.
+
+  Byline rule: article.metafields.custom.display_byline, else "Tending".
+  article.author is never rendered on the storefront.
+
+  r89 additions: the "----" editor separator is consumed as the anchor for an
+  optional in-article related-reading link; a duplicated hero caption in the
+  body is dropped; an optional closing CTA (blush block, solid rose primary +
+  quieter secondary) renders before the footer — all three driven by
+  per-article custom metafields (cta_primary_label/url, cta_supporting_text,
+  cta_secondary_label/url, related_read_label/url) and entirely absent on
+  articles without values.
+{% endcomment %}
+
+{%- liquid
+  assign jart_byline = article.metafields.custom.display_byline
+  if jart_byline == blank
+    assign jart_byline = 'Tending'
+  endif
+  assign jart_deck = article.metafields.custom.article_deck
+  assign jart_disclaimer = article.metafields.custom.image_disclaimer
+
+  # first theme tag = the category kicker (same first-tag idiom as the journal card)
+  for jart_tag in article.tags
+    assign jart_first_tag = jart_tag
+    break
+  endfor
+
+  # auto reading time: word count / 200, rounded up, minimum 1
+  assign jart_words = article.content | strip_html | split: ' ' | size
+  assign jart_minutes = jart_words | divided_by: 200.0 | ceil
+  if jart_minutes < 1
+    assign jart_minutes = 1
+  endif
+
+  # older/newer neighbors within the blog (blog.articles is newest-first)
+  assign jart_prev = nil
+  assign jart_next = nil
+  assign jart_found = false
+  for jart_a in blog.articles
+    if jart_a.id == article.id
+      assign jart_found = true
+    elsif jart_found
+      assign jart_next = jart_a
+      break
+    else
+      assign jart_prev = jart_a
+    endif
+  endfor
+
+  # Horizon note: named args on image_tag take pre-assigned variables, never
+  # inline filters — a filtered arg silently drops itself and every arg after it.
+  assign jart_img_alt = article.image.alt | default: article.title
+
+  # display settings: section settings when the journal template is selected,
+  # spec defaults otherwise (the router path)
+  assign jart_show_date = settings.show_date | default: true, allow_false: false
+  assign jart_show_reading_time = settings.show_reading_time | default: true, allow_false: false
+  assign jart_show_image_disclaimer = settings.show_image_disclaimer | default: true, allow_false: false
+  assign jart_hero_max = settings.hero_max_width | default: 740
+  assign jart_body_max = settings.body_max_width | default: 740
+
+  # r89: content surgery. The "----" separator paragraph is an editor
+  # placeholder, never article content — it marks where the in-article
+  # related-reading link belongs, and is consumed (not rendered) either way.
+  # The hero caption is the metafield-driven figcaption below the image; a
+  # duplicate copy of it in the body is dropped.
+  assign jart_body = article.content
+  assign jart_caption_dup = '<p><em><span>Us, and the little characters that started it all.</span></em></p>'
+  if jart_body contains jart_caption_dup
+    assign jart_body = jart_body | remove_first: jart_caption_dup
+  endif
+  # astra r1: the Christmas article's inline CTA is bold text without a
+  # link — wrap it in a real link to the Studio page (keeps the bold style)
+  assign jart_cta_inline = '<strong><span>Explore the Christmas Collection</span></strong>'
+  assign jart_cta_inline_link = '<strong><a href="/pages/studio">Explore the Christmas Collection</a></strong>'
+  if jart_body contains jart_cta_inline
+    assign jart_body = jart_body | replace: jart_cta_inline, jart_cta_inline_link
+  endif
+  assign jart_body_marker = '<p><strong><span>----</span></strong></p>'
+  assign jart_body_halves = jart_body | split: jart_body_marker
+
+  # r89: per-article CTA + related reading via custom metafields (namespace
+  # custom, single-line text; empty on every article without values)
+  assign jart_cta_primary_label = article.metafields.custom.cta_primary_label
+  assign jart_cta_primary_url = article.metafields.custom.cta_primary_url
+  # r115-qa (2026-11-23): the pre-r109k Formi entry (the gift box PDP with the
+  # old made-for-you view) is stale. Canonicalise it to the Custom Formi page,
+  # the same destination as the Studio landing "CUSTOMIZE YOURS" CTA. Remove
+  # once the metafield itself is updated in the admin.
+  if jart_cta_primary_url contains '?view=made-for-you'
+    assign jart_cta_primary_url = '/products/custom-formi'
+  endif
+  assign jart_cta_supporting = article.metafields.custom.cta_supporting_text
+  assign jart_cta_secondary_label = article.metafields.custom.cta_secondary_label
+  assign jart_cta_secondary_url = article.metafields.custom.cta_secondary_url
+  assign jart_related_label = article.metafields.custom.related_read_label
+  assign jart_related_url = article.metafields.custom.related_read_url
+  assign jart_has_primary = false
+  if jart_cta_primary_label != blank and jart_cta_primary_url != blank
+    assign jart_has_primary = true
+  endif
+  assign jart_has_secondary = false
+  if jart_cta_secondary_label != blank and jart_cta_secondary_url != blank
+    assign jart_has_secondary = true
+  endif
+  assign jart_has_related = false
+  if jart_related_label != blank and jart_related_url != blank
+    assign jart_has_related = true
+  endif
+
+  # labels may arrive with or without the trailing arrow; the theme always
+  # renders the arrow as an animated span, so strip it from the label
+  assign jart_cta_primary_text = jart_cta_primary_label | remove: ' →' | remove: '→' | strip
+  assign jart_cta_secondary_text = jart_cta_secondary_label | remove: ' →' | remove: '→' | strip
+  assign jart_related_text = jart_related_label | remove: ' →' | remove: '→' | strip
+-%}
+
+<article class="tending-journal-article">
+  <div class="tending-journal-article__container">
+    <header class="tending-journal-article__header">
+      {% if jart_first_tag != blank %}
+        <p class="tending-journal-article__kicker">{{ jart_first_tag }}</p>
+      {% endif %}
+      <h1 class="tending-journal-article__title">{{ article.title }}</h1>
+      {% if jart_deck != blank %}
+        <p class="tending-journal-article__deck">{{ jart_deck }}</p>
+      {% endif %}
+      <p class="tending-journal-article__meta">
+        <span class="tending-journal-article__byline">{{ jart_byline }}</span>{% if jart_show_date %} · {{ article.published_at | date: '%B %e, %Y' }}{% endif %}{% if jart_show_reading_time %} · {{ jart_minutes }} min read{% endif %}
+      </p>
+    </header>
+
+    {% if article.image %}
+      <figure class="tending-journal-article__hero">
+        <div class="tending-journal-article__media">
+          {{
+            article.image
+            | image_url: width: 2200
+            | image_tag:
+              width: article.image.width,
+              widths: '400, 640, 832, 1000, 1500, 2200',
+              height: article.image.height,
+              sizes: '(min-width: 750px) min(100vw, 740px), 100vw',
+              loading: 'eager',
+              fetchpriority: 'high',
+              alt: jart_img_alt,
+              class: 'tending-journal-article__img'
+          }}
+        </div>
+        {% if jart_show_image_disclaimer and jart_disclaimer != blank %}
+          <figcaption class="tending-journal-article__disclaimer">{{ jart_disclaimer }}</figcaption>
+        {% endif %}
+      </figure>
+    {% endif %}
+
+    <div class="tending-journal-article__body">
+      {% if jart_body_halves.size > 1 %}
+        {{ jart_body_halves[0] }}
+        {% if jart_has_related %}
+          <a class="tending-journal-article__related" href="{{ jart_related_url }}">{{ jart_related_text }} <span class="tending-journal-article__arrow" aria-hidden="true">→</span></a>
+        {% endif %}
+        {{ jart_body_halves | last }}
+      {% else %}
+        {{ jart_body }}
+      {% endif %}
+    </div>
+
+    {% comment %} r89: per-article closing CTA, metafield-driven; renders nothing
+      (not even whitespace) on articles without values {% endcomment %}
+    {% if jart_has_primary or jart_has_secondary %}
+      <section class="tending-journal-article__cta" aria-label="Continue with Tending">
+        <div class="tending-journal-article__cta-row">
+          {% if jart_has_primary %}
+            <a class="tending-journal-article__cta-primary" href="{{ jart_cta_primary_url }}">{{ jart_cta_primary_text }} <span class="tending-journal-article__arrow" aria-hidden="true">→</span></a>
+          {% endif %}
+          {% if jart_has_secondary %}
+            <a class="tending-journal-article__cta-secondary" href="{{ jart_cta_secondary_url }}">{{ jart_cta_secondary_text }} <span class="tending-journal-article__arrow" aria-hidden="true">→</span></a>
+          {% endif %}
+        </div>
+        {% if jart_has_primary and jart_cta_supporting != blank %}
+          <p class="tending-journal-article__cta-support">{{ jart_cta_supporting }}</p>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    <footer class="tending-journal-article__end">
+      <div class="tending-journal-article__rule" aria-hidden="true"></div>
+      <a class="tending-journal-article__back" href="/pages/journal">Back to Journal</a>
+      {% if jart_prev != nil or jart_next != nil %}
+        <nav class="tending-journal-article__pager" aria-label="More articles">
+          {% if jart_prev != nil %}
+            <a class="tending-journal-article__pager-link" href="{{ jart_prev.url }}">
+              <span class="tending-journal-article__pager-label">Newer</span>
+              <span class="tending-journal-article__pager-title">{{ jart_prev.title }}</span>
+            </a>
+          {% else %}
+            <span class="tending-journal-article__pager-link tending-journal-article__pager-link--empty" aria-hidden="true"></span>
+          {% endif %}
+          {% if jart_next != nil %}
+            <a class="tending-journal-article__pager-link tending-journal-article__pager-link--next" href="{{ jart_next.url }}">
+              <span class="tending-journal-article__pager-label">Older</span>
+              <span class="tending-journal-article__pager-title">{{ jart_next.title }}</span>
+            </a>
+          {% else %}
+            <span class="tending-journal-article__pager-link tending-journal-article__pager-link--empty" aria-hidden="true"></span>
+          {% endif %}
+        </nav>
+      {% endif %}
+    </footer>
+  </div>
+</article>
+
+<script type="application/ld+json">
+  {%- liquid
+    assign jart_ld = article | structured_data
+    if article.author != blank and article.author != jart_byline
+      # structured_data emits article.author; the storefront must never
+      # surface the admin account name, so it becomes the display byline
+      assign jart_ld = jart_ld | replace: article.author, jart_byline
+    endif
+    echo jart_ld
+  -%}
+</script>
+
+<style>
+  .tending-journal-article {
+    --jart-hero-max: {{ jart_hero_max }}px;
+    --jart-body-max: {{ jart_body_max }}px;
+    --tending-serif: 'Tending Serif', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    background: var(--color-page-ivory);
+    color: var(--color-text-primary);
+    font-family: var(--font-body--family);
+  }
+  .tending-journal-article *, .tending-journal-article *::before, .tending-journal-article *::after { box-sizing: border-box; }
+  .tending-journal-article :focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 2px; }
+
+  /* same site container as the Journal index */
+  .tending-journal-article__container { margin: 0 auto; max-width: 1240px; padding: 0 clamp(24px, 5vw, 60px); }
+
+  /* ---- header tier: kicker / serif-italic title / deck / meta ---- */
+  .tending-journal-article__header { margin: 0 auto; max-width: 840px; padding: clamp(56px, 6vw, 84px) 0 0; text-align: center; }
+  .tending-journal-article__kicker {
+    color: var(--color-inner-dusty-rose-hover);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    line-height: 1.3;
+    margin: 0 0 16px;
+    text-transform: uppercase;
+  }
+  .tending-journal-article__title {
+    font-family: var(--tending-serif);
+    font-size: clamp(2.25rem, 4.5vw, 4rem);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.12;
+    margin: 0 auto;
+    max-width: 21ch;
+    text-wrap: pretty;
+  }
+  .tending-journal-article__deck {
+    color: var(--color-text-secondary);
+    font-family: var(--tending-serif);
+    font-size: clamp(1.25rem, 1.6vw, 1.5rem);
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    line-height: 1.45;
+    margin: clamp(18px, 2vw, 22px) auto 0;
+    max-width: 34ch;
+    text-wrap: pretty;
+  }
+  .tending-journal-article__meta {
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+    line-height: 1.5;
+    margin: clamp(16px, 1.8vw, 20px) 0 0;
+  }
+  .tending-journal-article__byline { font-weight: 600; }
+
+  /* ---- hero: merchant-controlled crop, never the raw image height ---- */
+  .tending-journal-article__hero { margin: clamp(32px, 4vw, 48px) auto 0; max-width: var(--jart-hero-max); width: min(var(--jart-hero-max), 100%); }
+  .tending-journal-article__media { aspect-ratio: 16 / 9; background: #dedbd5; display: block; overflow: hidden; width: 100%; }
+  .tending-journal-article__img { display: block; height: 100%; object-fit: cover; object-position: center; width: 100%; }
+  .tending-journal-article__disclaimer {
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+    font-style: italic;
+    line-height: 1.5;
+    margin: 12px 0 0;
+    text-align: left;
+  }
+
+  /* ---- body: reading-width column, brand-serif H2/H3, real lists ---- */
+  .tending-journal-article__body { margin: clamp(44px, 5vw, 64px) auto 0; max-width: var(--jart-body-max); width: 100%; }
+  .tending-journal-article__body p { font-size: clamp(1.0625rem, 1.2vw, 1.125rem); line-height: 1.75; margin: 0 0 1.5em; }
+  /* astra r1: inline article links (e.g. the Christmas collection CTA)
+     inherit the text color and underline, rose on hover; the styled
+     related-reading link keeps its own treatment */
+  .tending-journal-article__body a:not(.tending-journal-article__related) { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+  .tending-journal-article__body a:not(.tending-journal-article__related):hover,
+  .tending-journal-article__body a:not(.tending-journal-article__related):focus-visible { color: var(--color-inner-dusty-rose-hover); }
+  .tending-journal-article__body h2 {
+    font-family: var(--tending-serif);
+    font-size: clamp(2.25rem, 3vw, 2.625rem);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.15;
+    margin: clamp(56px, 6vw, 72px) 0 clamp(14px, 1.6vw, 18px);
+    text-wrap: pretty;
+  }
+  .tending-journal-article__body h3 {
+    font-family: var(--tending-serif);
+    font-size: clamp(1.625rem, 2.1vw, 1.875rem);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.25;
+    margin: clamp(36px, 4vw, 44px) 0 clamp(10px, 1.2vw, 14px);
+    text-wrap: pretty;
+  }
+  .tending-journal-article__body ul, .tending-journal-article__body ol { font-size: clamp(1.0625rem, 1.2vw, 1.125rem); line-height: 1.7; margin: 1.4em 0; padding-left: 1.5em; }
+  .tending-journal-article__body li { margin: 0; }
+  .tending-journal-article__body li + li { margin-top: 0.6em; }
+  /* the editor wraps list items in <p> — neutralize it so item spacing
+     comes from li + li alone, not the paragraph bottom margin */
+  .tending-journal-article__body ul p, .tending-journal-article__body ol p { margin: 0; }
+  .tending-journal-article__body li p + p { margin-top: 0.6em; }
+  .tending-journal-article__body img { height: auto; max-width: 100%; }
+  .tending-journal-article__body blockquote {
+    border-left: 2px solid var(--color-inner-dusty-rose);
+    color: var(--color-text-secondary);
+    font-family: var(--tending-serif);
+    font-style: italic;
+    margin: 1.6em 0;
+    padding: 0.2em 0 0.2em 1.4em;
+  }
+
+  /* r89: in-article related reading — small-caps rose link with a hairline
+     divider above it; the arrow nudges right on hover */
+  .tending-journal-article__related {
+    border-top: 1px solid var(--color-border-soft);
+    color: var(--color-inner-dusty-rose-hover);
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    line-height: 1.5;
+    margin: 0;
+    padding-top: 14px;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  .tending-journal-article__related:hover, .tending-journal-article__related:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+  .tending-journal-article__arrow {
+    display: inline-block;
+    margin-left: 6px;
+    transition: transform 0.15s ease;
+  }
+  .tending-journal-article__related:hover .tending-journal-article__arrow, .tending-journal-article__related:focus-visible .tending-journal-article__arrow { transform: translateX(3px); }
+
+  /* r89: closing CTA — restrained blush block on the body grid, solid rose
+     primary + quieter secondary link; stacks vertically under 750px */
+  .tending-journal-article__cta {
+    background: var(--color-inner-blush-surface);
+    border-radius: 14px;
+    /* r90: real breathing room above and below — first visible in the
+       configured state, where the block would otherwise butt against the
+       body text and the closing band */
+    margin: clamp(32px, 4vw, 48px) auto clamp(28px, 3vw, 44px);
+    max-width: var(--jart-body-max);
+    padding: clamp(22px, 3vw, 30px) clamp(22px, 3vw, 32px);
+    text-align: left;
+  }
+  .tending-journal-article__cta-row { align-items: center; display: flex; flex-wrap: wrap; gap: clamp(16px, 2vw, 24px); }
+  .tending-journal-article__cta-primary {
+    background: var(--color-inner-dusty-rose-hover);
+    border-radius: 999px;
+    color: #fff;
+    display: inline-block;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    line-height: 1;
+    min-height: 48px;
+    padding: 16px clamp(20px, 2.4vw, 28px) 15px;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: background 0.15s ease;
+  }
+  .tending-journal-article__cta-primary:hover, .tending-journal-article__cta-primary:focus-visible { background: #8a4f4a; }
+  .tending-journal-article__cta-secondary {
+    color: var(--color-inner-dusty-rose-hover);
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    line-height: 1.5;
+    min-height: 44px;
+    padding: 13px 2px;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  .tending-journal-article__cta-secondary:hover, .tending-journal-article__cta-secondary:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+  .tending-journal-article__cta-secondary:hover .tending-journal-article__arrow, .tending-journal-article__cta-secondary:focus-visible .tending-journal-article__arrow { transform: translateX(3px); }
+  .tending-journal-article__cta-support {
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    margin: 14px 0 0;
+  }
+  .tending-journal-article__cta-primary .tending-journal-article__arrow { margin-left: 8px; }
+
+  /* ---- close: hairline, back link, older/newer pager (no comments, no newsletter) ---- */
+  .tending-journal-article__end { margin: 0 auto; max-width: var(--jart-body-max); padding: clamp(56px, 6vw, 80px) 0 clamp(64px, 7vw, 96px); }
+  .tending-journal-article__rule { border-top: 1px solid var(--color-border-soft); }
+  .tending-journal-article__back {
+    color: var(--color-inner-dusty-rose-hover);
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    margin-top: 20px;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  .tending-journal-article__back:hover, .tending-journal-article__back:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+  .tending-journal-article__pager { display: flex; gap: 32px; justify-content: space-between; margin-top: 36px; }
+  .tending-journal-article__pager-link { color: inherit; display: block; max-width: 50%; min-width: 0; text-decoration: none; }
+  .tending-journal-article__pager-link--next { text-align: right; }
+  .tending-journal-article__pager-link--empty { max-width: 50%; }
+  .tending-journal-article__pager-label { color: var(--color-text-secondary); display: block; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.14em; margin: 0 0 8px; text-transform: uppercase; }
+  .tending-journal-article__pager-title {
+    display: block;
+    font-family: var(--tending-serif);
+    font-size: 1.0625rem;
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.35;
+    overflow-wrap: break-word;
+  }
+  .tending-journal-article__pager-link:hover .tending-journal-article__pager-title, .tending-journal-article__pager-link:focus-visible .tending-journal-article__pager-title { text-decoration: underline; text-underline-offset: 3px; }
+
+  @media (max-width: 749px) {
+    .tending-journal-article__header { padding-top: clamp(40px, 9vw, 56px); }
+    .tending-journal-article__media { aspect-ratio: 4 / 3; }
+    .tending-journal-article__hero { margin-top: clamp(24px, 5vw, 32px); }
+    .tending-journal-article__body { margin-top: clamp(36px, 7vw, 44px); }
+    .tending-journal-article__body p { font-size: clamp(1rem, 4.4vw, 1.0625rem); line-height: 1.7; }
+    .tending-journal-article__body ul, .tending-journal-article__body ol { font-size: clamp(1rem, 4.4vw, 1.0625rem); }
+    .tending-journal-article__body h2 { font-size: clamp(1.75rem, 8.2vw, 2.125rem); margin-top: clamp(44px, 10vw, 56px); }
+    .tending-journal-article__body h3 { font-size: clamp(1.375rem, 6vw, 1.625rem); }
+    .tending-journal-article__pager { flex-direction: column; gap: 24px; }
+    .tending-journal-article__pager-link, .tending-journal-article__pager-link--next { max-width: 100%; text-align: left; }
+    .tending-journal-article__end { padding-bottom: clamp(56px, 12vw, 72px); }
+    /* r89: CTA stacks vertically, entries keep a comfortable touch area */
+    .tending-journal-article__cta { border-radius: 12px; padding: clamp(20px, 5vw, 24px); }
+    .tending-journal-article__cta-row { align-items: flex-start; flex-direction: column; gap: 10px; }
+  }
+</style>

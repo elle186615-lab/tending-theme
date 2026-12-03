@@ -1,0 +1,539 @@
+{% comment %}
+  Tending Studio page (r61, r83) — single source of truth for the Studio bands.
+
+  Rendered two ways:
+    * sections/tending-studio.liquid (templates/page.studio.json) passes
+      section.settings — fully editable in the Theme Editor.
+    * sections/tending-page-router.liquid renders this snippet directly for
+      the live /pages/studio record (the admin template dropdown only lists
+      templates from the PUBLISHED theme) — the router's settings plus the
+      verbatim defaults below apply.
+
+  r83: the hero is now a standalone banner (the old floating three-ways
+  belt and the old alternating Studio Projects list are gone — the new
+  Studio Collections section between them owns product discovery). This
+  snippet's top band renders the hero only; the bottom band renders How
+  Studio works -> philosophy -> newsletter.
+
+  Page order (r83): hero -> Made for You band -> Studio Collections ->
+  How Studio works -> Studio philosophy -> newsletter.
+{% endcomment %}
+
+{%- liquid
+  assign jsp_hero_image = settings.hero_image
+  assign jsp_hero_kicker = settings.hero_kicker | default: 'Tending Studio'
+  assign jsp_hero_title = settings.hero_title | default: 'Make something worth keeping.'
+  assign jsp_hero_description = settings.hero_description | default: 'Patterns, thoughtfully prepared kits, finished pieces and personal creations—each offered where it makes the most sense.'
+  assign jsp_how_title = settings.how_title | default: 'How Studio Works'
+  assign jsp_how_step1_title = settings.how_step1_title | default: 'Choose a project'
+  assign jsp_how_step1_desc = settings.how_step1_desc | default: 'Find a single design, a curated set or a complete collection.'
+  assign jsp_how_step2_title = settings.how_step2_title | default: 'See what is available'
+  assign jsp_how_step2_desc = settings.how_step2_desc | default: 'Each project offers only the formats that make sense for it.'
+  assign jsp_how_step3_title = settings.how_step3_title | default: 'Make it or keep it'
+  assign jsp_how_step3_desc = settings.how_step3_desc | default: 'Follow the pattern, begin with a prepared kit, or choose the finished work.'
+  assign jsp_philosophy_title = settings.philosophy_title | default: 'Making changes the way we value things.'
+  assign jsp_philosophy_body = settings.philosophy_body | default: 'When we understand the time, materials and judgment behind an object, we begin to see it differently. Tending Studio exists to bring that process a little closer—whether you make the piece yourself or choose one made with care.'
+  assign jsp_philosophy_link = settings.philosophy_link | default: '/blogs/journal/the-hands-behind-the-gift'
+  assign jsp_philosophy_link_label = settings.philosophy_link_label | default: 'Read: The Hands Behind the Gift'
+  # r71: two independently editable images for the philosophy block
+  assign jsp_philosophy_image_1 = settings.philosophy_image_1
+  assign jsp_philosophy_image_2 = settings.philosophy_image_2
+  assign jsp_philosophy_alt_1 = jsp_philosophy_image_1.alt | default: ''
+  assign jsp_philosophy_alt_2 = jsp_philosophy_image_2.alt | default: ''
+  assign jsp_nl_heading = settings.newsletter_heading | default: 'A new project, now and then.'
+  assign jsp_nl_description = settings.newsletter_description | default: 'Occasional tutorials, studio notes and new pieces—shared when there is something worth making.'
+  assign jsp_nl_note = settings.newsletter_note | default: 'No noise. Just considered notes from Tending.'
+  assign jsp_button_label = settings.button_label | default: 'Subscribe'
+  # r70: brand closing line between the philosophy block and the letter
+  # band. Styled exactly like the homepage purpose closing statement.
+  assign jsp_closing = settings.closing | default: 'Made slowly. Chosen thoughtfully. Worth keeping.'
+  assign jsp_bands = bands | default: 'all'
+
+  # r114v2: the newsletter block's own photo background (no separate band).
+  # Read straight from settings in the newsletter markup below.
+  assign jsp_nl_bg = settings.newsletter_bg_image
+
+  # Horizon note: named args on image_tag take pre-assigned variables, never
+  # inline filters — a filtered arg silently drops itself and every arg after it.
+  assign jsp_hero_alt = jsp_hero_image.alt | default: ''
+-%}
+
+<div class="tending-studio">
+  {% if jsp_bands != 'bottom' %}
+  {% comment %} ---- hero (r66): one full-bleed banner. The image covers the entire hero
+       (inset 0) and fades in from the left via a real alpha mask (no white veil),
+       so the ivory page background shows through. Text sits above on the left 44%. ---- {% endcomment %}
+  <section class="tending-studio__hero" aria-labelledby="studio-hero-title">
+    <div class="tending-studio__hero-main{% if jsp_hero_image == blank %} tending-studio__hero-main--text-only{% endif %}">
+      {% if jsp_hero_image != blank %}
+        <div class="tending-studio__hero-image">
+          {{
+            jsp_hero_image
+            | image_url: width: 1800
+            | image_tag:
+              widths: '600, 900, 1200, 1500, 1800',
+              sizes: '100vw',
+              loading: 'eager',
+              fetchpriority: 'high',
+              alt: jsp_hero_alt,
+              class: 'tending-studio__hero-img'
+          }}
+        </div>
+      {% endif %}
+      <div class="tending-studio__hero-overlay">
+        <div class="tending-studio__hero-head">
+          <p class="tending-studio__kicker">{{ jsp_hero_kicker }}</p>
+          <h1 id="studio-hero-title" class="tending-studio__hero-title" aria-label="{{ jsp_hero_title }}">{{ jsp_hero_title | replace: 'something worth', 'something<br>worth' }}</h1>
+        </div>
+        <div class="tending-studio__hero-body">
+          <p class="tending-studio__hero-desc">{{ jsp_hero_description }}</p>
+        </div>
+      </div>
+      {% comment %} r83: the old floating three-ways belt is removed — the hero ends
+           on its own and the Made for You band starts cleanly below. {% endcomment %}
+    </div>
+  </section>
+
+  {% endif %}
+
+  {% if jsp_bands != 'top' %}
+  {% comment %} r83: the old Studio Projects card list is gone — product discovery
+       moved to the Studio Collections section between hero and this band. {% endcomment %}
+  {% comment %} ---- how studio works: numbered steps on their own band ---- {% endcomment %}
+  <section class="tending-studio__how" aria-labelledby="studio-how-title">
+    <div class="tending-studio__container">
+      <header class="tending-studio__how-head">
+        <h2 id="studio-how-title">{{ jsp_how_title }}</h2>
+      </header>
+      <ol class="tending-studio__steps">
+        <li class="tending-studio__step">
+          <span class="tending-studio__step-num" aria-hidden="true">1</span>
+          <div class="tending-studio__step-copy">
+            <h3>{{ jsp_how_step1_title }}</h3>
+            <p>{{ jsp_how_step1_desc }}</p>
+          </div>
+        </li>
+        <li class="tending-studio__step">
+          <span class="tending-studio__step-num" aria-hidden="true">2</span>
+          <div class="tending-studio__step-copy">
+            <h3>{{ jsp_how_step2_title }}</h3>
+            <p>{{ jsp_how_step2_desc }}</p>
+          </div>
+        </li>
+        <li class="tending-studio__step">
+          <span class="tending-studio__step-num" aria-hidden="true">3</span>
+          <div class="tending-studio__step-copy">
+            <h3>{{ jsp_how_step3_title }}</h3>
+            <p>{{ jsp_how_step3_desc }}</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  {% comment %} ---- philosophy (r70): ivory band, image placeholder left /
+       title-body-link column right; the brand closing line ends the band.
+       r71: the single big placeholder becomes two side-by-side images,
+       each uploaded separately in the Theme Editor. ---- {% endcomment %}
+  <section class="tending-studio__philosophy" aria-labelledby="studio-philosophy-title">
+    <div class="tending-studio__container">
+      <div class="tending-studio__philosophy-panel">
+        <div class="tending-studio__philosophy-media-group">
+          <div class="tending-studio__philosophy-media{% if jsp_philosophy_image_1 == blank %} tending-studio__philosophy-media--placeholder{% endif %}"{% if jsp_philosophy_image_1 == blank %} role="img" aria-label="Studio image 1 placeholder"{% endif %}>
+            {% if jsp_philosophy_image_1 != blank %}
+              {{
+                jsp_philosophy_image_1
+                | image_url: width: 900
+                | image_tag:
+                  widths: '300, 500, 700, 900',
+                  sizes: '(min-width: 820px) 24vw, 45vw',
+                  loading: 'lazy',
+                  alt: jsp_philosophy_alt_1,
+                  class: 'tending-studio__philosophy-img'
+              }}
+            {% else %}
+              <span>Studio image 1</span>
+            {% endif %}
+          </div>
+          <div class="tending-studio__philosophy-media{% if jsp_philosophy_image_2 == blank %} tending-studio__philosophy-media--placeholder{% endif %}"{% if jsp_philosophy_image_2 == blank %} role="img" aria-label="Studio image 2 placeholder"{% endif %}>
+            {% if jsp_philosophy_image_2 != blank %}
+              {{
+                jsp_philosophy_image_2
+                | image_url: width: 900
+                | image_tag:
+                  widths: '300, 500, 700, 900',
+                  sizes: '(min-width: 820px) 24vw, 45vw',
+                  loading: 'lazy',
+                  alt: jsp_philosophy_alt_2,
+                  class: 'tending-studio__philosophy-img'
+              }}
+            {% else %}
+              <span>Studio image 2</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="tending-studio__philosophy-copy">
+          <h2 class="tending-studio__philosophy-title" id="studio-philosophy-title">{{ jsp_philosophy_title }}</h2>
+          <p class="tending-studio__philosophy-body">{{ jsp_philosophy_body }}</p>
+          {% if jsp_philosophy_link != blank %}
+            <a class="tending-studio__philosophy-link" href="{{ jsp_philosophy_link }}">{{ jsp_philosophy_link_label }} <span aria-hidden="true">→</span></a>
+          {% endif %}
+        </div>
+      </div>
+      {% comment %} ---- brand closing line (r70): typography copied verbatim from
+           the homepage purpose closing statement, only the words differ ---- {% endcomment %}
+      <p class="tending-studio__closing">{{ jsp_closing }}</p>
+    </div>
+  </section>
+
+  {% comment %} ---- newsletter: same native form as the Journal, studio copy.
+       r114v2: the block keeps its position, structure, height, copy and the
+       native subscribe form; a cover photo background layer is added when a
+       background image is set (Elle's final direction). ---- {% endcomment %}
+  <section class="tending-studio__newsletter{% if jsp_nl_bg != blank %} tending-studio__newsletter--photo{% endif %}" aria-labelledby="studio-newsletter-title">
+    {%- if jsp_nl_bg != blank -%}
+      <picture class="tending-studio__newsletter-bg" aria-hidden="true">
+        {%- if settings.newsletter_bg_image_mobile != blank -%}
+          <source
+            media="(max-width: 749px)"
+            srcset="{{ settings.newsletter_bg_image_mobile | image_url: width: 600 }} 600w, {{ settings.newsletter_bg_image_mobile | image_url: width: 900 }} 900w, {{ settings.newsletter_bg_image_mobile | image_url: width: 1200 }} 1200w"
+          >
+        {%- endif -%}
+        {{ jsp_nl_bg | image_url: width: 2400 | image_tag: class: 'tending-studio__newsletter-bg-img', widths: '900, 1200, 1600, 2000, 2400', sizes: '100vw', loading: 'lazy', decoding: 'async', alt: '' }}
+      </picture>
+    {%- endif -%}
+    <div class="tending-studio__container">
+      <div class="tending-studio__newsletter-grid">
+        <div class="tending-studio__newsletter-copy">
+          <h2 id="studio-newsletter-title">{{ jsp_nl_heading }}</h2>
+          <p class="tending-studio__newsletter-desc">{{ jsp_nl_description }}</p>
+        </div>
+        <div class="tending-studio__newsletter-formcol">
+          {% form 'customer', class: 'tending-studio__newsletter-form' %}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <label class="tending-studio__visually-hidden" for="TendingStudioEmail">Email address</label>
+            <div class="tending-studio__newsletter-row">
+              <input id="TendingStudioEmail" type="email" name="contact[email]" autocomplete="email" required placeholder="Email address">
+              <button type="submit">{{ jsp_button_label }}</button>
+            </div>
+            {%- if form.posted_successfully? -%}
+              <p class="tending-studio__form-success" role="status">Thank you for subscribing.</p>
+            {%- endif -%}
+            {%- if form.errors -%}
+              <div class="tending-studio__form-errors" role="alert">{{ form.errors | default_errors }}</div>
+            {%- endif -%}
+            <p class="tending-studio__newsletter-note">{{ jsp_nl_note }}</p>
+          {% endform %}
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+</div>
+
+<style>
+  .tending-studio {
+    --tending-serif: 'Tending Serif', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    background: var(--color-page-ivory);
+    color: var(--color-text-primary);
+    font-family: var(--font-body--family);
+  }
+  .tending-studio *, .tending-studio *::before, .tending-studio *::after { box-sizing: border-box; }
+  .tending-studio :focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 2px; }
+
+  /* same site container as every other Tending page */
+  .tending-studio__container { margin: 0 auto; max-width: 1240px; padding: 0 clamp(24px, 5vw, 60px); }
+
+  .tending-studio__visually-hidden {
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+
+  /* shared kicker: dusty-rose uppercase label */
+  .tending-studio__kicker {
+    color: var(--color-inner-dusty-rose-hover);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    line-height: 1.3;
+    margin: 0 0 14px;
+    text-transform: uppercase;
+  }
+
+  /* ---- hero (r66): full-bleed banner. Image covers the whole hero and fades in
+     from the left through a real alpha mask (no white veil layer), so the ivory
+     page background shows through and there is no image edge to spot. ---- */
+  .tending-studio__hero { padding: 0 0 0 clamp(24px, 6vw, 90px); }
+  /* r85: hero narrowed further — desktop visual height 330-360px so the full
+     nav + hero + Made for You band fit one common desktop first screen. The
+     image keeps its native ratio: object-fit: cover crops top/bottom only,
+     object-position keeps the hand, hook and flowers on the right in frame. */
+  .tending-studio__hero-main { background: var(--color-page-ivory); display: flex; flex-direction: column; justify-content: center; min-height: clamp(330px, 25vw, 360px); overflow: hidden; position: relative; }
+  .tending-studio__hero-image {
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      transparent 25%,
+      rgba(0, 0, 0, 0.08) 34%,
+      rgba(0, 0, 0, 0.28) 43%,
+      rgba(0, 0, 0, 0.58) 52%,
+      rgba(0, 0, 0, 0.82) 61%,
+      #000 70%,
+      #000 100%
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      transparent 25%,
+      rgba(0, 0, 0, 0.08) 34%,
+      rgba(0, 0, 0, 0.28) 43%,
+      rgba(0, 0, 0, 0.58) 52%,
+      rgba(0, 0, 0, 0.82) 61%,
+      #000 70%,
+      #000 100%
+    );
+    bottom: 0;
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+    z-index: 0;
+  }
+  .tending-studio__hero-img { display: block; height: 100%; object-fit: cover; object-position: right center; width: 100%; }
+  .tending-studio__hero-overlay {
+    display: flex;
+    flex-direction: column;
+    max-width: 620px;
+    padding: clamp(28px, 3vw, 48px);
+    position: relative;
+    width: 44%;
+    z-index: 2;
+  }
+  .tending-studio__hero-main--text-only .tending-studio__hero-overlay { max-width: none; width: 100%; }
+  .tending-studio__hero-head { margin: 0; }
+  .tending-studio__hero-head .tending-studio__kicker { margin: 0 0 12px; }
+  .tending-studio__hero-title {
+    font-family: var(--tending-serif);
+    font-size: clamp(1.5rem, 2.2vw, 2.25rem);
+    font-style: italic;
+    font-weight: 600;
+    line-height: 1.12;
+    margin: 0;
+  }
+  .tending-studio__hero-body { margin: 14px 0 0; }
+  .tending-studio__hero-desc { color: #4a4743; font-size: 0.875rem; line-height: 1.55; margin: 0; }
+
+  /* ---- how studio works (r69): compact dusty-rose waistline ---- */
+  .tending-studio__how { background: var(--color-inner-dusty-rose); padding: clamp(24px, 3vw, 36px) 0; }
+  .tending-studio__how-head h2 {
+    font-family: var(--tending-serif);
+    font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.15;
+    margin: 0;
+    text-wrap: pretty;
+  }
+  .tending-studio__steps {
+    column-gap: clamp(20px, 2.6vw, 32px);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    list-style: none;
+    margin: clamp(18px, 2.2vw, 26px) 0 0;
+    padding: 0;
+  }
+  .tending-studio__step { min-width: 0; }
+  .tending-studio__step + .tending-studio__step { border-left: 1px solid #b49390; padding-left: clamp(20px, 2.6vw, 32px); }
+  .tending-studio__step-num {
+    color: var(--color-text-primary);
+    display: block;
+    font-family: var(--tending-serif);
+    font-size: clamp(1.75rem, 2.4vw, 2.25rem);
+    font-style: italic;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .tending-studio__step-copy h3 { font-size: 1.0625rem; font-weight: 700; letter-spacing: 0.02em; line-height: 1.4; margin: 10px 0 0; }
+  .tending-studio__step-copy p { color: #4a4743; font-size: 0.9375rem; line-height: 1.55; margin: 6px 0 0; max-width: 36ch; }
+
+  /* ---- philosophy (r70): ivory band, image placeholder left / text column
+       right. No border under the how band — the background change alone
+       separates them.
+       r71: left side is a two-up image group; each image is a 1:1 cover
+       container, so the group height stays close to the text column. ---- */
+  .tending-studio__philosophy { background: var(--color-page-ivory); padding: clamp(14px, 2vw, 24px) 0 clamp(28px, 3.4vw, 40px); }
+  .tending-studio__philosophy-panel {
+    align-items: center;
+    column-gap: clamp(28px, 3.2vw, 44px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    padding: 0;
+  }
+  .tending-studio__philosophy-media-group {
+    display: grid;
+    gap: clamp(10px, 1.4vw, 16px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-width: 0;
+  }
+  .tending-studio__philosophy-media {
+    align-items: center;
+    aspect-ratio: 1 / 1;
+    background: #dedbd5;
+    color: #5c5a56;
+    display: flex;
+    font-size: 0.78rem;
+    justify-content: center;
+    letter-spacing: 0.09em;
+    min-width: 0;
+    overflow: hidden;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .tending-studio__philosophy-img { display: block; height: 100%; object-fit: cover; object-position: center; width: 100%; }
+  .tending-studio__philosophy-title {
+    font-family: var(--tending-serif);
+    font-size: clamp(1.625rem, 2.4vw, 2.125rem);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.18;
+    margin: 0;
+    text-wrap: pretty;
+  }
+  .tending-studio__philosophy-copy { min-width: 0; }
+  .tending-studio__philosophy-body { font-size: 1rem; line-height: 1.65; margin: clamp(12px, 1.4vw, 16px) 0 0; }
+  .tending-studio__philosophy-link {
+    color: var(--color-inner-dusty-rose-hover);
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    margin-top: clamp(14px, 1.6vw, 18px);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  .tending-studio__philosophy-link:hover, .tending-studio__philosophy-link:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+
+  /* ---- brand closing line (r70): every typographic value copied from the
+       homepage purpose closing statement (tending-purpose__closing) ---- */
+  .tending-studio__closing {
+    color: rgba(43, 42, 40, 0.82);
+    font-family: var(--tending-serif);
+    font-size: clamp(1rem, 1.3vw, 1.25rem);
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: 0.015em;
+    line-height: 1.56;
+    margin: clamp(32px, 2.6vw, 42px) auto 0;
+    max-width: clamp(1100px, 72vw, 1200px);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  /* ---- newsletter: the Journal module's visuals, studio copy, own form id ---- */
+  .tending-studio__newsletter { background: var(--color-inner-blush-surface); padding: clamp(28px, 3.4vw, 44px) 0; position: relative; }
+  /* r114v2: cover photo background layer behind the existing newsletter
+     content. The block's height stays content-driven; the photo only fills
+     the same box. No filter, no mask — a soft ivory text-shadow on the copy
+     keeps readability over the photo (Elle). */
+  .tending-studio__newsletter-bg { inset: 0; position: absolute; z-index: 0; }
+  .tending-studio__newsletter-bg-img { display: block; height: 100%; object-fit: cover; object-position: center; width: 100%; }
+  .tending-studio__newsletter > .tending-studio__container { position: relative; z-index: 1; }
+  .tending-studio__newsletter--photo .tending-studio__newsletter-copy h2,
+  .tending-studio__newsletter--photo .tending-studio__newsletter-desc,
+  .tending-studio__newsletter--photo .tending-studio__newsletter-note { text-shadow: 0 1px 14px rgba(247, 243, 236, 0.55); }
+  .tending-studio__newsletter-grid {
+    align-items: center;
+    column-gap: clamp(48px, 6vw, 88px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .tending-studio__newsletter-copy h2 {
+    font-family: var(--tending-serif);
+    font-size: clamp(1.75rem, 2.45vw, 2.625rem);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.12;
+    margin: 0;
+    text-wrap: pretty;
+  }
+  .tending-studio__newsletter-desc {
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.62;
+    margin: 8px 0 0;
+    max-width: 52ch;
+  }
+  .tending-studio__newsletter-row { display: flex; gap: 12px; }
+  .tending-studio__newsletter-row input {
+    background: var(--color-page-ivory);
+    border: 1px solid var(--color-border-soft);
+    color: var(--color-text-primary);
+    flex: 1 1 auto;
+    font-family: inherit;
+    font-size: 0.9375rem;
+    min-height: 52px;
+    min-width: 0;
+    padding: 12px 16px;
+  }
+  .tending-studio__newsletter-row input::placeholder { color: #8a8782; }
+  .tending-studio__newsletter-row button {
+    background: var(--color-inner-dusty-rose);
+    border: 0;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    min-height: 52px;
+    padding: 14px 28px;
+    text-transform: uppercase;
+  }
+  .tending-studio__newsletter-row button:hover, .tending-studio__newsletter-row button:active { background: var(--color-inner-dusty-rose-hover); color: var(--color-page-ivory); }
+  .tending-studio__form-success { color: var(--color-text-primary); font-size: 0.875rem; line-height: 1.5; margin: 10px 0 0; }
+  .tending-studio__form-errors { color: var(--color-inner-dusty-rose-hover); font-size: 0.8125rem; line-height: 1.5; margin: 10px 0 0; }
+  .tending-studio__form-errors ul { margin: 0; padding: 0 0 0 18px; }
+  .tending-studio__newsletter-note { color: var(--color-text-secondary); font-size: 0.75rem; letter-spacing: 0.04em; line-height: 1.5; margin: 10px 0 0; }
+
+  /* ---- mobile (same 820px breakpoint as the Journal index) ---- */
+  @media (max-width: 820px) {
+    .tending-studio__hero { padding: clamp(32px, 6vw, 48px) 24px 0; }
+    /* r83: no belt and no projects list on mobile either */
+    .tending-studio__hero-main { min-height: 0; }
+    .tending-studio__hero-image { -webkit-mask-image: none; mask-image: none; }
+    .tending-studio__hero-overlay { background: rgba(247, 243, 236, 0.8); inset-block: auto; max-width: none; padding: 20px 24px; position: relative; width: 100%; }
+    .tending-studio__hero-head, .tending-studio__hero-body { max-width: none; }
+    .tending-studio__hero-desc { font-size: 0.8125rem; }
+
+    /* how: compact dusty-rose waistline, tight stacked steps */
+    .tending-studio__how-head h2 { font-size: clamp(1.5rem, 6.6vw, 1.875rem); }
+    .tending-studio__steps { grid-template-columns: minmax(0, 1fr); margin: clamp(14px, 3vw, 18px) 0 0; }
+    .tending-studio__step + .tending-studio__step { border-left: 0; border-top: 1px solid #b49390; margin-top: 14px; padding-left: 0; padding-top: 14px; }
+    .tending-studio__step-num { font-size: clamp(1.5rem, 6vw, 1.875rem); }
+    .tending-studio__step-copy h3 { margin: 8px 0 0; }
+    .tending-studio__step-copy p { margin: 4px 0 0; }
+
+    /* philosophy (r71): two small images stay side by side, tight text below */
+    .tending-studio__philosophy-panel { grid-template-columns: minmax(0, 1fr); row-gap: clamp(14px, 2.6vw, 20px); }
+    .tending-studio__philosophy-media-group { gap: 10px; }
+    .tending-studio__philosophy-title { font-size: clamp(1.375rem, 6.2vw, 1.75rem); }
+    .tending-studio__philosophy-copy { margin: 0; }
+    .tending-studio__philosophy-body { font-size: 0.9375rem; }
+    .tending-studio__philosophy-link { margin-top: 12px; }
+    .tending-studio__closing { margin-top: clamp(36px, 6vw, 44px); }
+
+    /* newsletter: still input-then-button, tighter */
+    .tending-studio__newsletter-grid { grid-template-columns: minmax(0, 1fr); row-gap: 20px; }
+    .tending-studio__newsletter-copy h2 { font-size: clamp(1.5rem, 6.4vw, 2rem); }
+    .tending-studio__newsletter-row { flex-direction: column; }
+    .tending-studio__newsletter-row input, .tending-studio__newsletter-row button { width: 100%; }
+    .tending-studio__newsletter-row button { min-height: 48px; }
+  }
+</style>

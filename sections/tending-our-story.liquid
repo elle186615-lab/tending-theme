@@ -1,0 +1,68 @@
+{% comment %}
+  Tending Our Story page — section wrapper for templates/page.our-story.json.
+
+  All markup and styles live in snippets/tending-our-story-content.liquid
+  (single source of truth) so the page router (templates/page.json ->
+  sections/tending-page-router.liquid) can render the exact same content for
+  the live store page. If the store has no Our Story page record yet, create
+  one in admin titled "Our Story" (handle our-story) with the Default page
+  template (the admin template dropdown only lists templates from the
+  PUBLISHED theme); this template remains the spec'd one for the day the
+  theme is published.
+{% endcomment %}
+
+{% render 'tending-our-story-content', settings: section.settings %}
+
+{% # theme-check-disable ExcessiveSettingsCount — the copy/asset settings below are the page's single editing surface, matching the PDP section's 50+ settings %}
+{% schema %}
+{
+  "name": "Tending Our Story page",
+  "tag": "section",
+  "class": "tending-our-story-section",
+  "settings": [
+    { "type": "text", "id": "hero_eyebrow", "label": "Hero eyebrow", "default": "Our story" },
+    { "type": "textarea", "id": "hero_title", "label": "Hero title", "default": "A gift should feel like\nsomeone noticed." },
+    { "type": "textarea", "id": "hero_body", "label": "Hero body", "default": "Tending began with a simple belief: the most meaningful gifts are not always the grandest. They are the ones that feel considered, personal and genuinely useful long after the moment has passed." },
+    { "type": "image_picker", "id": "hero_image", "label": "Hero image" },
+    { "type": "text", "id": "hero_image_alt", "label": "Hero image alt text", "default": "The First Tending Gift Box" },
+    { "type": "text", "id": "origin_eyebrow", "label": "Origin eyebrow", "default": "Origin" },
+    { "type": "textarea", "id": "origin_title", "label": "Origin title", "default": "Made for the moments when\n“I care” deserves more than\na generic gift." },
+    { "type": "textarea", "id": "origin_body", "label": "Origin body", "default": "I’ve often found myself between two kinds of gifts — the pretty ones that look lovely at first but are soon forgotten, and the practical ones that are useful but feel impersonal. Tending is my answer to that gap: to bring beauty, usefulness and personalization into one complete gesture, so the person receiving it can feel both thought of and truly cared for." },
+    { "type": "image_picker", "id": "origin_image", "label": "Origin image" },
+    { "type": "text", "id": "origin_image_alt", "label": "Origin image alt text", "default": "Details of the pieces inside a Tending gift box" },
+    { "type": "text", "id": "philosophy_eyebrow", "label": "Philosophy eyebrow", "default": "Brand philosophy" },
+    { "type": "text", "id": "phil_1_title", "label": "Philosophy column 1 title", "default": "Considered" },
+    { "type": "textarea", "id": "phil_1_body", "label": "Philosophy column 1 text", "default": "Every piece has a reason to be there." },
+    { "type": "text", "id": "phil_2_title", "label": "Philosophy column 2 title", "default": "Personal" },
+    { "type": "textarea", "id": "phil_2_body", "label": "Philosophy column 2 text", "default": "Color, embroidery, initial and birth month turn the box into something chosen for her." },
+    { "type": "text", "id": "phil_3_title", "label": "Philosophy column 3 title", "default": "Made to remain" },
+    { "type": "textarea", "id": "phil_3_body", "label": "Philosophy column 3 text", "default": "The gift should still belong in her life after the occasion is over." },
+    { "type": "text", "id": "philosophy_quote", "label": "Pull quote", "default": "A gift box she will still use in February." },
+    { "type": "text", "id": "founder_eyebrow", "label": "Founder note eyebrow", "default": "Founder note" },
+    { "type": "text", "id": "founder_title", "label": "Founder note title", "default": "A note from Elle" },
+    { "type": "textarea", "id": "founder_body_1", "label": "Founder note paragraph 1", "default": "Tending comes from a very simple care — whether someone truly feels seen. To me, a good gift is not about how much it costs, but about how much it gets right: the color she’ll actually love, the detail that feels personal, and the pieces she will still reach for months later." },
+    { "type": "textarea", "id": "founder_body_2", "label": "Founder note paragraph 2", "default": "I want Tending to be a place for thoughtful, useful gifts — not the most extravagant, but the right ones, made with accuracy and care." },
+    { "type": "text", "id": "founder_signature", "label": "Founder signature", "default": "Elle" },
+    { "type": "text", "id": "founder_role", "label": "Founder role", "default": "Founder of Tending" },
+    { "type": "image_picker", "id": "founder_image", "label": "Founder Note image" },
+    { "type": "text", "id": "founder_image_alt", "label": "Founder Note image alt text", "default": "Elle, founder of Tending" },
+    { "type": "text", "id": "minqin_eyebrow", "label": "From the Field eyebrow", "default": "From the field" },
+    { "type": "textarea", "id": "minqin_title", "label": "From the Field title", "default": "Care should leave\nsomething behind." },
+    { "type": "textarea", "id": "minqin_body_1", "label": "From the Field paragraph 1", "default": "I travelled to Minqin to take part in anti-desertification tree planting and personally planted trees in the open land there. It was physical, simple work — digging, planting and pressing the soil, one tree at a time." },
+    { "type": "textarea", "id": "minqin_body_2", "label": "From the Field paragraph 2", "default": "The experience expanded my understanding of “tending” from caring for one person to caring for the places we share. It reminded me that care can take many forms, and that even a small, specific action can leave something meaningful behind." },
+    { "type": "image_picker", "id": "minqin_image", "label": "From the Field image" },
+    { "type": "text", "id": "minqin_image_alt", "label": "From the Field image alt text", "default": "Elle planting saxaul trees in Minqin, Gansu" },
+    { "type": "text", "id": "cta_title", "label": "CTA title", "default": "Choose a gesture that feels like her." },
+    { "type": "text", "id": "cta_primary_label", "label": "Primary button label", "default": "Explore the gift box" },
+    { "type": "url", "id": "cta_primary_url", "label": "Primary button link", "info": "Leave empty to link to The First Tending Gift Box product page." },
+    { "type": "text", "id": "cta_secondary_label", "label": "Secondary button label", "default": "Visit Tending Studio" },
+    { "type": "checkbox", "id": "studio_cta_show", "label": "Show the Studio button", "default": false, "info": "Hidden until a Studio destination exists. When enabled without a link, it falls back to the Studio section on the homepage." },
+    { "type": "url", "id": "studio_cta_url", "label": "Studio button link", "info": "Leave empty to fall back to the Studio section on the homepage (#studio-paths)." }
+  ],
+  "presets": [
+    {
+      "name": "Tending Our Story page"
+    }
+  ]
+}
+{% endschema %}

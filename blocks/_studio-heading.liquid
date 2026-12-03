@@ -1,0 +1,44 @@
+{%- doc -%}
+  Renders the Tending Studio heading on the homepage: eyebrow, display heading,
+  body copy and the Explore-the-Studio call to action. Placed as a static block
+  by sections/tending-homepage.liquid (id `studio-heading`).
+
+  Settings are read from `block.settings`.
+{%- enddoc -%}
+
+{%- liquid
+  assign heading_eyebrow = block.settings.eyebrow
+  assign heading_title = block.settings.heading
+  assign heading_body = block.settings.body
+  assign heading_cta = block.settings.cta
+  assign heading_cta_link = block.settings.cta_link | default: '/pages/studio'
+-%}
+
+{% if heading_eyebrow != blank or heading_title != blank or heading_body != blank or heading_cta != blank %}
+  <div class="tending-section-heading">
+    {% if heading_eyebrow != blank %}<p class="tending-eyebrow">{{ heading_eyebrow | escape }}</p>{% endif %}
+    {% if heading_title != blank %}<h2 id="studio-title" class="tending-display">{{ heading_title | escape }}</h2>{% endif %}
+    {% if heading_body != blank %}<p class="tending-studio__body">{{ heading_body | escape }}</p>{% endif %}
+    {% if heading_cta != blank %}
+      <a class="tending-studio__cta" href="{{ heading_cta_link }}">{{ heading_cta | escape }} <span aria-hidden="true">→</span></a>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .tending-studio__body { margin: 14px 0 0; max-width: 44em; }
+  .tending-studio__cta { border-bottom: 1px solid currentColor; color: inherit; display: inline-block; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; margin-top: 22px; padding-bottom: 6px; text-decoration: none; text-transform: uppercase; width: fit-content; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Studio heading",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "TENDING STUDIO" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Thoughtful things, made your way." },
+    { "type": "textarea", "id": "body", "label": "Body", "default": "Crochet projects to learn, make, or keep." },
+    { "type": "text", "id": "cta", "label": "CTA label", "default": "EXPLORE THE STUDIO" },
+    { "type": "url", "id": "cta_link", "label": "CTA link", "info": "Leave empty to link to the Studio landing page." }
+  ]
+}
+{% endschema %}

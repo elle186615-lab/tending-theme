@@ -1,0 +1,57 @@
+{% render 'tending-faq-content', settings: section.settings %}
+
+{% schema %}
+{
+  "name": "Tending FAQ page",
+  "tag": "section",
+  "class": "tending-faq-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Customer care"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Frequently Asked Questions"
+    },
+    {
+      "type": "text",
+      "id": "intro",
+      "label": "Description",
+      "default": "Everything you may want to know before choosing, personalizing and sending a Tending gift."
+    },
+    {
+      "type": "text",
+      "id": "help_title",
+      "label": "Help card heading",
+      "default": "Still have a question?"
+    },
+    {
+      "type": "text",
+      "id": "help_body",
+      "label": "Help card body",
+      "default": "We're here to help with questions about your gift, personalization or order. If you're contacting us about an existing order, please include your order number. We aim to respond within 24 hours."
+    },
+    {
+      "type": "text",
+      "id": "help_btn_text",
+      "label": "Help card button text",
+      "default": "Contact us"
+    },
+    {
+      "type": "url",
+      "id": "help_btn_url",
+      "label": "Help card button link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Tending FAQ page"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,106 @@
+{% comment %}
+  Tending Journal article card (r53) — the single source of article logic for
+  both the Featured Story and the Latest notes list. Renders one semantic
+  <article> built only from real article data: no fabricated dates, minutes,
+  categories or links.
+
+  Params:
+    article  (article drop, required)
+    variant  'featured' | 'latest'
+    blog     (blog drop, used as the category fallback)
+{% endcomment %}
+
+{%- comment -%}
+  Category priority: custom category metafield, then the first matching
+  theme tag (Gifting Notes / Studio Notes / Everyday Rituals / From the
+  Field), then the blog title, then hidden. Nothing is hardcoded onto an
+  article that does not actually carry it.
+{%- endcomment -%}
+{%- liquid
+  assign jcard_category = article.metafields.custom.category
+  if jcard_category == blank
+    for jcard_tag in article.tags
+      if jcard_tag == 'Gifting Notes' or jcard_tag == 'Studio Notes' or jcard_tag == 'Everyday Rituals' or jcard_tag == 'From the Field'
+        assign jcard_category = jcard_tag
+        break
+      endif
+    endfor
+  endif
+  if jcard_category == blank and blog != blank
+    assign jcard_category = blog.title
+  endif
+-%}
+
+{%- comment -%}
+  Reading time: explicit metafield when present, otherwise the stripped
+  word count at ~200 words per minute, rounded up, minimum 1.
+{%- endcomment -%}
+{%- liquid
+  assign jcard_minutes = article.metafields.custom.reading_time
+  if jcard_minutes == blank
+    assign jcard_words = article.content | strip_html | split: ' ' | size
+    assign jcard_minutes = jcard_words | divided_by: 200.0 | ceil
+  endif
+  if jcard_minutes < 1
+    assign jcard_minutes = 1
+  endif
+-%}
+
+{%- comment -%}
+  Excerpt: prefer article.excerpt; otherwise a cleaned truncation of the
+  article content (roomier for the featured story, tighter for the grid).
+{%- endcomment -%}
+{%- liquid
+  assign jcard_excerpt = article.excerpt | default: article.content
+  assign jcard_excerpt = jcard_excerpt | strip_html | strip_newlines | truncate: 220
+  if variant == 'latest'
+    assign jcard_excerpt = article.excerpt | default: article.content
+    assign jcard_excerpt = jcard_excerpt | strip_html | strip_newlines | truncate: 120
+  endif
+-%}
+
+{%- comment -%} Alt: the image's own alt text first, then the article title. {%- endcomment -%}
+{%- liquid
+  if article.image != blank
+    assign jcard_alt = article.image.alt | default: article.title
+  else
+    assign jcard_alt = article.title
+  endif
+-%}
+
+{%- if variant == 'featured' -%}
+<article class="tending-journal__feature">
+  <a class="tending-journal__media" href="{{ article.url }}" aria-label="{{ article.title }}">
+    {%- if article.image != blank -%}
+      {{ article.image | image_url: width: 1400 | image_tag: class: 'tending-journal__img', widths: '600, 900, 1200, 1400', sizes: '(min-width: 821px) 50vw, 100vw', loading: 'eager', fetchpriority: 'high', decoding: 'async', alt: jcard_alt }}
+    {%- else -%}
+      <span class="tending-journal__placeholder" aria-hidden="true"></span>
+    {%- endif -%}
+  </a>
+  <div class="tending-journal__feature-copy">
+    <p class="tending-journal__eyebrow">Featured story</p>
+    <h3 class="tending-journal__feature-title"><a href="{{ article.url }}">{{ article.title }}</a></h3>
+    <p class="tending-journal__feature-excerpt">{{ jcard_excerpt }}</p>
+    <p class="tending-journal__meta">
+      {%- if jcard_category != blank -%}<span class="tending-journal__meta-cat">{{ jcard_category }}</span> · {%- endif -%}{{ article.published_at | date: '%B %e, %Y' }} · {{ jcard_minutes }} min read
+    </p>
+    <a class="tending-journal__readlink" href="{{ article.url }}">Read the story <span aria-hidden="true">→</span></a>
+  </div>
+</article>
+{%- else -%}
+<article class="tending-journal__card">
+  <a class="tending-journal__card-media tending-journal__media" href="{{ article.url }}" aria-label="{{ article.title }}">
+    {%- if article.image != blank -%}
+      {{ article.image | image_url: width: 1000 | image_tag: class: 'tending-journal__img', widths: '400, 700, 1000', sizes: '(min-width: 821px) 30vw, 34vw', loading: 'lazy', decoding: 'async', alt: jcard_alt }}
+    {%- else -%}
+      <span class="tending-journal__placeholder" aria-hidden="true"></span>
+    {%- endif -%}
+  </a>
+  <div class="tending-journal__card-body">
+    {%- if jcard_category != blank -%}<p class="tending-journal__card-cat">{{ jcard_category }}</p>{%- endif -%}
+    <h3 class="tending-journal__card-title"><a href="{{ article.url }}">{{ article.title }}</a></h3>
+    <p class="tending-journal__card-excerpt">{{ jcard_excerpt }}</p>
+    <p class="tending-journal__meta">{{ article.published_at | date: '%B %e, %Y' }} · {{ jcard_minutes }} min read</p>
+  </div>
+</article>
+{%- endif -%}

@@ -1,0 +1,78 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "tending-studio-series",
+      "settings": {
+        "series_title": "Evergreen Floral Coaster Patterns — 9 Designs",
+        "series_overview_image": "shopify://shop_images/evergreen-floral-series-overview.png",
+        "products": [
+          "lily-of-the-valley-crochet-coaster-pattern",
+          "peach-blossom-crochet-coaster-pattern",
+          "blue-garden-crochet-coaster-pattern",
+          "blue-daisy-lace-crochet-coaster-pattern",
+          "sunflower-crochet-coaster-pattern",
+          "yellow-flower-wreath-crochet-coaster-pattern",
+          "buttercup-garland-crochet-coaster-pattern",
+          "cottage-flower-wreath-crochet-coaster-pattern",
+          "lavender-ring-crochet-coaster-pattern"
+        ],
+        "glance_format_line": "DIGITAL PATTERN · PDF",
+        "glance_format_sub": "English · US Terms",
+        "glance_skill": "2 / 5",
+        "glance_skill_sub": "Beginner-friendly",
+        "glance_making_time": "45–90 min experienced",
+        "glance_making_time_sub": "1.5–2.5 hrs beginner",
+        "glance_finished_size": "Approx. 10–13 cm",
+        "glance_finished_size_sub": "3.9–5.1 in",
+        "glance_delivery": "PDF available after purchase",
+        "glance_delivery_sub": "No physical item",
+        "glance_note": "Finished size varies by design. Final measurements may vary slightly depending on yarn choice, crochet tension, and measuring method.",
+        "story_title": "A Garden That Stays",
+        "story_cap_1_title": "Flowers in Thread",
+        "story_cap_1_text": "Nine floral designs explore petals, wreaths, lace-like details, and layered color through the warmth and texture of crochet.",
+        "story_cap_2_title": "Made for Every Season",
+        "story_cap_2_text": "Soft pastels, garden greens, sunny yellows, and quiet blues create a collection that feels at home throughout the year.",
+        "inuse_title": "Bring the Garden to the Table",
+        "inuse_cap_1_title": "For Slow Mornings",
+        "inuse_cap_1_text": "Pair a finished floral coaster with coffee or tea to make an everyday pause feel a little more considered.",
+        "inuse_cap_2_title": "Across the Table",
+        "inuse_cap_2_text": "Mix different flowers and colors to create an easy, collected look for brunches, place settings, and shared meals.",
+        "inuse_cap_3_title": "A Garden to Give",
+        "inuse_cap_3_text": "Make one for a small gesture, or crochet a coordinated set as a thoughtful housewarming or hostess gift.",
+        "related_title_1": "Seasonal Crochet Coaster Patterns",
+        "related_url_1": "/pages/studio?view=seasonal-crochet-coaster-patterns",
+        "related_title_2": "Christmas Crochet Charm Patterns",
+        "related_url_2": "/pages/studio?view=christmas-crochet-charm-patterns",
+        "related_title_3": "Christmas Crochet Coaster Sets",
+        "related_url_3": "/pages/studio?view=christmas-crochet-coaster-sets",
+        "related_title_4": "Floral Crochet Coaster Sets",
+        "related_url_4": "/pages/studio?view=floral-crochet-coaster-sets",
+        "related_title_5": "Christmas Crochet Bag Charm Sets",
+        "related_url_5": "/pages/studio?view=christmas-crochet-bag-charm-sets",
+        "related_image_1": "shopify://shop_images/seasonal-coaster-series-overview.jpg",
+        "related_image_2": "shopify://shop_images/christmas-charm-series-overview.png",
+        "related_image_3": "shopify://shop_images/christmas-coaster-sets-card.jpg",
+        "related_image_4": "shopify://shop_images/floral-coaster-sets-card.jpg",
+        "related_image_5": "shopify://shop_images/christmas-bag-charm-sets-card.jpg",
+        "story_image_1": "shopify://shop_images/tending-floral-story-1.png",
+        "story_image_2": "shopify://shop_images/tending-floral-story-2.png",
+        "inuse_image_1": "shopify://shop_images/tending-floral-inuse-1.png",
+        "inuse_image_2": "shopify://shop_images/tending-floral-inuse-2.png",
+        "inuse_image_3": "shopify://shop_images/tending-floral-inuse-3.png",
+        "gallery_image": "shopify://shop_images/tending-floral-gallery.png"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

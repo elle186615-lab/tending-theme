@@ -1,0 +1,77 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */{
+  "sections": {
+    "main": {
+      "type": "tending-studio-series",
+      "settings": {
+        "series_title": "Formi Zodiac Crochet Characters — 12 Designs",
+        "series_overview_image": "shopify://shop_images/formi-zodiac-series-overview.png",
+        "series_overview_label": "The Zodiac Series",
+        "design_label": "Choose Your Zodiac Sign",
+        "skin_tone_mode": true,
+        "products": [
+          "aries-formi-the-brave-spark",
+          "taurus-formi-the-steady-heart",
+          "gemini-formi-the-bright-twin",
+          "cancer-formi-the-gentle-keeper",
+          "leo-formi-the-golden-glow",
+          "virgo-formi-the-quiet-bloom",
+          "libra-formi-the-soft-balance",
+          "scorpio-formi-the-secret-flame",
+          "sagittarius-formi-the-wandering-star",
+          "capricorn-formi-the-patient-climb",
+          "aquarius-formi-the-blue-current",
+          "pisces-formi-the-dreaming-tide"
+        ],
+        "glance_format_line": "FINISHED PIECE",
+        "glance_delivery": "Ships in 2–3 weeks",
+        "set_show_lead_note": false,
+        "set_lead_time": "Ships in 2–3 weeks",
+        "set_show_collection_note": false,
+        "story_title": "Written in the Stars, Made by Hand",
+        "story_cap_1_title": "Twelve Signs, Twelve Worlds",
+        "story_cap_1_text": "Each Formi turns a zodiac sign into a cheerful handmade character, with its own colors, shapes, and personality.",
+        "story_cap_2_title": "Made More Like You",
+        "story_cap_2_text": "Choose from five skin tones to make your zodiac Formi feel closer to you—or someone you know by heart.",
+        "inuse_title": "A Little Zodiac to Keep Close",
+        "inuse_cap_1_title": "A Birthday in the Stars",
+        "inuse_cap_1_text": "Choose their sign and skin tone for a thoughtful birthday gift made especially for them.",
+        "inuse_cap_2_title": "An Everyday Companion",
+        "inuse_cap_2_text": "Keep a Formi on a desk, shelf, or bedside table—a small handmade character to brighten the space.",
+        "inuse_cap_3_title": "Someone You Know by Heart",
+        "inuse_cap_3_text": "Match someone you love with their zodiac Formi—a little way to say, “I thought of you.”",
+        "related_title_1": "Christmas Crochet Charm Patterns",
+        "related_url_1": "/pages/studio?view=christmas-crochet-charm-patterns",
+        "related_title_2": "Seasonal Crochet Coaster Patterns",
+        "related_url_2": "/pages/studio?view=seasonal-crochet-coaster-patterns",
+        "related_title_3": "Evergreen Floral Coaster Patterns",
+        "related_url_3": "/pages/studio?view=evergreen-floral-coaster-patterns",
+        "related_title_4": "Christmas Crochet Coaster Sets",
+        "related_url_4": "/pages/studio?view=christmas-crochet-coaster-sets",
+        "related_title_5": "Christmas Crochet Bag Charm Sets",
+        "related_url_5": "/pages/studio?view=christmas-crochet-bag-charm-sets",
+        "related_image_1": "shopify://shop_images/christmas-charm-series-overview.png",
+        "related_image_2": "shopify://shop_images/seasonal-coaster-series-overview.jpg",
+        "related_image_3": "shopify://shop_images/evergreen-floral-series-overview.png",
+        "related_image_4": "shopify://shop_images/christmas-coaster-sets-card.jpg",
+        "related_image_5": "shopify://shop_images/christmas-bag-charm-sets-card.jpg",
+        "story_image_1": "shopify://shop_images/tending-zodiac-story-1.png",
+        "story_image_2": "shopify://shop_images/tending-zodiac-story-2.png",
+        "inuse_image_1": "shopify://shop_images/tending-zodiac-inuse-1.png",
+        "inuse_image_2": "shopify://shop_images/tending-zodiac-inuse-2.png",
+        "inuse_image_3": "shopify://shop_images/tending-zodiac-inuse-3.png",
+        "gallery_image": "shopify://shop_images/tending-zodiac-gallery.png"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

@@ -1,0 +1,1093 @@
+{% comment %}
+  Made for You customizer (r86, r87) — the purchasable Formi page.
+  r87: the custom crochet character is now branded "Formi"; Eye Color joined
+  the look step; the Mark step was removed entirely.
+  r109k: the machine config key is submitted as the private property
+  "_Preview configuration key" (hidden from the customer cart).
+  r109k follow-up (2026-11-21, Elle): the first option of each required group
+  (skin, hair, eye, palette) is pre-selected on entry — the preview shows a
+  complete Formi immediately and Add to Bag is enabled without any click.
+  Character still defaults to None.
+  r98: real layer assets landed. Each option block now carries an "asset" text
+  setting (theme assets file name, e.g. skin-cream.png) that feeds the preview
+  layer; the image picker remains an optional override. The five option labels
+  and resource keys were renamed to match the finished asset set (see the
+  template JSON), and every swatch color now matches its real asset.
+
+  Renders on templates/product.custom-formi.json (assigned to the Custom
+  Formi product in the admin). The old made-for-you template file now holds
+  the gift box PDP structure, so ?view=made-for-you falls back harmlessly.
+
+  Product and price model: the product owns two real variants — Essential
+  ($29) and With Character ($39). This page never shows a variant selector;
+  the hidden form variant flips automatically with the Character choice
+  (None -> Essential, any Character -> With Character) and every price on
+  the page comes from the real Shopify variant (variant.price), never from
+  hardcoded copy. The variant titles are matched through section settings
+  (essential_variant_title / character_variant_title) and fall back to the
+  product's first two variants when the titles do not match yet.
+
+  Options (skin tones, hair colors, eye colors, palettes, characters) are
+  section BLOCKS — name, internal value, swatch color and one preview image
+  each — so adding or removing options is editor work, not code work.
+
+  The right preview is a six-layer canvas (background, skin, hair, eye,
+  palette, character): identical canvas, absolutely-positioned layers,
+  object-fit contain. Missing assets hide their layer — no broken images —
+  and a placeholder silhouette holds the stage until the real assets exist
+  (r123: the customer-facing "PREVIEW ASSET PENDING" label was removed from
+  the fallback). Selection, price and cart behaviour are fully testable
+  without any image.
+
+  Cart: the section uses the theme's native product form (same mechanism as
+  the studio PDP) — POST /cart/add with the real variant id, quantity and
+  six line item properties, which the existing cart and drawer already
+  render.
+{% endcomment %}
+
+{%- liquid
+  assign mfy_root_id = 'made-for-you-' | append: section.id
+  assign mfy_form_id = 'made-for-you-form-' | append: section.id
+
+  assign mfy_essential = blank
+  assign mfy_character = blank
+  for mfy_v in product.variants
+    if mfy_v.title == section.settings.essential_variant_title
+      assign mfy_essential = mfy_v
+    endif
+    if mfy_v.title == section.settings.character_variant_title
+      assign mfy_character = mfy_v
+    endif
+  endfor
+  if mfy_essential == blank
+    assign mfy_essential = product.variants[0]
+  endif
+  if mfy_character == blank
+    assign mfy_character = product.variants[1]
+  endif
+  if mfy_character == blank
+    assign mfy_character = mfy_essential
+  endif
+
+  assign mfy_has_skin = false
+  assign mfy_has_hair = false
+  assign mfy_has_eye = false
+  assign mfy_has_palette = false
+  assign mfy_has_character = false
+  for mfy_block in section.blocks
+    if mfy_block.type == 'skin_tone'
+      assign mfy_has_skin = true
+    elsif mfy_block.type == 'hair_color'
+      assign mfy_has_hair = true
+    elsif mfy_block.type == 'eye_color'
+      assign mfy_has_eye = true
+    elsif mfy_block.type == 'palette'
+      assign mfy_has_palette = true
+    elsif mfy_block.type == 'character'
+      assign mfy_has_character = true
+    endif
+  endfor
+-%}
+
+{% if product == blank %}
+  <div class="made-for-you" id="{{ mfy_root_id }}">
+    <div class="mfy-container mfy-empty">
+      <p>This template renders on the Made for You product page. Pick the custom product in the theme editor to see the full customizer.</p>
+    </div>
+  </div>
+{% else %}
+<div class="made-for-you" id="{{ mfy_root_id }}">
+
+  {% comment %} ---- page header banner (r90): Studio-hero feel. The image
+       covers the whole band and fades in from the right through a real alpha
+       mask (no white veil), so the left copy band stays on the ivory page
+       background. No image picked -> soft gradient placeholder. ---- {% endcomment %}
+  <header class="mfy-head{% if section.settings.head_image == blank %} mfy-head--placeholder{% endif %}">
+    <div class="mfy-head__media" aria-hidden="true">
+      {% if section.settings.head_image != blank %}
+        {{
+          section.settings.head_image
+          | image_url: width: 1800
+          | image_tag:
+            widths: '600, 900, 1200, 1500, 1800',
+            sizes: '100vw',
+            loading: 'eager',
+            fetchpriority: 'high',
+            class: 'mfy-head__img'
+        }}
+      {% endif %}
+    </div>
+    <div class="mfy-head__overlay">
+      <p class="mfy-head__kicker">{{ section.settings.head_kicker }}</p>
+      <h1 class="mfy-head__title">{{ section.settings.head_title }}</h1>
+      <p class="mfy-head__subtitle">{{ section.settings.head_subtitle }}</p>
+      <p class="mfy-head__body">{{ section.settings.head_body }}</p>
+      <p class="mfy-head__note">{{ section.settings.head_note }}</p>
+    </div>
+  </header>
+
+  <div class="mfy-container">
+
+    <div class="mfy-grid">
+
+      {% comment %} ---- left: options + summary ---- {% endcomment %}
+      <div class="mfy-panel">
+
+        {% comment %} 1. Choose Your Look — skin, hair, eye; the first option of
+             each group is pre-selected (r109k follow-up, Elle 2026-11-21):
+             the preview shows a complete Formi on entry and Add to Bag is
+             immediately enabled; the customer can change any option {% endcomment %}
+        <section class="mfy-opt-section" aria-labelledby="{{ mfy_root_id }}-look-title">
+          <h2 class="mfy-opt-section__title" id="{{ mfy_root_id }}-look-title">{{ section.settings.section_look_label }}</h2>
+          <p class="mfy-config-guide">{{ section.settings.config_guide | escape }}</p>
+
+          {%- comment %} r109k follow-up: default-select the first block of each
+               group. Computed by type + id because forloop.first is only true
+               for the first block of the whole section, not of each group {% endcomment -%}
+          {%- liquid
+            assign mfy_first_skin = blank
+            assign mfy_first_hair = blank
+            assign mfy_first_eye = blank
+            assign mfy_first_palette = blank
+            for mfy_default_block in section.blocks
+              if mfy_default_block.type == 'skin_tone' and mfy_first_skin == blank
+                assign mfy_first_skin = mfy_default_block.id
+              elsif mfy_default_block.type == 'hair_color' and mfy_first_hair == blank
+                assign mfy_first_hair = mfy_default_block.id
+              elsif mfy_default_block.type == 'eye_color' and mfy_first_eye == blank
+                assign mfy_first_eye = mfy_default_block.id
+              elsif mfy_default_block.type == 'palette' and mfy_first_palette == blank
+                assign mfy_first_palette = mfy_default_block.id
+              endif
+            endfor
+          -%}
+
+          {% if mfy_has_skin %}
+          <fieldset class="mfy-group">
+            <legend class="mfy-group__title">{{ section.settings.skin_label }} <span class="mfy-group__req" aria-hidden="true">· Required</span></legend>
+            <div class="mfy-options">
+              {% for mfy_block in section.blocks %}
+                {% if mfy_block.type == 'skin_tone' %}
+                  <button
+                    type="button"
+                    class="mfy-opt-btn"
+                    data-group="skin"
+                    data-name="{{ mfy_block.settings.name | escape }}"
+                    data-value="{{ mfy_block.settings.value | default: mfy_block.settings.name | escape }}"
+                    data-color="{{ mfy_block.settings.color | default: '#d9c4b4' | escape }}"
+                    data-img="{%- if mfy_block.settings.image != blank -%}{{ mfy_block.settings.image | image_url: width: 800 }}{%- elsif mfy_block.settings.asset != blank -%}{{ mfy_block.settings.asset | asset_url }}{%- endif -%}"
+                    aria-pressed="{% if mfy_block.id == mfy_first_skin %}true{% else %}false{% endif %}"
+                  >
+                    <span class="mfy-opt-btn__swatch" aria-hidden="true" style="background: {{ mfy_block.settings.color | default: '#d9c4b4' | escape }};"></span>
+                    <span class="mfy-opt-btn__name">{{ mfy_block.settings.name | escape }}</span>
+                  </button>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </fieldset>
+          {% endif %}
+
+          {% if mfy_has_hair %}
+          <fieldset class="mfy-group">
+            <legend class="mfy-group__title">{{ section.settings.hair_label }} <span class="mfy-group__req" aria-hidden="true">· Required</span></legend>
+            <div class="mfy-options">
+              {% for mfy_block in section.blocks %}
+                {% if mfy_block.type == 'hair_color' %}
+                  <button
+                    type="button"
+                    class="mfy-opt-btn"
+                    data-group="hair"
+                    data-name="{{ mfy_block.settings.name | escape }}"
+                    data-value="{{ mfy_block.settings.value | default: mfy_block.settings.name | escape }}"
+                    data-color="{{ mfy_block.settings.color | default: '#4a3226' | escape }}"
+                    data-img="{%- if mfy_block.settings.image != blank -%}{{ mfy_block.settings.image | image_url: width: 800 }}{%- elsif mfy_block.settings.asset != blank -%}{{ mfy_block.settings.asset | asset_url }}{%- endif -%}"
+                    aria-pressed="{% if mfy_block.id == mfy_first_hair %}true{% else %}false{% endif %}"
+                  >
+                    <span class="mfy-opt-btn__swatch" aria-hidden="true" style="background: {{ mfy_block.settings.color | default: '#4a3226' | escape }};"></span>
+                    <span class="mfy-opt-btn__name">{{ mfy_block.settings.name | escape }}</span>
+                  </button>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </fieldset>
+          {% endif %}
+
+          {% if mfy_has_eye %}
+          <fieldset class="mfy-group">
+            <legend class="mfy-group__title">{{ section.settings.eye_label }} <span class="mfy-group__req" aria-hidden="true">· Required</span></legend>
+            <div class="mfy-options">
+              {% for mfy_block in section.blocks %}
+                {% if mfy_block.type == 'eye_color' %}
+                  <button
+                    type="button"
+                    class="mfy-opt-btn"
+                    data-group="eye"
+                    data-name="{{ mfy_block.settings.name | escape }}"
+                    data-value="{{ mfy_block.settings.value | default: mfy_block.settings.name | escape }}"
+                    data-color="{{ mfy_block.settings.color | default: '#6b4a32' | escape }}"
+                    data-img="{%- if mfy_block.settings.image != blank -%}{{ mfy_block.settings.image | image_url: width: 800 }}{%- elsif mfy_block.settings.asset != blank -%}{{ mfy_block.settings.asset | asset_url }}{%- endif -%}"
+                    aria-pressed="{% if mfy_block.id == mfy_first_eye %}true{% else %}false{% endif %}"
+                  >
+                    <span class="mfy-opt-btn__swatch" aria-hidden="true" style="background: {{ mfy_block.settings.color | default: '#6b4a32' | escape }};"></span>
+                    <span class="mfy-opt-btn__name">{{ mfy_block.settings.name | escape }}</span>
+                  </button>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </fieldset>
+          {% endif %}
+        </section>
+
+        {% comment %} 2. Choose Your Palette — first palette pre-selected (r109k follow-up) {% endcomment %}
+        {% if mfy_has_palette %}
+        <section class="mfy-opt-section" aria-labelledby="{{ mfy_root_id }}-palette-title">
+          <h2 class="mfy-opt-section__title" id="{{ mfy_root_id }}-palette-title">{{ section.settings.section_palette_label }}</h2>
+          <fieldset class="mfy-group">
+            <legend class="mfy-group__title">{{ section.settings.palette_label }} <span class="mfy-group__req" aria-hidden="true">· Required</span></legend>
+            <div class="mfy-options">
+              {% for mfy_block in section.blocks %}
+                {% if mfy_block.type == 'palette' %}
+                  <button
+                    type="button"
+                    class="mfy-opt-btn"
+                    data-group="palette"
+                    data-name="{{ mfy_block.settings.name | escape }}"
+                    data-value="{{ mfy_block.settings.value | default: mfy_block.settings.name | escape }}"
+                    data-color="{{ mfy_block.settings.color | default: '#9e5a54' | escape }}"
+                    data-img="{%- if mfy_block.settings.image != blank -%}{{ mfy_block.settings.image | image_url: width: 800 }}{%- elsif mfy_block.settings.asset != blank -%}{{ mfy_block.settings.asset | asset_url }}{%- endif -%}"
+                    aria-pressed="{% if mfy_block.id == mfy_first_palette %}true{% else %}false{% endif %}"
+                  >
+                    <span class="mfy-opt-btn__swatch" aria-hidden="true" style="background: {{ mfy_block.settings.color | default: '#9e5a54' | escape }};"></span>
+                    <span class="mfy-opt-btn__name">{{ mfy_block.settings.name | escape }}</span>
+                  </button>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </fieldset>
+        </section>
+        {% endif %}
+
+        {% comment %} 3. Add Character (optional) {% endcomment %}
+        {% if mfy_has_character %}
+        <section class="mfy-opt-section" aria-labelledby="{{ mfy_root_id }}-character-title">
+          <h2 class="mfy-opt-section__title mfy-opt-section__title--with-info" id="{{ mfy_root_id }}-character-title">
+            {%- assign mfy_char_label = section.settings.section_character_label -%}
+            {%- assign mfy_char_parts = mfy_char_label | split: 'Optional' -%}
+            {%- if mfy_char_parts.size > 1 -%}
+            {{ mfy_char_parts[0] }}<span class="mfy-opt-info-wrap">Optional
+            {%- else -%}
+            {{ mfy_char_label }}<span class="mfy-opt-info-wrap">
+            {%- endif -%}
+              <span class="mfy-opt-info">
+                <input type="checkbox" id="mfy-info-{{ section.id }}" class="mfy-opt-info__input" aria-label="What is a finishing detail?">
+                <label class="mfy-opt-info__toggle" for="mfy-info-{{ section.id }}" aria-hidden="true"><svg viewBox="0 0 16 16" width="15" height="15" focusable="false"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7.2v3.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="4.8" r="0.9" fill="currentColor"/></svg></label>
+                <span class="mfy-opt-info__panel" role="tooltip">Choose a detail that reminds you of something they wear, a look they choose for themselves, or a reference you both recognize. If none feels meaningful, select None and let the colors do the work.</span>
+              </span>
+            </span>
+          </h2>
+          <fieldset class="mfy-group">
+            <legend class="mfy-group__title">{{ section.settings.character_label }} <span class="mfy-group__opt" aria-hidden="true">· Optional</span></legend>
+            <div class="mfy-options">
+              <button type="button" class="mfy-opt-btn mfy-opt-btn--none" data-group="character" data-name="None" data-value="none" aria-pressed="true">
+                <span class="mfy-opt-btn__name">None</span>
+                <span class="mfy-opt-btn__price" aria-hidden="true">Included</span>
+              </button>
+              {% for mfy_block in section.blocks %}
+                {% if mfy_block.type == 'character' %}
+                  <button
+                    type="button"
+                    class="mfy-opt-btn"
+                    data-group="character"
+                    data-name="{{ mfy_block.settings.name | escape }}"
+                    data-value="{{ mfy_block.settings.value | default: mfy_block.settings.name | escape }}"
+                    data-color="{{ mfy_block.settings.color | default: '#c9809b' | escape }}"
+                    data-img="{%- if mfy_block.settings.image != blank -%}{{ mfy_block.settings.image | image_url: width: 800 }}{%- elsif mfy_block.settings.asset != blank -%}{{ mfy_block.settings.asset | asset_url }}{%- endif -%}"
+                    aria-pressed="false"
+                  >
+                    <span class="mfy-opt-btn__swatch" aria-hidden="true" style="background: {{ mfy_block.settings.color | default: '#c9809b' | escape }};"></span>
+                    <span class="mfy-opt-btn__name">{{ mfy_block.settings.name | escape }}</span>
+                    <span class="mfy-opt-btn__price" aria-hidden="true">+$10</span>
+                  </button>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </fieldset>
+        </section>
+        {% endif %}
+
+        {% comment %} r144: Your Order — a compact purchase block (Quantity,
+             Total, notes, button). The option recap lives in the preview
+             column only, so the left column no longer repeats it. {% endcomment %}
+        <section class="mfy-opt-section mfy-buy" aria-labelledby="{{ mfy_root_id }}-buy-title">
+          <h2 class="mfy-opt-section__title" id="{{ mfy_root_id }}-buy-title">{{ section.settings.section_summary_label }}</h2>
+
+          {% form 'product', product, id: mfy_form_id, class: 'mfy-form', novalidate: 'novalidate' %}
+            <input type="hidden" name="id" value="{{ mfy_essential.id | default: 0 }}">
+            <input type="hidden" name="quantity" value="1">
+            <input type="hidden" name="properties[Skin tone]" value="">
+            <input type="hidden" name="properties[Hair color]" value="">
+            <input type="hidden" name="properties[Eye color]" value="">
+            <input type="hidden" name="properties[Palette]" value="">
+            <input type="hidden" name="properties[Character]" value="">
+            <input type="hidden" name="properties[_Preview configuration key]" value="">
+
+            <dl class="mfy-summary">
+              <div class="mfy-summary__row mfy-summary__row--qty">
+                <dt>Quantity</dt>
+                <dd>
+                  <span class="mfy-qty">
+                    <button type="button" class="mfy-qty__btn" data-qty-minus aria-label="Decrease quantity">−</button>
+                    <span class="mfy-qty__val" data-qty-val>1</span>
+                    <button type="button" class="mfy-qty__btn" data-qty-plus aria-label="Increase quantity">+</button>
+                  </span>
+                </dd>
+              </div>
+              <div class="mfy-summary__row mfy-summary__row--total">
+                <dt><span data-mfy-variant-label>Essential</span> · total</dt>
+                <dd><span data-mfy-price>$0.00</span></dd>
+              </div>
+            </dl>
+
+            <p class="mfy-ship">{{ section.settings.shipping_note | escape | newline_to_br }}</p>
+
+            <p class="mfy-missing" data-mfy-missing aria-live="polite"></p>
+
+            <button type="submit" class="mfy-atc" data-mfy-add disabled>Add your Formi to the bag</button>
+          {% endform %}
+        </section>
+
+      </div>
+
+      {% comment %} ---- right: layered preview ---- {% endcomment %}
+      <div class="mfy-preview">
+        <div class="mfy-preview__sticky">
+          <div class="mfy-preview__canvas" data-mfy-canvas>
+            {% comment %} background layer: real silhouette image when set,
+                 otherwise the placeholder dumpling silhouette {% endcomment %}
+            {% if section.settings.preview_background != blank %}
+              <img class="mfy-layer mfy-layer--background" data-layer="background" src="{{ section.settings.preview_background | image_url: width: 900 }}" alt="" width="{{ section.settings.preview_background.width }}" height="{{ section.settings.preview_background.height }}" loading="eager">
+            {% else %}
+              <div class="mfy-layer mfy-layer--background mfy-placeholder" data-layer="background">
+                <svg viewBox="0 0 200 200" width="120" height="120" aria-hidden="true" focusable="false">
+                  <ellipse cx="100" cy="126" rx="62" ry="50" fill="#f7f3ec" stroke="#c7a3a0" stroke-width="2.5"/>
+                  <path d="M100 76 q-14 -26 2 -34 q16 -8 4 34" fill="none" stroke="#c7a3a0" stroke-width="2.5" stroke-linecap="round"/>
+                  <circle cx="80" cy="118" r="2.6" fill="#2b2a28"/>
+                  <circle cx="120" cy="118" r="2.6" fill="#2b2a28"/>
+                  <path d="M92 138 q8 6 16 0" fill="none" stroke="#2b2a28" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+            {% endif %}
+            <img class="mfy-layer mfy-layer--skin" data-layer="skin" alt="" width="800" height="800" hidden>
+            <img class="mfy-layer mfy-layer--hair" data-layer="hair" alt="" width="800" height="800" hidden>
+            <img class="mfy-layer mfy-layer--eye" data-layer="eye" alt="" width="800" height="800" hidden>
+            <img class="mfy-layer mfy-layer--palette" data-layer="palette" alt="" width="800" height="800" hidden>
+            <img class="mfy-layer mfy-layer--character" data-layer="character" alt="" width="800" height="800" hidden>
+          </div>
+          <p class="mfy-preview__combo-label">Preview is a visual guide. Handmade variation is expected.</p>
+          <p class="mfy-preview__combo" data-mfy-combo aria-live="polite">Skin tone · Hair color · Eye color · Palette · Finishing detail</p>
+          <div class="mfy-preview__chips" data-mfy-chips>
+            <span class="mfy-chip" data-chip="skin">Skin tone —</span>
+            <span class="mfy-chip" data-chip="hair">Hair color —</span>
+            <span class="mfy-chip" data-chip="eye">Eye color —</span>
+            <span class="mfy-chip" data-chip="palette">Palette —</span>
+            <span class="mfy-chip" data-chip="character">Finishing detail None</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    {% comment %} ---- mobile purchase bar (fixed, form-connected) ---- {% endcomment %}
+    <div class="mfy-mobile-bar" data-mfy-mobile-bar>
+      <div class="mfy-mobile-bar__inner">
+        <div class="mfy-mobile-bar__price">
+          <span class="mfy-mobile-bar__label" data-mfy-variant-label>Essential</span>
+          <span data-mfy-price>$0.00</span>
+        </div>
+        <button type="submit" form="{{ mfy_form_id }}" class="mfy-atc mfy-atc--bar" data-mfy-add-bar disabled>Add to bag</button>
+      </div>
+      <p class="mfy-missing mfy-missing--bar" data-mfy-missing-bar aria-live="polite"></p>
+    </div>
+    <div class="mfy-mobile-bar-spacer" aria-hidden="true"></div>
+
+    <script type="application/json" data-mfy-config>
+      {
+        "essential": {"id": {{ mfy_essential.id | default: 0 }}, "price": {{ mfy_essential.price | default: 0 }}, "title": {{ section.settings.essential_variant_title | json }}, "available": {{ mfy_essential.available | default: false }}},
+        "character": {"id": {{ mfy_character.id | default: 0 }}, "price": {{ mfy_character.price | default: 0 }}, "title": {{ section.settings.character_variant_title | json }}, "available": {{ mfy_character.available | default: false }}},
+        "currency": {{ shop.currency | json }},
+        "addLabel": {{ section.settings.add_button_label | json }}
+      }
+    </script>
+  </div>
+</div>
+{% endif %}
+
+<style>
+  .made-for-you {
+    --tending-serif: 'Tending Serif', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    background: var(--color-page-ivory, #f7f3ec);
+    color: #2b2a28;
+    font-family: var(--font-body--family);
+  }
+  .made-for-you *, .made-for-you *::before, .made-for-you *::after { box-sizing: border-box; }
+  .made-for-you :focus-visible { outline: 2px solid #2b2a28; outline-offset: 2px; }
+  .mfy-container { margin: 0 auto; max-width: 1240px; padding: 0 clamp(24px, 5vw, 60px); }
+  .mfy-empty { padding: clamp(48px, 8vw, 96px) 24px; text-align: center; }
+  .mfy-empty p { color: var(--color-text-secondary, #5b5955); font-size: 0.9375rem; line-height: 1.6; margin: 0; }
+
+  /* ---- page header banner (r90): Studio-hero feel. The image covers the whole
+     band and fades in from the right through a real alpha mask, so the copy band
+     stays legible on the ivory background; the soft half-opaque transition reads
+     as a gentle blur between copy and image. ---- */
+  .mfy-head {
+    align-items: center;
+    background: var(--color-page-ivory, #f7f3ec);
+    display: flex;
+    min-height: clamp(320px, 24vw, 380px);
+    overflow: hidden;
+    position: relative;
+  }
+  .mfy-head__media {
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      transparent 30%,
+      rgba(0, 0, 0, 0.08) 39%,
+      rgba(0, 0, 0, 0.28) 48%,
+      rgba(0, 0, 0, 0.58) 57%,
+      rgba(0, 0, 0, 0.82) 66%,
+      #000 75%,
+      #000 100%
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      transparent 30%,
+      rgba(0, 0, 0, 0.08) 39%,
+      rgba(0, 0, 0, 0.28) 48%,
+      rgba(0, 0, 0, 0.58) 57%,
+      rgba(0, 0, 0, 0.82) 66%,
+      #000 75%,
+      #000 100%
+    );
+    bottom: 0;
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+    z-index: 0;
+  }
+  .mfy-head--placeholder .mfy-head__media {
+    background: linear-gradient(105deg, #f4e9e7 0%, #e8d5c9 48%, #d9b8a0 100%);
+  }
+  .mfy-head__img { display: block; height: 100%; object-fit: cover; object-position: right center; width: 100%; }
+  .mfy-head__overlay {
+    max-width: 640px;
+    padding: clamp(32px, 4vw, 56px) clamp(24px, 5vw, 60px);
+    position: relative;
+    width: 52%;
+    z-index: 2;
+  }
+  .mfy-head__kicker { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.16em; margin: 0 0 10px; text-transform: uppercase; }
+  .mfy-head__title { font-family: var(--tending-serif); font-size: clamp(2rem, 4vw, 2.875rem); font-style: italic; font-weight: 600; letter-spacing: 0.01em; line-height: 1.1; margin: 0; }
+  .mfy-head__subtitle { font-family: var(--tending-serif); font-size: clamp(1.25rem, 2vw, 1.5rem); font-style: italic; font-weight: 600; letter-spacing: 0.01em; line-height: 1.25; margin: 14px 0 0; }
+  .mfy-head__body { color: var(--color-text-secondary, #5b5955); font-size: 1rem; line-height: 1.65; margin: 10px 0 0; max-width: 56ch; }
+  .mfy-head__note { color: var(--color-text-secondary, #5b5955); font-size: 0.75rem; letter-spacing: 0.04em; line-height: 1.5; margin: 12px 0 0; }
+
+  /* ---- two-column core ---- */
+  .mfy-grid { column-gap: clamp(32px, 5vw, 72px); display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); padding-bottom: clamp(40px, 6vw, 72px); }
+  .mfy-panel { min-width: 0; }
+  /* r142: quiet guide line directly under the Step 1 title — small sans,
+     soft gray, no box, 16-20px above the first group legend */
+  .mfy-config-guide { color: rgba(158, 90, 84, 0.75); font-size: 0.8125rem; letter-spacing: 0.01em; line-height: 1.55; margin: 6px 0 18px; }
+
+  .mfy-opt-section { border-top: 1px solid var(--color-border-soft, #e6e2db); padding: clamp(22px, 3vw, 32px) 0 0; }
+  .mfy-opt-section + .mfy-opt-section { margin-top: clamp(22px, 3vw, 32px); }
+  .mfy-opt-section__title { font-family: var(--tending-serif); font-size: clamp(1.25rem, 1.9vw, 1.5rem); font-style: italic; font-weight: 600; letter-spacing: 0.01em; line-height: 1.2; margin: 0; }
+  /* r143: the Step 3 title carries an inline icon, so it runs slightly
+     smaller than the other step titles to keep the whole line on one row
+     inside the 42fr options column */
+  .mfy-opt-section__title--with-info { font-size: clamp(1.1875rem, 1.7vw, 1.375rem); }
+  .mfy-opt-section__sub { color: var(--color-text-secondary, #5b5955); font-size: 0.875rem; letter-spacing: 0.02em; line-height: 1.5; margin: 6px 0 0; }
+  /* r140: option price suffix ("None — Included", "Bow — +$10"). r143: the
+     finishing-detail info icon sits inline right after "Optional" in the
+     Step 3 title — the wrap pair never splits, the tooltip is an absolute
+     overlay (hover/focus on desktop, tap toggles on touch). */
+  .mfy-opt-btn__price { color: var(--color-text-secondary, #5b5955); font-size: 0.75rem; font-weight: 400; }
+  .mfy-opt-btn__price::before { content: ' — '; }
+  .mfy-opt-info-wrap { white-space: nowrap; }
+  .mfy-opt-info { display: inline-block; position: relative; vertical-align: -2px; }
+  .mfy-opt-info__input { clip: rect(0 0 0 0); clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
+  .mfy-opt-info__toggle {
+    align-items: center;
+    background: transparent;
+    border: 1px solid var(--color-border-soft, #e6e2db);
+    border-radius: 50%;
+    color: var(--color-text-secondary, #5b5955);
+    cursor: pointer;
+    display: inline-flex;
+    height: 17px;
+    justify-content: center;
+    margin-left: 7px;
+    padding: 0;
+    width: 17px;
+  }
+  .mfy-opt-info__input:focus-visible + .mfy-opt-info__toggle { outline: 2px solid #2b2a28; outline-offset: 2px; }
+  .mfy-opt-info__panel {
+    background: var(--color-page-ivory, #f7f3ec);
+    border: 1px solid var(--color-border-soft, #e6e2db);
+    color: var(--color-text-secondary, #5b5955);
+    display: none;
+    font-size: 0.8125rem;
+    left: 0;
+    line-height: 1.55;
+    margin: 0;
+    max-width: 300px;
+    padding: 10px 12px;
+    position: absolute;
+    top: calc(100% + 8px);
+    width: max-content;
+    z-index: 5;
+  }
+  .mfy-opt-info:hover .mfy-opt-info__panel,
+  .mfy-opt-info:focus-within .mfy-opt-info__panel,
+  .mfy-opt-info__input:checked ~ .mfy-opt-info__panel { display: block; }
+  .mfy-group { border: 0; margin: 16px 0 0; min-width: 0; padding: 0; }
+  .mfy-group + .mfy-group { margin-top: 18px; }
+  .mfy-group__title { color: var(--color-text-secondary, #5b5955); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; margin: 0 0 10px; padding: 0; text-transform: uppercase; }
+  .mfy-group__req { color: #9e5a54; }
+  .mfy-group__opt { color: #8a8782; }
+
+  /* ---- option buttons: default / hover / selected / focus / disabled ---- */
+  .mfy-options { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mfy-opt-btn {
+    align-items: center;
+    background: transparent;
+    border: 1px solid var(--color-border-soft, #e6e2db);
+    border-radius: 999px;
+    color: #2b2a28;
+    cursor: pointer;
+    display: inline-flex;
+    font-family: var(--font-body--family);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    gap: 8px;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    min-height: 40px;
+    padding: 9px 14px;
+    text-align: left;
+  }
+  .mfy-opt-btn:hover { border-color: #a8a39a; }
+  .mfy-opt-btn[aria-pressed="true"] {
+    background: var(--color-inner-dusty-rose, #c7a3a0);
+    border-color: var(--color-inner-dusty-rose, #c7a3a0);
+    color: #f7f3ec;
+  }
+  .mfy-opt-btn[disabled] { cursor: not-allowed; opacity: 0.45; }
+  .mfy-opt-btn[disabled]:hover { border-color: var(--color-border-soft, #e6e2db); }
+  .mfy-opt-btn__swatch { border: 1px solid rgba(43, 42, 40, 0.18); border-radius: 50%; flex: 0 0 auto; height: 16px; width: 16px; }
+  .mfy-opt-btn[aria-pressed="true"] .mfy-opt-btn__swatch { border-color: rgba(247, 243, 236, 0.6); }
+
+  /* ---- summary + purchase ---- */
+  .mfy-form { margin-top: 16px; }
+  .mfy-summary { margin: 0; }
+  .mfy-summary__row { align-items: baseline; display: flex; font-size: 0.875rem; gap: 12px; justify-content: space-between; line-height: 1.6; padding: 7px 0; }
+  .mfy-summary__row + .mfy-summary__row { border-top: 1px solid var(--color-border-soft, #e6e2db); }
+  .mfy-summary__row dt { color: var(--color-text-secondary, #5b5955); }
+  .mfy-summary__row dd { font-weight: 600; margin: 0; text-align: right; }
+  .mfy-summary__row--qty dd { font-weight: 400; }
+  .mfy-qty { align-items: center; border: 1px solid var(--color-border-soft, #e6e2db); border-radius: 999px; display: inline-flex; }
+  .mfy-qty__btn { background: transparent; border: 0; color: #2b2a28; cursor: pointer; font-size: 1rem; height: 34px; line-height: 1; padding: 0 12px; }
+  .mfy-qty__btn:hover { color: #9e5a54; }
+  .mfy-qty__val { font-size: 0.875rem; font-weight: 600; min-width: 22px; text-align: center; }
+  .mfy-summary__row--total { border-top: 1px solid #d8d3ca; font-size: 0.9375rem; padding-top: 10px; }
+  .mfy-summary__row--total dd { font-family: var(--tending-serif); font-size: 1.125rem; font-style: italic; }
+  .mfy-ship { color: var(--color-text-secondary, #5b5955); font-size: 0.75rem; letter-spacing: 0.03em; line-height: 1.5; margin: 12px 0 0; }
+  .mfy-missing { color: #9e5a54; font-size: 0.8125rem; line-height: 1.5; margin: 10px 0 0; min-height: 1.5em; }
+  .mfy-atc {
+    background: var(--color-inner-dusty-rose, #c7a3a0);
+    border: 0;
+    border-radius: 0;
+    color: #f7f3ec;
+    cursor: pointer;
+    font-family: var(--font-body--family);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    margin-top: 6px;
+    min-height: 52px;
+    padding: 14px 20px;
+    text-transform: uppercase;
+    width: 100%;
+  }
+  .mfy-atc:hover { background: var(--color-inner-dusty-rose-hover, #9e5a54); }
+  .mfy-atc[disabled] { background: #d8d3ca; color: #8a8782; cursor: not-allowed; }
+
+  /* ---- layered preview ---- */
+  .mfy-preview { min-width: 0; }
+  .mfy-preview__sticky { position: sticky; top: calc(var(--header-group-height, 88px) + 20px); }
+  .mfy-preview__canvas {
+    aspect-ratio: 1 / 1;
+    background: #f7f3ec;
+    border: 1px solid var(--color-border-soft, #e6e2db);
+    max-width: 640px;
+    overflow: hidden;
+    position: relative;
+    width: 100%;
+  }
+  .mfy-layer { inset: 0; object-fit: contain; position: absolute; }
+  .mfy-layer[hidden] { display: none; }
+  .mfy-layer--background { height: 100%; width: 100%; }
+  .mfy-placeholder { align-items: center; display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+  .mfy-preview__combo-label { color: var(--color-text-secondary, #5b5955); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.16em; margin: 16px 0 0; text-transform: uppercase; }
+  .mfy-preview__combo { font-family: var(--tending-serif); font-size: clamp(1.0625rem, 1.6vw, 1.25rem); font-style: italic; font-weight: 600; line-height: 1.4; margin: 6px 0 0; min-height: 1.4em; }
+  .mfy-preview__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .mfy-chip { border: 1px solid var(--color-border-soft, #e6e2db); color: var(--color-text-secondary, #5b5955); font-size: 0.6875rem; letter-spacing: 0.03em; line-height: 1; padding: 5px 9px; }
+
+  /* ---- mobile purchase bar ---- */
+  .mfy-mobile-bar { display: none; }
+  .mfy-mobile-bar-spacer { display: none; }
+
+  @media (max-width: 960px) {
+    .mfy-grid { grid-template-columns: minmax(0, 1fr); row-gap: clamp(24px, 4vw, 36px); }
+    .mfy-preview { order: -1; }
+    .mfy-preview__sticky { position: static; }
+    .mfy-preview__canvas { margin: 0 auto; }
+  }
+
+  @media (max-width: 820px) {
+    /* r90 banner: full image behind a soft ivory scrim, like the Studio hero */
+    .mfy-head { min-height: 0; }
+    .mfy-head__media { -webkit-mask-image: none; mask-image: none; }
+    .mfy-head__overlay { background: rgba(247, 243, 236, 0.82); max-width: none; padding: clamp(28px, 6vw, 44px) 24px; position: relative; width: 100%; }
+    .mfy-mobile-bar {
+      background: #f7f3ec;
+      border-top: 1px solid var(--color-border-soft, #e6e2db);
+      bottom: 0;
+      box-shadow: 0 -4px 14px rgba(43, 42, 40, 0.06);
+      display: block;
+      left: 0;
+      padding: 10px clamp(16px, 4vw, 24px) calc(10px + env(safe-area-inset-bottom));
+      position: fixed;
+      right: 0;
+      z-index: 40;
+    }
+    .mfy-mobile-bar__inner { align-items: center; display: flex; gap: 12px; margin: 0 auto; max-width: 1240px; }
+    .mfy-mobile-bar__price { display: flex; flex: 0 0 auto; flex-direction: column; gap: 2px; }
+    .mfy-mobile-bar__label { color: var(--color-text-secondary, #5b5955); font-size: 0.625rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+    .mfy-mobile-bar__price [data-mfy-price] { font-family: var(--tending-serif); font-size: 1.125rem; font-style: italic; font-weight: 600; }
+    .mfy-atc--bar { margin-top: 0; min-height: 48px; }
+    .mfy-missing--bar { margin: 6px 0 0; min-height: 0; }
+    .mfy-mobile-bar-spacer { display: block; height: 96px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mfy-preview__sticky { position: static; }
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.getElementById('{{ mfy_root_id }}');
+    if (!root) return;
+    var form = document.getElementById('{{ mfy_form_id }}');
+    if (!form) return;
+    var configEl = root.querySelector('[data-mfy-config]');
+    if (!configEl) return;
+    var config = JSON.parse(configEl.textContent);
+
+    var state = { qty: 1 };
+    var money = function (cents) {
+      try {
+        return new Intl.NumberFormat('en-US', { style: 'currency', currency: config.currency || 'USD' }).format(cents / 100);
+      } catch (e) {
+        return '$' + (cents / 100).toFixed(2);
+      }
+    };
+
+    var layers = {};
+    [].slice.call(root.querySelectorAll('[data-layer]')).forEach(function (el) {
+      layers[el.getAttribute('data-layer')] = el;
+    });
+
+    var priceEls = [].slice.call(root.querySelectorAll('[data-mfy-price]'));
+    var variantLabels = [].slice.call(root.querySelectorAll('[data-mfy-variant-label]'));
+    var addBtn = root.querySelector('[data-mfy-add]');
+    var addBarBtn = root.querySelector('[data-mfy-add-bar]');
+    var missingEl = root.querySelector('[data-mfy-missing]');
+    var missingBarEl = root.querySelector('[data-mfy-missing-bar]');
+    var comboEl = root.querySelector('[data-mfy-combo]');
+    var chips = {};
+    [].slice.call(root.querySelectorAll('[data-chip]')).forEach(function (el) {
+      chips[el.getAttribute('data-chip')] = el;
+    });
+    var qtyVal = root.querySelector('[data-qty-val]');
+    var idInput = form.querySelector('input[name="id"]');
+    var qtyInput = form.querySelector('input[name="quantity"]');
+    var propInputs = {
+      skin: form.querySelector('input[name="properties[Skin tone]"]'),
+      hair: form.querySelector('input[name="properties[Hair color]"]'),
+      eye: form.querySelector('input[name="properties[Eye color]"]'),
+      palette: form.querySelector('input[name="properties[Palette]"]'),
+      character: form.querySelector('input[name="properties[Character]"]'),
+      configKey: form.querySelector('input[name="properties[_Preview configuration key]"]')
+    };
+
+    function btnByName(group) {
+      return [].slice.call(root.querySelectorAll('[data-group="' + group + '"]'));
+    }
+    function choice(group) {
+      for (var i = 0; i < btnByName(group).length; i++) {
+        var b = btnByName(group)[i];
+        if (b.getAttribute('aria-pressed') === 'true') return b;
+      }
+      return null;
+    }
+    function setLayerImg(name, url) {
+      var el = layers[name];
+      if (!el || el.tagName !== 'IMG') return;
+      if (url) { el.src = url; el.hidden = false; } else { el.removeAttribute('src'); el.hidden = true; }
+    }
+    function configKey() {
+      var parts = [];
+      ['skin', 'hair', 'eye', 'palette'].forEach(function (g) {
+        var c = choice(g);
+        parts.push(c ? c.getAttribute('data-value') : '');
+      });
+      var charPick = choice('character');
+      var hasChar = !!(charPick && charPick.getAttribute('data-value') !== 'none');
+      parts.push(hasChar ? charPick.getAttribute('data-value') : 'none');
+      return parts.join('|');
+    }
+
+    function update() {
+      var skinBtn = choice('skin'), hairBtn = choice('hair'), eyeBtn = choice('eye'), paletteBtn = choice('palette');
+      var charBtn = choice('character');
+      var hasCharacter = !!(charBtn && charBtn.getAttribute('data-value') !== 'none');
+      var variant = hasCharacter ? config.character : config.essential;
+      var missing = [];
+      if (!skinBtn) missing.push('Skin tone');
+      if (!hairBtn) missing.push('Hair color');
+      if (!eyeBtn) missing.push('Eye color');
+      if (!paletteBtn) missing.push('Palette');
+
+      if (idInput && variant) idInput.value = variant.id;
+      if (qtyInput) qtyInput.value = state.qty;
+      if (qtyVal) qtyVal.textContent = state.qty;
+
+      var total = variant ? variant.price * state.qty : 0;
+      priceEls.forEach(function (el) { el.textContent = money(total); });
+      variantLabels.forEach(function (el) { el.textContent = variant ? variant.title : ''; });
+      if (addBtn) {
+        addBtn.textContent = config.addLabel + ' — ' + money(variant ? variant.price : 0);
+      }
+
+      var unavailable = variant && variant.available === false;
+      var blocked = missing.length > 0 || unavailable;
+      if (addBtn) addBtn.disabled = blocked;
+      if (addBarBtn) addBarBtn.disabled = blocked;
+      if (missingEl) missingEl.textContent = unavailable ? 'This option is currently unavailable.' : (missing.length ? 'Missing: ' + missing.join(', ') : '');
+      if (missingBarEl) missingBarEl.textContent = unavailable ? 'This option is currently unavailable.' : (missing.length ? 'Missing: ' + missing.join(', ') : '');
+
+      var skinName = skinBtn ? skinBtn.getAttribute('data-name') : '';
+      var hairName = hairBtn ? hairBtn.getAttribute('data-name') : '';
+      var eyeName = eyeBtn ? eyeBtn.getAttribute('data-name') : '';
+      var paletteName = paletteBtn ? paletteBtn.getAttribute('data-name') : '';
+      var charName = hasCharacter ? charBtn.getAttribute('data-name') : 'None';
+
+      var combo = [skinName, hairName, eyeName, paletteName, hasCharacter ? charName : ''].filter(function (s) { return s !== ''; }).join(' · ');
+      if (comboEl) comboEl.textContent = combo || 'Skin tone · Hair color · Eye color · Palette · Finishing detail';
+      if (chips.skin) chips.skin.textContent = 'Skin tone ' + (skinName || '—');
+      if (chips.hair) chips.hair.textContent = 'Hair color ' + (hairName || '—');
+      if (chips.eye) chips.eye.textContent = 'Eye color ' + (eyeName || '—');
+      if (chips.palette) chips.palette.textContent = 'Palette ' + (paletteName || '—');
+      if (chips.character) chips.character.textContent = 'Finishing detail ' + charName;
+
+      // layers
+      setLayerImg('skin', skinBtn ? skinBtn.getAttribute('data-img') : '');
+      setLayerImg('hair', hairBtn ? hairBtn.getAttribute('data-img') : '');
+      setLayerImg('eye', eyeBtn ? eyeBtn.getAttribute('data-img') : '');
+      setLayerImg('palette', paletteBtn ? paletteBtn.getAttribute('data-img') : '');
+      setLayerImg('character', hasCharacter ? charBtn.getAttribute('data-img') : '');
+
+      // line item properties
+      if (propInputs.skin) propInputs.skin.value = skinName;
+      if (propInputs.hair) propInputs.hair.value = hairName;
+      if (propInputs.eye) propInputs.eye.value = eyeName;
+      if (propInputs.palette) propInputs.palette.value = paletteName;
+      if (propInputs.character) propInputs.character.value = charName;
+      if (propInputs.configKey) propInputs.configKey.value = configKey();
+
+      document.dispatchEvent(new CustomEvent('mfy:change', {
+        detail: {
+          character: hasCharacter ? charName : 'None',
+          variantTitle: variant ? variant.title : '',
+          price: variant ? variant.price : 0
+        }
+      }));
+    }
+
+    // option buttons
+    root.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-group]') : null;
+      if (!btn || !root.contains(btn)) return;
+      var group = btn.getAttribute('data-group');
+      btnByName(group).forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      update();
+    });
+
+    // quantity stepper
+    root.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-qty-minus], [data-qty-plus]') : null;
+      if (!btn || !root.contains(btn)) return;
+      if (btn.hasAttribute('data-qty-minus')) state.qty = Math.max(1, state.qty - 1);
+      if (btn.hasAttribute('data-qty-plus')) state.qty = Math.min(9, state.qty + 1);
+      update();
+    });
+
+    // layer error handling: hide broken images, never show an icon
+    [].slice.call(root.querySelectorAll('img.mfy-layer')).forEach(function (img) {
+      img.addEventListener('error', function () { img.removeAttribute('src'); img.hidden = true; });
+    });
+
+    // hard gate: never submit incomplete orders
+    form.addEventListener('submit', function (e) {
+      var required = [
+        ['Skin tone', choice('skin')],
+        ['Hair color', choice('hair')],
+        ['Eye color', choice('eye')],
+        ['Palette', choice('palette')]
+      ];
+      var missing = required.filter(function (r) { return !r[1]; }).map(function (r) { return r[0]; });
+      if (missing.length) {
+        e.preventDefault();
+        if (missingEl) missingEl.textContent = 'Please choose: ' + missing.join(', ');
+        var firstMissing = root.querySelector('.mfy-opt-section:not(:has(.mfy-opt-btn[aria-pressed="true"])) .mfy-opt-section__title');
+        if (firstMissing) firstMissing.focus();
+      }
+    });
+
+    update();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Made for you",
+  "class": "section-wrapper",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Page header"
+    },
+    {
+      "type": "image_picker",
+      "id": "head_image",
+      "label": "Header image",
+      "info": "Optional. Covers the header band and fades in from the right, like the Studio page banner. Leave empty to show the soft placeholder gradient."
+    },
+    {
+      "type": "text",
+      "id": "head_kicker",
+      "label": "Kicker",
+      "default": "STUDIO / MADE FOR YOU / CUSTOMIZE YOURS"
+    },
+    {
+      "type": "text",
+      "id": "head_title",
+      "label": "Title",
+      "default": "MADE FOR YOU"
+    },
+    {
+      "type": "text",
+      "id": "head_subtitle",
+      "label": "Subtitle",
+      "default": "A Formi, Made Yours."
+    },
+    {
+      "type": "textarea",
+      "id": "head_body",
+      "label": "Body",
+      "default": "Customize the colors and details—no photo upload, no portrait replication."
+    },
+    {
+      "type": "text",
+      "id": "head_note",
+      "label": "Fine print",
+      "default": "From $29 · Ships in 1–3 business days"
+    },
+    {
+      "type": "textarea",
+      "id": "config_guide",
+      "label": "Config area guide (under Step 1 title)",
+      "default": "Choose the details that feel most recognizable. Let the rest simply help the whole Formi feel right."
+    },
+    {
+      "type": "header",
+      "content": "Variants"
+    },
+    {
+      "type": "text",
+      "id": "essential_variant_title",
+      "label": "Essential variant title",
+      "default": "Essential",
+      "info": "The product variant used when no Character is chosen. Falls back to the product's first variant when the title does not match."
+    },
+    {
+      "type": "text",
+      "id": "character_variant_title",
+      "label": "With Character variant title",
+      "default": "With Character",
+      "info": "The product variant used when a Character is chosen. Falls back to the product's second variant when the title does not match."
+    },
+    {
+      "type": "header",
+      "content": "Section labels"
+    },
+    {
+      "type": "text",
+      "id": "section_look_label",
+      "label": "Look section label",
+      "default": "1. Choose Your Look"
+    },
+    {
+      "type": "text",
+      "id": "skin_label",
+      "label": "Skin tone label",
+      "default": "Skin Tone"
+    },
+    {
+      "type": "text",
+      "id": "hair_label",
+      "label": "Hair color label",
+      "default": "Hair Color"
+    },
+    {
+      "type": "text",
+      "id": "eye_label",
+      "label": "Eye color label",
+      "default": "Eye Color"
+    },
+    {
+      "type": "text",
+      "id": "section_palette_label",
+      "label": "Palette section label",
+      "default": "2. Choose Your Palette"
+    },
+    {
+      "type": "text",
+      "id": "palette_label",
+      "label": "Palette label",
+      "default": "Palette"
+    },
+    {
+      "type": "text",
+      "id": "section_character_label",
+      "label": "Character section label",
+      "default": "3. Add a Finishing Detail · Optional"
+    },
+    {
+      "type": "text",
+      "id": "character_label",
+      "label": "Character label",
+      "default": "Finishing detail"
+    },
+    {
+      "type": "text",
+      "id": "section_summary_label",
+      "label": "Purchase block title",
+      "default": "Your Order"
+    },
+    {
+      "type": "header",
+      "content": "Purchase area"
+    },
+    {
+      "type": "text",
+      "id": "add_button_label",
+      "label": "Add button label",
+      "default": "ADD YOUR FORMI TO BAG"
+    },
+    {
+      "type": "text",
+      "id": "shipping_note",
+      "label": "Below Add-to-Bag note",
+      "default": "Made to order · Ships in 1–3 business days\nCustomized items cannot be cancelled."
+    },
+    {
+      "type": "header",
+      "content": "Preview"
+    },
+    {
+      "type": "image_picker",
+      "id": "preview_background",
+      "label": "Background silhouette image",
+      "info": "Base dumpling silhouette behind all layers. Leave empty for the placeholder silhouette."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "skin_tone",
+      "name": "Skin tone",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Name", "default": "Skin 01" },
+        { "type": "text", "id": "value", "label": "Value (resource key)", "info": "Internal value, e.g. skin-cream. Used in the preview configuration key.", "default": "skin-cream" },
+        { "type": "text", "id": "asset", "label": "Layer asset file", "info": "File name in the theme assets folder, e.g. skin-cream.png. Drives the preview layer when no image is picked.", "default": "skin-cream.png" },
+        { "type": "color", "id": "color", "label": "Swatch color", "default": "#eed2bd" },
+        { "type": "image_picker", "id": "image", "label": "Preview image", "info": "Layer asset for this option. Empty hides the layer until a real asset is bound." }
+      ]
+    },
+    {
+      "type": "hair_color",
+      "name": "Hair color",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Name", "default": "Black" },
+        { "type": "text", "id": "value", "label": "Value (resource key)", "info": "Internal value, e.g. hair-black. Used in the preview configuration key.", "default": "hair-black" },
+        { "type": "text", "id": "asset", "label": "Layer asset file", "info": "File name in the theme assets folder, e.g. hair-black.png. Drives the preview layer when no image is picked.", "default": "hair-black.png" },
+        { "type": "color", "id": "color", "label": "Swatch color", "default": "#2b2a28" },
+        { "type": "image_picker", "id": "image", "label": "Preview image", "info": "Layer asset for this option. Empty hides the layer until a real asset is bound." }
+      ]
+    },
+    {
+      "type": "eye_color",
+      "name": "Eye color",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Name", "default": "Brown" },
+        { "type": "text", "id": "value", "label": "Value (resource key)", "info": "Internal value, e.g. eye-brown. Used in the preview configuration key.", "default": "eye-brown" },
+        { "type": "text", "id": "asset", "label": "Layer asset file", "info": "File name in the theme assets folder, e.g. eye-brown.png. Drives the preview layer when no image is picked.", "default": "eye-brown.png" },
+        { "type": "color", "id": "color", "label": "Swatch color", "default": "#6b4a32" },
+        { "type": "image_picker", "id": "image", "label": "Preview image", "info": "Layer asset for this option. Empty hides the layer until a real asset is bound." }
+      ]
+    },
+    {
+      "type": "palette",
+      "name": "Palette",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Name", "default": "Berry" },
+        { "type": "text", "id": "value", "label": "Value (resource key)", "info": "Internal value, e.g. hood-berry. Used in the preview configuration key.", "default": "hood-berry" },
+        { "type": "text", "id": "asset", "label": "Layer asset file", "info": "File name in the theme assets folder, e.g. hood-berry.png. Drives the preview layer when no image is picked.", "default": "hood-berry.png" },
+        { "type": "color", "id": "color", "label": "Swatch color", "default": "#9e5a54" },
+        { "type": "image_picker", "id": "image", "label": "Preview image", "info": "Layer asset for this option. Empty hides the layer until a real asset is bound." }
+      ]
+    },
+    {
+      "type": "character",
+      "name": "Character accessory",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Name", "default": "Bow" },
+        { "type": "text", "id": "value", "label": "Value (resource key)", "info": "Internal value, e.g. character-bow. Used in the preview configuration key.", "default": "character-bow" },
+        { "type": "text", "id": "asset", "label": "Layer asset file", "info": "File name in the theme assets folder, e.g. character-bow.png. Drives the preview layer when no image is picked.", "default": "character-bow.png" },
+        { "type": "color", "id": "color", "label": "Swatch color", "default": "#c9809b" },
+        { "type": "image_picker", "id": "image", "label": "Preview image", "info": "Layer asset for this option. Empty hides the layer until a real asset is bound." }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Made for you customizer" }
+  ]
+}
+{% endschema %}

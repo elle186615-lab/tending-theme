@@ -1,0 +1,68 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "tending-studio-pdp",
+      "settings": {
+        "project_category": "CROCHET PROJECT",
+        "project_name": "Blue Garden Crochet Mat",
+        "project_intro": "A richly textured floral mat designed to bring color, softness and a handmade touch to everyday spaces.",
+        "tutorial_product": "blue-garden-crochet-mat-digital-tutorial",
+        "kit_product": "blue-garden-crochet-mat-kit-tutorial",
+        "piece_product": "blue-garden-crochet-mat-finished-piece",
+        "tutorial_kicker": "Learn It",
+        "tutorial_name": "Digital Tutorial",
+        "tutorial_short": "Make the Blue Garden Crochet Mat with a complete digital tutorial and source your own materials.",
+        "tutorial_fulfilment": "Instant digital access after purchase. No physical item will be shipped.",
+        "tutorial_item_1": "Digital tutorial",
+        "tutorial_item_2": "Downloadable project files",
+        "tutorial_item_3": "Materials & tools guide",
+        "tutorial_item_4": "",
+        "kit_kicker": "Make It",
+        "kit_name": "Kit + Tutorial",
+        "kit_short": "Make the Blue Garden Crochet Mat with the same complete digital tutorial, plus the project materials prepared for you.",
+        "kit_fulfilment": "A physical project kit will be shipped. Digital tutorial access is included. The finished piece is not included.",
+        "kit_item_1": "Digital tutorial",
+        "kit_item_2": "Downloadable project files",
+        "kit_item_3": "Materials & tools guide",
+        "kit_item_4": "Project materials",
+        "kit_item_5": "Physical kit delivery",
+        "piece_kicker": "Choose It Finished",
+        "piece_name": "Finished Piece",
+        "piece_short": "Receive one completed Blue Garden Crochet Mat, handmade and ready to use. No tutorial or material kit is included.",
+        "piece_fulfilment": "One completed handmade piece will be shipped. No tutorial or material kit is included.",
+        "piece_item_1": "One completed handmade mat",
+        "glance_heading": "Project at a Glance",
+        "glance_1_label": "WHAT IT IS",
+        "glance_1_text": "A layered floral crochet mat built from concentric petals and textured stitches.",
+        "glance_2_label": "WHAT IT DOES",
+        "glance_2_text": "It adds a soft decorative surface beneath cups, small objects or tabletop arrangements.",
+        "glance_3_label": "THE CREATIVE IDEA",
+        "glance_3_text": "A garden-like composition shaped through repeating petals, layered color and radial detail.",
+        "glance_4_label": "WHY IT'S WORTH MAKING OR KEEPING",
+        "glance_4_text": "A satisfying study in color and texture that becomes a useful decorative piece.",
+        "related_heading": "More from the Studio",
+        "related_kicker": "Studio project",
+        "related_name_1": "Blooming Meadow Coaster",
+        "related_kit_product_1": "blue-garden-crochet-mat-digital-tutorial-1",
+        "related_piece_product_1": "blooming-meadow-coaster-finished-piece",
+        "compare_heading": "Choose Your Way",
+        "newsletter_heading": "A new project, now and then.",
+        "newsletter_description": "Occasional tutorials, studio notes and new pieces—shared when there is something worth making.",
+        "newsletter_note": "No noise. Just considered notes from Tending.",
+        "newsletter_button": "Subscribe"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

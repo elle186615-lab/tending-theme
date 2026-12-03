@@ -1,0 +1,70 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "tending-studio-series",
+      "settings": {
+        "series_title": "Christmas Table Stories — Set of 9 Crochet Coasters",
+        "products": [
+          "christmas-table-stories-set-of-9-crochet-coasters"
+        ],
+        "glance_format_line": "THREE WAYS TO CHOOSE",
+        "glance_format_sub": "Digital Tutorial · Kit + Tutorial · Finished Pieces",
+        "glance_collection": "9 FESTIVE DESIGNS",
+        "glance_collection_sub": "The complete coaster collection",
+        "glance_skill": "2 / 5",
+        "glance_skill_sub": "Beginner-friendly projects",
+        "glance_finished_size": "Approx. 8–13 cm each",
+        "glance_finished_size_sub": "3.1–5.1 in each",
+        "glance_delivery": "BASED ON SELECTED FORMAT",
+        "glance_delivery_sub": "Digital access or physical shipment",
+        "glance_note": "This complete collection includes all nine coaster designs. Finished size varies by design, and final measurements may differ slightly depending on yarn choice, crochet tension, and measuring method.",
+        "set_collection_note": "This price is for the complete collection.",
+        "story_title": "Nine Characters Around One Table",
+        "story_cap_1_title": "A Christmas Cast of Nine",
+        "story_cap_1_text": "Santa, reindeer, gingerbread, snowmen, winter greenery, and familiar holiday details come together as nine distinct crochet designs, each carrying its own part of the season.",
+        "story_cap_2_title": "A Table That Tells a Story",
+        "story_cap_2_text": "Rather than repeating one matching motif, the collection creates a table filled with individual characters—connected by festive color, soft texture, and a shared Christmas spirit.",
+        "inuse_title": "Every Place Has Its Own Story",
+        "inuse_cap_1_title": "Across the Christmas Table",
+        "inuse_cap_1_text": "Give each place setting a different design and let all nine characters gather around the table with family and friends.",
+        "inuse_cap_2_title": "Throughout the Holiday Season",
+        "inuse_cap_2_text": "Keep the collection close for morning coffee, afternoon tea, cocoa nights, and all the small pauses between celebrations.",
+        "inuse_cap_3_title": "The Complete Collection to Give",
+        "inuse_cap_3_text": "Share all nine as a generous handmade Christmas gift, or divide them into smaller sets chosen especially for different people.",
+        "related_title_1": "Seasonal Crochet Coaster Patterns",
+        "related_url_1": "/pages/studio?view=seasonal-crochet-coaster-patterns",
+        "related_title_2": "Christmas Crochet Charm Patterns",
+        "related_url_2": "/pages/studio?view=christmas-crochet-charm-patterns",
+        "related_title_3": "Evergreen Floral Coaster Patterns",
+        "related_url_3": "/pages/studio?view=evergreen-floral-coaster-patterns",
+        "related_title_4": "Pocketful of Christmas",
+        "related_url_4": "/pages/studio?view=pocketful-of-christmas",
+        "related_title_5": "A Garden for the Table",
+        "related_url_5": "/pages/studio?view=a-garden-for-the-table",
+        "related_image_1": "shopify://shop_images/seasonal-coaster-series-overview.jpg",
+        "related_image_2": "shopify://shop_images/christmas-charm-series-overview.png",
+        "related_image_3": "shopify://shop_images/evergreen-floral-series-overview.png",
+        "related_image_4": "shopify://shop_images/pocketful-of-christmas-card.jpg",
+        "related_image_5": "shopify://shop_images/garden-for-the-table-card.jpg",
+        "story_image_1": "shopify://shop_images/tending-coaster-story-1.png",
+        "story_image_2": "shopify://shop_images/tending-coaster-story-2.png",
+        "inuse_image_1": "shopify://shop_images/tending-coaster-inuse-1.png",
+        "inuse_image_2": "shopify://shop_images/tending-coaster-inuse-2.png",
+        "inuse_image_3": "shopify://shop_images/tending-coaster-inuse-3.png",
+        "gallery_image": "shopify://shop_images/tending-coaster-gallery.png"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

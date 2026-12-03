@@ -1,0 +1,230 @@
+{% comment %}
+  Tending page router (r31) — internal note only, never rendered:
+  The store's Shipping & Returns page record was created in admin with the
+  Default page template, because the admin "Theme template" dropdown only
+  lists templates from the PUBLISHED theme (our draft cannot be published).
+  This section sits at templates/page.json and routes:
+    * page.handle == 'shipping-returns' -> renders the r31 Shipping & Returns
+      content via snippets/tending-shipping-returns-content.liquid
+    * page.handle == 'faq' (or 'frequently-asked-questions') -> renders the r36
+      FAQ content via snippets/tending-faq-content.liquid
+    * page.handle == 'contact' (or 'contact-us') -> renders the r41
+      Contact content via snippets/tending-contact-content.liquid
+    * page.handle == 'our-story' (or 'about' / 'about-us') -> renders the
+      About page (named "About" in the nav; the admin page record is created
+      with Title "About" so its handle is 'about') via
+      snippets/tending-our-story-content.liquid
+    * page.handle == 'journal' -> renders the r53 Journal page (the admin
+      page record is created with Title "Journal" so its handle is
+      'journal') via snippets/tending-journal-content.liquid
+    * page.handle == 'studio' (or 'tending-studio') -> renders the r61
+      Studio page (the admin page record is created with Title "Studio" so
+      its handle is 'studio') via snippets/tending-studio-content.liquid.
+      The router passes its own section.settings through (r63), so the
+      Studio hero image Elle picks in the editor for the page.json template
+      reaches the front end.
+    * every other page                  -> the untouched Horizon main-page
+      layout (same shell, same blocks) so Privacy/other pages are unchanged.
+  templates/page.shipping-returns.json, templates/page.faq.json,
+  templates/page.contact.json and templates/page.our-story.json also exist
+  for the day the theme is published and the pages can be re-pointed at
+  them directly.
+{% endcomment %}
+
+{% if page.handle == 'shipping-returns' %}
+  {% render 'tending-shipping-returns-content' %}
+{% elsif page.handle == 'faq' or page.handle == 'frequently-asked-questions' %}
+  {% render 'tending-faq-content' %}
+{% elsif page.handle == 'contact' or page.handle == 'contact-us' %}
+  {% render 'tending-contact-content' %}
+{% elsif page.handle == 'our-story' or page.handle == 'about' or page.handle == 'about-us' %}
+  {% render 'tending-our-story-content', about_hero_image: section.settings.about_hero_image, about_origin_image: section.settings.about_origin_image, about_founder_image: section.settings.about_founder_image, about_minqin_image: section.settings.about_minqin_image, about_cta_image: section.settings.about_cta_image %}
+{% elsif page.handle == 'journal' %}
+  {% render 'tending-journal-content', settings: section.settings %}
+{% elsif page.handle == 'studio' %}
+  {% render 'tending-studio-content', settings: section.settings, bands: 'top' %}
+{% elsif page.handle == 'tending-studio' %}
+  {% render 'tending-studio-content', settings: section.settings, bands: 'top' %}
+{% else %}
+  {% liquid
+    if section.settings.background_color != blank
+      render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+    endif
+  %}
+
+  <div
+    class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  ></div>
+  <div class="section page-width-content{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}">
+    <div
+      class="
+        spacing-style
+        layout-panel-flex
+        layout-panel-flex--column
+        section-content-wrapper
+        mobile-column
+      "
+      style="
+        {% render 'layout-panel-style', settings: section.settings %}
+        {% render 'spacing-style', settings: section.settings %}
+      "
+    >
+      {% content_for 'blocks' %}
+    </div>
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Tending page router",
+  "class": "section-wrapper",
+  "blocks": [
+    {
+      "type": "@theme"
+    },
+    {
+      "type": "@app"
+    },
+    {
+      "type": "_divider"
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Studio page"
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Studio hero image",
+      "info": "Used on the Studio page hero only. Leave empty to keep the text-only hero."
+    },
+    {
+      "type": "text",
+      "id": "hero_kicker",
+      "label": "Studio hero kicker",
+      "default": "Tending Studio",
+      "info": "r83: hero copy settings live here so the live page.json template is editable in the Theme Editor without touching the studio template."
+    },
+    {
+      "type": "text",
+      "id": "hero_title",
+      "label": "Studio hero title",
+      "default": "Make something worth keeping."
+    },
+    {
+      "type": "textarea",
+      "id": "hero_description",
+      "label": "Studio hero description",
+      "default": "Patterns, thoughtfully prepared kits, finished pieces and personal creations—each offered where it makes the most sense."
+    },
+    {
+      "type": "select",
+      "id": "content_direction",
+      "label": "t:settings.direction",
+      "options": [
+        {
+          "value": "column",
+          "label": "t:options.vertical"
+        }
+      ],
+      "default": "column",
+      "visible_if": "{{ section.settings.gap < 0 }}"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "t:settings.gap",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:settings.background_color",
+      "placeholder": "t:settings.default"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "About page images"
+    },
+    {
+      "type": "image_picker",
+      "id": "about_hero_image",
+      "label": "About hero image",
+      "info": "About page hero image (image round). Leave empty for the placeholder."
+    },
+    {
+      "type": "image_picker",
+      "id": "about_origin_image",
+      "label": "About origin image",
+      "info": "About page origin image (image round). Leave empty for the placeholder."
+    },
+    {
+      "type": "image_picker",
+      "id": "about_founder_image",
+      "label": "About founder note image",
+      "info": "About page founder note image (image round). Leave empty for the placeholder."
+    },
+    {
+      "type": "image_picker",
+      "id": "about_minqin_image",
+      "label": "About Minqin image",
+      "info": "About page From the Field image (image round). Leave empty for the placeholder."
+    },
+    {
+      "type": "image_picker",
+      "id": "about_cta_image",
+      "label": "About CTA band image",
+      "info": "About page bottom CTA band background image. Leave empty for the solid blush band."
+    },
+    {
+      "type": "header",
+      "content": "Journal newsletter background (r114v2)"
+    },
+    {
+      "type": "image_picker",
+      "id": "journal_newsletter_bg_image",
+      "label": "Desktop background image",
+      "info": "Photo background for the existing bottom newsletter block (2400 x 1000 recommended). Leave empty to keep the solid blush background."
+    },
+    {
+      "type": "image_picker",
+      "id": "journal_newsletter_bg_image_mobile",
+      "label": "Mobile background image",
+      "info": "Used on screens up to 749px (1000 x 1250 recommended). Falls back to the desktop image when empty."
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,413 @@
+{% comment %}
+  Tending Studio group (r83/r84/r85/r99) — one group inside the Studio Projects
+  zone (r85: each scope is a shared row holding the Seasonal and the
+  Evergreen group side by side; the zone grid, not this snippet, owns the
+  vertical rhythm).
+
+  Renders the first two AVAILABLE products of the bound collection as
+  compact image-top cards: title, real price (money filter), optional
+  "Includes X designs" (metafield custom.designs_count / custom.design_count
+  or a "designs:N" tag — never invented), and format tags derived from the
+  product family's real sibling products (titles follow the store's own
+  "Project — Format" convention, so only formats that actually exist render).
+
+  r99 entry mode: when either grp_entry_a_collection or
+  grp_entry_b_collection is bound, the group renders page-entry cards
+  instead of product cards — left slot = entry A, right slot = entry B.
+  Each entry card shows the bound collection's title, its available-product
+  count with grp_entry_unit ("9 designs" / "6 sets"), and the first
+  available product's image; the whole card links to grp_entry_*_link
+  (falling back to the collection URL when the link is empty). An empty
+  slot renders a quiet reserved placeholder while grp_placeholder is on, so
+  a right-only entry keeps the 2-up framework. No View all line renders in
+  entry mode — the entries are the destinations themselves.
+
+  r84 placeholder modes (show_placeholder_cards on, default): when the bound
+  collection has no available products, the group still renders its framework
+  with two structural cards so the layout is verifiable before real
+  collections exist. Fill cards reuse real available products from the store
+  (clearly badged "Preview"; the same product may repeat across groups — a
+  temporary layout preview only, automatically replaced once a collection is
+  bound). If the store has no readable products at all, neutral sample cards
+  render instead. Empty groups only hide on the storefront when the
+  placeholder setting is off; the Theme Editor (design_mode) always shows an
+  onboarding hint for truly empty groups.
+
+  A centered View all link sits under every rendered group and points at the
+  bound collection (falling back to /collections/all when nothing is bound).
+
+  Params: grp_collection (collection), grp_heading (text),
+  grp_viewall (text), grp_show_includes ('yes' or 'no'), grp_id (text),
+  grp_placeholder (bool, from show_placeholder_cards),
+  grp_entry_a_collection (collection), grp_entry_a_link (url),
+  grp_entry_a_image (image, optional override), grp_entry_a_title /
+  grp_entry_a_note (r109 manual card: used when no collection is
+  bound), grp_entry_b_collection (collection), grp_entry_b_link (url),
+  grp_entry_b_image (image, optional override), grp_entry_unit
+  ('designs' or 'sets').
+
+  r109d2 single-slot wide mode: when exactly one entry slot is bound (the
+  other has neither collection nor link), the group renders ONE card that
+  spans both grid columns (.tsc-card--wide) and the empty slot's reserved
+  placeholder is skipped — a merged wide flat card replaces the 2-up
+  reserved + entry pair (Evergreen Curated Sets / Complete Collections).
+{% endcomment %}
+
+{%- liquid
+  assign grp_entry_mode = false
+  if grp_entry_a_collection != blank or grp_entry_b_collection != blank
+    assign grp_entry_mode = true
+  endif
+  # r109: manual entry cards (Formi Zodiac) — a link alone turns the slot
+  # into a hand-written card with its own title and note
+  if grp_entry_a_link != blank or grp_entry_b_link != blank
+    assign grp_entry_mode = true
+  endif
+-%}
+
+{% if grp_entry_mode %}
+  {%- liquid
+    # r109d2: which slots are actually bound — a slot with neither
+    # collection nor link is empty. Exactly one bound slot turns the group
+    # into a single full-width card (no reserved placeholder beside it).
+    assign grp_ea_active = false
+    if grp_entry_a_collection != blank or grp_entry_a_link != blank
+      assign grp_ea_active = true
+    endif
+    assign grp_eb_active = false
+    if grp_entry_b_collection != blank or grp_entry_b_link != blank
+      assign grp_eb_active = true
+    endif
+  -%}
+  <div class="tsc-group" id="{{ grp_id }}">
+    <h4 class="tsc-group__heading">{{ grp_heading }}</h4>
+    <div class="tsc-group__cards">
+      {% if grp_entry_a_collection != blank or grp_entry_a_link != blank %}
+        {%- liquid
+          # r109: a manual card (no collection) takes its title/note from
+          # the settings and skips the collection counting below
+          assign grp_ea_manual = false
+          if grp_entry_a_collection == blank
+            assign grp_ea_manual = true
+          endif
+          assign grp_ea_count = 0
+          assign grp_ea_image = blank
+          unless grp_ea_manual
+            for grp_ea_p in grp_entry_a_collection.products
+              if grp_ea_p.available
+                assign grp_ea_count = grp_ea_count | plus: 1
+                if grp_ea_image == blank and grp_ea_p.featured_image != blank
+                  assign grp_ea_image = grp_ea_p.featured_image
+                endif
+              endif
+            endfor
+          endunless
+          # r100e: an explicit entry image (series overview and friends)
+          # wins over the collection's first product image
+          if grp_entry_a_image != blank
+            assign grp_ea_image = grp_entry_a_image
+          endif
+          assign grp_ea_href = grp_entry_a_link
+          if grp_ea_href == blank
+            assign grp_ea_href = grp_entry_a_collection.url
+          endif
+          assign grp_ea_name = grp_entry_a_title
+          if grp_ea_name == blank and grp_ea_manual == false
+            assign grp_ea_name = grp_entry_a_collection.title
+          endif
+          # r106: a single-product collection (complete collections) borrows
+          # the product's real designs:N tag as the card note, so the card
+          # reads "9 designs" instead of "1 designs"
+          assign grp_ea_note = blank
+          if grp_ea_manual
+            assign grp_ea_note = grp_entry_a_note
+          elsif grp_ea_count == 1
+            for grp_ea_first in grp_entry_a_collection.products
+              for grp_ea_tag in grp_ea_first.tags
+                if grp_ea_tag contains 'designs:'
+                  assign grp_ea_note = grp_ea_tag | split: ':' | last
+                  break
+                endif
+              endfor
+              if grp_ea_note != blank
+                break
+              endif
+            endfor
+          elsif grp_ea_count > 1
+            assign grp_ea_note = grp_ea_count
+          endif
+        -%}
+        <article class="tsc-card tsc-card--entry{% unless grp_eb_active %} tsc-card--wide{% endunless %}">
+          {% if grp_ea_image != blank %}
+            <a class="tsc-card__media" href="{{ grp_ea_href }}">
+              {{
+                grp_ea_image
+                | image_url: width: 640
+                | image_tag:
+                  widths: '300, 420, 640',
+                  sizes: '(min-width: 961px) calc((100vw - 200px) / 4), (min-width: 431px) calc((100vw - 96px) / 2), calc(100vw - 48px)',
+                  loading: 'lazy',
+                  width: grp_ea_image.width,
+                  height: grp_ea_image.height,
+                  alt: grp_ea_name,
+                  class: 'tsc-card__img'
+              }}
+            </a>
+          {% else %}
+            <a class="tsc-card__media tsc-card__media--placeholder" href="{{ grp_ea_href }}" aria-hidden="true">Studio Project</a>
+          {% endif %}
+          <div class="tsc-card__info">
+            <h5 class="tsc-card__name"><a href="{{ grp_ea_href }}">{{ grp_ea_name }}</a></h5>
+            {% if grp_ea_note != blank %}
+              <p class="tsc-card__entry-note">{% if grp_ea_manual %}{{ grp_ea_note }}{% else %}{{ grp_ea_note }} {{ grp_entry_unit }}{% endif %}</p>
+            {% endif %}
+          </div>
+        </article>
+      {% elsif grp_placeholder and grp_eb_active == false %}
+        <article class="tsc-card tsc-card--reserved" aria-hidden="true">
+          <div class="tsc-card__media tsc-card__media--placeholder" aria-hidden="true">Coming Soon</div>
+          <div class="tsc-card__info">
+            <h5 class="tsc-card__name">Coming soon</h5>
+          </div>
+        </article>
+      {% endif %}
+      {% if grp_entry_b_collection != blank %}
+        {%- liquid
+          assign grp_eb_count = 0
+          assign grp_eb_image = blank
+          for grp_eb_p in grp_entry_b_collection.products
+            if grp_eb_p.available
+              assign grp_eb_count = grp_eb_count | plus: 1
+              if grp_eb_image == blank and grp_eb_p.featured_image != blank
+                assign grp_eb_image = grp_eb_p.featured_image
+              endif
+            endif
+          endfor
+          if grp_entry_b_image != blank
+            assign grp_eb_image = grp_entry_b_image
+          endif
+          assign grp_eb_href = grp_entry_b_link
+          if grp_eb_href == blank
+            assign grp_eb_href = grp_entry_b_collection.url
+          endif
+          # r106: same designs:N fallback for the right slot
+          assign grp_eb_note = blank
+          if grp_eb_count == 1
+            for grp_eb_first in grp_entry_b_collection.products
+              for grp_eb_tag in grp_eb_first.tags
+                if grp_eb_tag contains 'designs:'
+                  assign grp_eb_note = grp_eb_tag | split: ':' | last
+                  break
+                endif
+              endfor
+              if grp_eb_note != blank
+                break
+              endif
+            endfor
+          elsif grp_eb_count > 1
+            assign grp_eb_note = grp_eb_count
+          endif
+        -%}
+        <article class="tsc-card tsc-card--entry{% unless grp_ea_active %} tsc-card--wide{% endunless %}">
+          {% if grp_eb_image != blank %}
+            <a class="tsc-card__media" href="{{ grp_eb_href }}">
+              {{
+                grp_eb_image
+                | image_url: width: 640
+                | image_tag:
+                  widths: '300, 420, 640',
+                  sizes: '(min-width: 961px) calc((100vw - 200px) / 4), (min-width: 431px) calc((100vw - 96px) / 2), calc(100vw - 48px)',
+                  loading: 'lazy',
+                  width: grp_eb_image.width,
+                  height: grp_eb_image.height,
+                  alt: grp_entry_b_collection.title,
+                  class: 'tsc-card__img'
+              }}
+            </a>
+          {% else %}
+            <a class="tsc-card__media tsc-card__media--placeholder" href="{{ grp_eb_href }}" aria-hidden="true">Studio Project</a>
+          {% endif %}
+          <div class="tsc-card__info">
+            <h5 class="tsc-card__name"><a href="{{ grp_eb_href }}">{{ grp_entry_b_collection.title }}</a></h5>
+            {% if grp_eb_note != blank %}
+              <p class="tsc-card__entry-note">{{ grp_eb_note }} {{ grp_entry_unit }}</p>
+            {% endif %}
+          </div>
+        </article>
+      {% elsif grp_placeholder and grp_ea_active == false %}
+        <article class="tsc-card tsc-card--reserved" aria-hidden="true">
+          <div class="tsc-card__media tsc-card__media--placeholder" aria-hidden="true">Coming Soon</div>
+          <div class="tsc-card__info">
+            <h5 class="tsc-card__name">Coming soon</h5>
+          </div>
+        </article>
+      {% endif %}
+    </div>
+  </div>
+{% else %}
+  {%- liquid
+    assign grp_count = 0
+    for grp_product in grp_collection.products
+      if grp_product.available
+        assign grp_count = grp_count | plus: 1
+      endif
+    endfor
+
+    if grp_count > 0
+      assign grp_mode = 'real'
+      assign grp_items = grp_collection.products
+    elsif grp_placeholder
+      assign grp_mode = 'fill'
+      # r84: the all_products global is not populated in this theme build, so
+      # the store-wide pool is read from the 'all' collection directly.
+      assign grp_items = collections['all'].products
+    endif
+  -%}
+
+  {% if grp_mode != blank %}
+    <div class="tsc-group" id="{{ grp_id }}">
+      <h4 class="tsc-group__heading">{{ grp_heading }}</h4>
+      <div class="tsc-group__cards">
+        {% assign grp_shown = 0 %}
+        {% for grp_product in grp_items %}
+          {% if grp_product.available and grp_shown < 2 %}
+            {% assign grp_shown = grp_shown | plus: 1 %}
+            {%- liquid
+              assign grp_image = grp_product.featured_image
+              assign grp_alt = grp_image.alt | default: grp_product.title
+
+              # Project family: everything before the store's own " — " format
+              # separator. The card's formats are the formats of the available
+              # sibling products in that family — real data only.
+              assign grp_family = grp_product.title
+              if grp_family contains ' — '
+                assign grp_family = grp_family | split: ' — ' | first
+              endif
+              assign grp_labels_raw = ''
+              # r84: family scan reads the same store-wide pool (collections
+              # ['all']); all_products is empty in this theme build.
+              for grp_fam in collections['all'].products
+                assign grp_fam_title = grp_fam.title
+                if grp_fam_title contains ' — ' and grp_fam.available
+                  assign grp_fam_prefix = grp_fam_title | split: ' — ' | first
+                  if grp_fam_prefix == grp_family
+                    assign grp_fam_label = grp_fam_title | split: ' — ' | last
+                    unless grp_labels_raw contains grp_fam_label
+                      if grp_labels_raw == blank
+                        assign grp_labels_raw = grp_fam_label
+                      else
+                        assign grp_labels_raw = grp_labels_raw | append: '||' | append: grp_fam_label
+                      endif
+                    endunless
+                  endif
+                endif
+              endfor
+
+              # Known formats first, in the store's canonical order; any future
+              # format names follow after, so new formats need no Liquid change.
+              assign grp_labels = ''
+              assign grp_known_list = 'Digital Tutorial,Kit + Tutorial,Finished Piece'
+              assign grp_known_arr = grp_known_list | split: ','
+              for grp_known in grp_known_arr
+                if grp_labels_raw contains grp_known
+                  if grp_labels == blank
+                    assign grp_labels = grp_known
+                  else
+                    assign grp_labels = grp_labels | append: '||' | append: grp_known
+                  endif
+                endif
+              endfor
+              assign grp_left_arr = grp_labels_raw | split: '||'
+              for grp_left in grp_left_arr
+                unless grp_labels contains grp_left
+                  if grp_labels == blank
+                    assign grp_labels = grp_left
+                  else
+                    assign grp_labels = grp_labels | append: '||' | append: grp_left
+                  endif
+                endunless
+              endfor
+
+              # Split once here: for-tags cannot carry inline filters in this
+              # theme's Liquid version.
+              assign grp_labels_arr = grp_labels | split: '||'
+
+              # Design count for sets/collections: real field only.
+              assign grp_designs = grp_product.metafields.custom.designs_count
+              if grp_designs == blank
+                assign grp_designs = grp_product.metafields.custom.design_count
+              endif
+              if grp_designs == blank
+                for grp_tag in grp_product.tags
+                  if grp_tag contains 'designs:'
+                    assign grp_designs = grp_tag | split: ':' | last
+                    break
+                  endif
+                endfor
+              endif
+            -%}
+            <article class="tsc-card">
+              {% if grp_image != blank %}
+                <a class="tsc-card__media" href="{{ grp_product.url }}">
+                  {{
+                    grp_image
+                    | image_url: width: 640
+                    | image_tag:
+                      widths: '300, 420, 640',
+                      sizes: '(min-width: 961px) calc((100vw - 200px) / 4), (min-width: 431px) calc((100vw - 96px) / 2), calc(100vw - 48px)',
+                      loading: 'lazy',
+                      width: grp_image.width,
+                      height: grp_image.height,
+                      alt: grp_alt,
+                      class: 'tsc-card__img'
+                  }}
+                </a>
+              {% endif %}
+              <div class="tsc-card__info">
+                {% if grp_mode == 'fill' %}
+                  <span class="tsc-card__preview">Preview</span>
+                {% endif %}
+                <h5 class="tsc-card__name"><a href="{{ grp_product.url }}">{{ grp_product.title }}</a></h5>
+                <p class="tsc-card__price">{% if grp_product.price_varies %}From {{ grp_product.price_min | money }}{% else %}{{ grp_product.price | money }}{% endif %}</p>
+                {% if grp_show_includes == 'yes' and grp_designs != blank %}
+                  <p class="tsc-card__includes">Includes {{ grp_designs }} designs</p>
+                {% endif %}
+                {% if grp_labels != blank %}
+                  <ul class="tsc-card__tags" aria-label="Available formats">
+                    {% for grp_label in grp_labels_arr %}
+                      <li>{{ grp_label }}</li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+              </div>
+            </article>
+          {% endif %}
+        {% endfor %}
+        {% if grp_mode == 'fill' and grp_shown == 0 %}
+          {% comment %} no readable products anywhere in the store: neutral
+               structural cards so the 2-up framework still verifies. {% endcomment %}
+          {% for grp_i in (1..2) %}
+            <article class="tsc-card tsc-card--placeholder">
+              <div class="tsc-card__media tsc-card__media--placeholder" aria-hidden="true">Studio Product Image</div>
+              <div class="tsc-card__info">
+                <span class="tsc-card__preview">Preview</span>
+                <h5 class="tsc-card__name">Example Project</h5>
+                <p class="tsc-card__price">$39.00</p>
+                <ul class="tsc-card__tags" aria-label="Sample formats">
+                  <li>Digital Pattern</li>
+                  <li>Kit + Tutorial</li>
+                </ul>
+              </div>
+            </article>
+          {% endfor %}
+        {% endif %}
+      </div>
+      <p class="tsc-group__more"><a href="{% if grp_collection != blank %}{{ grp_collection.url }}{% else %}/collections/all{% endif %}">{{ grp_viewall }} <span aria-hidden="true">→</span></a></p>
+    </div>
+  {% elsif request.design_mode %}
+    <div class="tsc-group tsc-group--empty" id="{{ grp_id }}">
+      <h4 class="tsc-group__heading">{{ grp_heading }}</h4>
+      <p class="tsc-group__hint">{% if grp_collection == blank %}Choose a collection for this group in the section settings.{% else %}The selected collection has no available products yet.{% endif %} This group is hidden on the storefront until it has products.</p>
+    </div>
+  {% endif %}
+{% endif %}

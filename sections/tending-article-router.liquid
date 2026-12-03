@@ -1,0 +1,107 @@
+{% comment %}
+  Tending article router (r58) — internal note only, never rendered itself:
+    * blog.handle == 'journal' -> renders the r58 Journal article page via
+      snippets/tending-journal-article-content.liquid. Journal articles render
+      through this path because the admin template dropdown only lists
+      templates from the PUBLISHED theme (same constraint as the page router,
+      r53); templates/article.journal.json remains the spec'd template for
+      the day the theme is published.
+    * any other blog -> renders a stock-like article fallback (title, date,
+      featured image, body, comments when enabled) so future non-Journal
+      blogs keep a sensible default.
+{% endcomment %}
+
+{% if blog.handle == 'journal' %}
+  {% render 'tending-journal-article-content' %}
+{% else %}
+  <div class="section">
+    <div class="tending-article-fallback">
+      <div class="tending-article-fallback__container">
+        <h1 class="tending-article-fallback__title">{{ article.title }}</h1>
+        <p class="tending-article-fallback__date">{{ article.published_at | date: '%B %e, %Y' }}</p>
+        {% if article.image %}
+          {%- liquid
+            assign taf_img_alt = article.image.alt | default: article.title
+          -%}
+          <figure class="tending-article-fallback__media">
+            {{
+              article.image
+              | image_url: width: 2000
+              | image_tag:
+                width: article.image.width,
+                widths: '400, 640, 832, 1000, 1500, 2000',
+                height: article.image.height,
+                sizes: '(min-width: 750px) 100vw, 100vw',
+                loading: 'eager',
+                fetchpriority: 'high',
+                alt: taf_img_alt,
+                class: 'tending-article-fallback__img'
+            }}
+          </figure>
+        {% endif %}
+        <div class="tending-article-fallback__body">
+          <rte-formatter>
+            {{ article.content }}
+          </rte-formatter>
+        </div>
+        {% if blog.comments_enabled? %}
+          <div class="tending-article-fallback__comments">
+            <h2 class="tending-article-fallback__comments-title">{{- 'blogs.article.comments_heading' | t: count: article.comments_count -}}</h2>
+            {% paginate article.comments by 10 %}
+              {% for comment in article.comments %}
+                <div class="tending-article-fallback__comment">
+                  {{ comment.content }}
+                  <div class="tending-article-fallback__comment-author">
+                    <span>{{- comment.author -}}</span>
+                    <span>{{- 'blogs.article.comment_author_separator' | t -}}</span>
+                    <span>{{- comment.created_at | time_tag: format: 'date' -}}</span>
+                  </div>
+                </div>
+              {% endfor %}
+              {{ paginate | default_pagination }}
+            {% endpaginate %}
+            {% render 'blog-comment-form', article: article, section_id: section.id %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <script type="application/ld+json">
+    {%- liquid
+      assign taf_ld = article | structured_data
+      if article.author != blank
+        # never surface the admin account name on the storefront
+        assign taf_ld = taf_ld | replace: article.author, 'Tending'
+      endif
+      echo taf_ld
+    -%}
+  </script>
+{% endif %}
+
+{% stylesheet %}
+  /* stock-like article fallback for non-Journal blogs (defensive: the store
+     currently has only the Journal blog) */
+  .tending-article-fallback { background: var(--color-page-ivory); color: var(--color-text-primary); font-family: var(--font-body--family); padding: 56px 0 80px; }
+  .tending-article-fallback__container { margin: 0 auto; max-width: 840px; padding: 0 clamp(24px, 5vw, 60px); }
+  .tending-article-fallback__title { font-family: var(--font-body--family); font-size: clamp(2rem, 4vw, 3rem); font-weight: 600; line-height: 1.2; margin: 0 0 16px; text-align: center; text-wrap: pretty; }
+  .tending-article-fallback__date { color: var(--color-text-secondary); font-size: 0.875rem; margin: 0 0 32px; text-align: center; }
+  .tending-article-fallback__media { margin: 0 0 40px; }
+  .tending-article-fallback__img { display: block; height: auto; width: 100%; }
+  .tending-article-fallback__body p { font-size: clamp(1.0625rem, 1.2vw, 1.125rem); line-height: 1.75; margin: 0 0 1.5em; }
+  .tending-article-fallback__body h2 { font-size: clamp(1.5rem, 2vw, 1.875rem); margin: 2em 0 0.75em; }
+  .tending-article-fallback__body h3 { font-size: clamp(1.25rem, 1.6vw, 1.5rem); margin: 1.6em 0 0.6em; }
+  .tending-article-fallback__body ul, .tending-article-fallback__body ol { font-size: clamp(1.0625rem, 1.2vw, 1.125rem); line-height: 1.7; margin: 1.4em 0; padding-left: 1.5em; }
+  .tending-article-fallback__body li + li { margin-top: 0.6em; }
+  .tending-article-fallback__body ul p, .tending-article-fallback__body ol p { margin: 0; }
+  .tending-article-fallback__body img { height: auto; max-width: 100%; }
+  .tending-article-fallback__comments { margin-top: 56px; }
+  .tending-article-fallback__comments-title { font-size: 1.25rem; margin: 0 0 20px; }
+  .tending-article-fallback__comment + .tending-article-fallback__comment { margin-top: 24px; }
+  .tending-article-fallback__comment-author { color: var(--color-text-secondary); font-size: 0.8125rem; margin-top: 8px; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Tending article router"
+}
+{% endschema %}

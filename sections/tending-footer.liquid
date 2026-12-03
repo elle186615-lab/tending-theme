@@ -1,0 +1,78 @@
+<footer class="tending-footer">
+  <div class="tending-footer__container">
+    <div class="tending-footer__brand-area">
+      <a class="tending-footer__brand" href="{{ routes.root_url }}">Tending</a>
+      <p>Thoughtful gifts, everyday rituals, and lasting care.</p>
+      {% render 'tending-social-links' %}
+    </div>
+    <nav class="tending-footer__nav" aria-label="Information">
+      {% assign explore_menu = linklists[section.settings.footer_explore_menu] %}
+      {% assign policies_menu = linklists[section.settings.footer_policies_menu] %}
+      <div class="tending-footer__nav-col">
+        <h3 class="tending-footer__nav-title">Explore</h3>
+        {% if explore_menu.links.size > 0 %}
+          <ul class="tending-footer__nav-links">
+            {% for link in explore_menu.links %}
+              {% assign link_path = link.url | remove: shop.url %}
+              <li><a href="{{ link_path }}"{% if link_path == request.path %} aria-current="page"{% endif %}>{{ link.title }}</a></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+      <div class="tending-footer__nav-col">
+        <h3 class="tending-footer__nav-title">Policies</h3>
+        {% if policies_menu.links.size > 0 %}
+          <ul class="tending-footer__nav-links">
+            {% for link in policies_menu.links %}
+              {% assign link_path = link.url | remove: shop.url %}
+              <li><a href="{{ link_path }}"{% if link_path == request.path %} aria-current="page"{% endif %}>{{ link.title }}</a></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    </nav>
+  </div>
+</footer>
+
+{% stylesheet %}
+  .tending-footer { background: #f7f3ec; border-top: 1px solid #d4d0c9; color: #2b2a28; font-family: var(--font-body--family); padding: clamp(32px, 4vw, 48px) 0; }
+  .tending-footer__container { align-items: start; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); margin: 0 auto; max-width: var(--narrow-page-width); padding: 0 max(16px, var(--safe-area-inset-left, 0px), var(--safe-area-inset-right, 0px)); }
+  .tending-footer__brand { color: inherit; font-family: var(--font-heading--family); font-size: 2rem; font-weight: 600; text-decoration: none; }
+  .tending-footer__brand-area p { line-height: 1.6; margin: 12px 0 0; max-width: 360px; }
+  .tending-footer__nav { align-items: start; display: grid; column-gap: clamp(24px, 3vw, 48px); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tending-footer__nav-col { min-width: 0; }
+  /* column titles: small all-caps kickers in the footer's existing muted gray
+     (#716f6b, the old nav span color) — quieter than the links themselves */
+  .tending-footer__nav-title { color: #716f6b; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; margin: 0 0 12px; text-transform: uppercase; }
+  .tending-footer__nav-links { list-style: none; margin: 0; padding: 0; }
+  .tending-footer__nav-links li + li { margin-top: 12px; }
+  .tending-footer a { color: inherit; text-underline-offset: 4px; }
+  .tending-footer__nav-links a[aria-current="page"] { font-weight: 600; }
+  @media (min-width: 750px) {
+    .tending-footer__container { padding: 0 max(40px, var(--safe-area-inset-left, 0px), var(--safe-area-inset-right, 0px)); }
+  }
+  @media (min-width: 701px) {
+    .tending-footer__brand-area { padding-right: clamp(32px, 4vw, 64px); }
+  }
+  @media (max-width: 700px) {
+    .tending-footer__container { gap: clamp(24px, 6vw, 32px); grid-template-columns: 1fr; }
+    .tending-footer__nav-links li + li { margin-top: 16px; }
+  }
+
+  /* ---- social (r131): icons live inside the brand area, under the tagline;
+     no heading, no dedicated strip below the container line. The negative
+     left margin optically aligns the first icon with the brand text edge
+     while keeping the full 40px+ touch target. */
+  .tending-footer__brand-area .tsnl { margin-left: -10px; margin-top: 22px; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Tending footer",
+  "settings": [
+    { "type": "link_list", "id": "footer_explore_menu", "label": "Explore menu" },
+    { "type": "link_list", "id": "footer_policies_menu", "label": "Policies menu" }
+  ],
+  "presets": [{ "name": "Tending footer" }]
+}
+{% endschema %}

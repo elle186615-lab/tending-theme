@@ -1,0 +1,344 @@
+{% comment %}
+  Made for You details (r86, r87, r88, r89) — the lower page modules of the
+  Formi customizer. r87 rebuilt the module set; r88 centered the How step
+  numbers and labels under their images and added a Tending Formi journal
+  link at the bottom of the Notes column; r89 replaced that bare link with
+  an editorial story module (kicker / serif-italic lead / accent read line,
+  whole block links to the article picked in the journal_article setting).
+  r140 restructure: the page lower half is now
+    How It Comes Together (one dusty-rose band, three steps with a sub-line)
+    -> About Your Custom Formi + Questions to Help You Choose (one cream
+    two-column accordion, 13 questions, only one panel open at a time)
+    -> The Story Behind Formi (one dusty-rose band, copy left, handmade
+    image right). The former standalone What's Included, Made by Hand,
+    Custom Order Notes and FAQ modules are gone — their content lives in
+    the accordion and the story band.
+
+  Every piece of copy is a section setting and every FAQ entry is a block,
+  so the whole module set is editable from the Theme Editor. The step and
+  Made by Hand image settings stay empty until real assets exist — every
+  empty slot renders a clear, unified placeholder, so swapping assets in
+  later never requires touching the layout.
+{% endcomment %}
+
+{%- liquid
+  assign mfyd_root_id = 'made-for-you-details-' | append: section.id
+-%}
+
+<div class="made-for-you-details" id="{{ mfyd_root_id }}">
+
+  {% comment %} How It Comes Together — dusty-rose band, three steps {% endcomment %}
+  <section class="mfyd-band" aria-labelledby="{{ mfyd_root_id }}-how-title">
+    <div class="mfyd-container">
+      <h2 class="mfyd-band__title" id="{{ mfyd_root_id }}-how-title">{{ section.settings.how_heading }}</h2>
+      <ol class="mfyd-how">
+        <li class="mfyd-how__step">
+          {% if section.settings.how_image_1 != blank %}
+            {{
+              section.settings.how_image_1
+              | image_url: width: 1200
+              | image_tag:
+                widths: '480, 720, 960, 1200',
+                sizes: '(min-width: 821px) 30vw, 100vw',
+                loading: 'lazy',
+                width: section.settings.how_image_1.width,
+                height: section.settings.how_image_1.height,
+                alt: section.settings.how_step_1,
+                class: 'mfyd-how__img'
+            }}
+          {% else %}
+            <div class="mfyd-how__ph" aria-hidden="true">Process image pending</div>
+          {% endif %}
+          <div class="mfyd-how__body">
+            <span class="mfyd-how__num" aria-hidden="true">1</span>
+            <h3 class="mfyd-how__title">{{ section.settings.how_step_1 }}</h3>
+            {% if section.settings.how_step_1_sub != blank %}<p class="mfyd-how__sub">{{ section.settings.how_step_1_sub }}</p>{% endif %}
+          </div>
+        </li>
+        <li class="mfyd-how__arrow" aria-hidden="true">→</li>
+        <li class="mfyd-how__step">
+          {% if section.settings.how_image_2 != blank %}
+            {{
+              section.settings.how_image_2
+              | image_url: width: 1200
+              | image_tag:
+                widths: '480, 720, 960, 1200',
+                sizes: '(min-width: 821px) 30vw, 100vw',
+                loading: 'lazy',
+                width: section.settings.how_image_2.width,
+                height: section.settings.how_image_2.height,
+                alt: section.settings.how_step_2,
+                class: 'mfyd-how__img'
+            }}
+          {% else %}
+            <div class="mfyd-how__ph" aria-hidden="true">Process image pending</div>
+          {% endif %}
+          <div class="mfyd-how__body">
+            <span class="mfyd-how__num" aria-hidden="true">2</span>
+            <h3 class="mfyd-how__title">{{ section.settings.how_step_2 }}</h3>
+            {% if section.settings.how_step_2_sub != blank %}<p class="mfyd-how__sub">{{ section.settings.how_step_2_sub }}</p>{% endif %}
+          </div>
+        </li>
+        <li class="mfyd-how__arrow" aria-hidden="true">→</li>
+        <li class="mfyd-how__step">
+          {% if section.settings.how_image_3 != blank %}
+            {{
+              section.settings.how_image_3
+              | image_url: width: 1200
+              | image_tag:
+                widths: '480, 720, 960, 1200',
+                sizes: '(min-width: 821px) 30vw, 100vw',
+                loading: 'lazy',
+                width: section.settings.how_image_3.width,
+                height: section.settings.how_image_3.height,
+                alt: section.settings.how_step_3,
+                class: 'mfyd-how__img'
+            }}
+          {% else %}
+            <div class="mfyd-how__ph" aria-hidden="true">Process image pending</div>
+          {% endif %}
+          <div class="mfyd-how__body">
+            <span class="mfyd-how__num" aria-hidden="true">3</span>
+            <h3 class="mfyd-how__title">{{ section.settings.how_step_3 }}</h3>
+            {% if section.settings.how_step_3_sub != blank %}<p class="mfyd-how__sub">{{ section.settings.how_step_3_sub }}</p>{% endif %}
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  {% comment %} r140: About Your Custom Formi + Questions to Help You Choose —
+  one cream two-column accordion holding all thirteen questions (the frozen
+  Custom/Formi six merged in). Native <details> share a name attribute so
+  only one panel stays open at a time; every answer stays in the DOM. {% endcomment %}
+  <div class="mfyd-cfaq-zone">
+    <div class="mfyd-container mfyd-cfaq">
+      <div class="mfyd-cfaq__col">
+        <h2 class="mfyd-cfaq__col-title">{{ section.settings.cfaq_left_title }}</h2>
+        {%- for cai in (1..6) -%}
+          {%- assign cq_key = 'cfaq_l' | append: cai | append: '_question' -%}
+          {%- assign ca_key = 'cfaq_l' | append: cai | append: '_answer' -%}
+          {%- assign cq = section.settings[cq_key] -%}
+          {%- assign ca = section.settings[ca_key] -%}
+          {%- if cq != blank and ca != blank -%}
+        <details class="mfyd-cfaq__item" name="{{ mfyd_root_id }}-cfaq">
+          <summary class="mfyd-cfaq__q">{{ cq | escape }}</summary>
+          <div class="mfyd-cfaq__a mfyd-prose">{{ ca }}</div>
+        </details>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+      <div class="mfyd-cfaq__col">
+        <h2 class="mfyd-cfaq__col-title">{{ section.settings.cfaq_right_title }}</h2>
+        {%- for cai in (1..7) -%}
+          {%- assign cq_key = 'cfaq_r' | append: cai | append: '_question' -%}
+          {%- assign ca_key = 'cfaq_r' | append: cai | append: '_answer' -%}
+          {%- assign cq = section.settings[cq_key] -%}
+          {%- assign ca = section.settings[ca_key] -%}
+          {%- if cq != blank and ca != blank -%}
+        <details class="mfyd-cfaq__item" name="{{ mfyd_root_id }}-cfaq">
+          <summary class="mfyd-cfaq__q">{{ cq | escape }}</summary>
+          <div class="mfyd-cfaq__a mfyd-prose">{{ ca }}</div>
+        </details>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+
+  {% comment %} r140: The Story Behind Formi — one full dusty-rose band,
+  copy on the left and the handmade image on the right; stacks on mobile.
+  The standalone Made by Hand module is gone; its image lives here. {% endcomment %}
+  <section class="mfyd-band mfyd-story-band" aria-labelledby="{{ mfyd_root_id }}-story-title">
+    <div class="mfyd-container mfyd-storyband">
+      <div class="mfyd-storyband__copy">
+        <p class="mfyd-storyband__eyebrow">{{ section.settings.story_kicker }}</p>
+        <h2 class="mfyd-storyband__title" id="{{ mfyd_root_id }}-story-title">{{ section.settings.story_title }}</h2>
+        <p class="mfyd-storyband__body">{{ section.settings.story_body }}</p>
+        {% if section.settings.journal_article != blank %}
+          <a class="mfyd-storyband__cta" href="{{ section.settings.journal_article.url }}">{{ section.settings.story_read_label | remove: ' →' | remove: '→' | strip }} <span aria-hidden="true">→</span></a>
+        {% endif %}
+      </div>
+      <div class="mfyd-storyband__media">
+        {% if section.settings.hand_image != blank %}
+          {{
+            section.settings.hand_image
+            | image_url: width: 1000
+            | image_tag:
+              widths: '480, 720, 1000',
+              sizes: '(min-width: 821px) 42vw, 100vw',
+              loading: 'lazy',
+              width: section.settings.hand_image.width,
+              height: section.settings.hand_image.height,
+              alt: section.settings.story_title,
+              class: 'mfyd-storyband__img'
+          }}
+        {% else %}
+          <div class="mfyd-storyband__ph" aria-hidden="true">Story image pending</div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<style>
+  .made-for-you-details {
+    --tending-serif: 'Tending Serif', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    background: var(--color-page-ivory, #f7f3ec);
+    color: #2b2a28;
+    font-family: var(--font-body--family);
+  }
+  .made-for-you-details *, .made-for-you-details *::before, .made-for-you-details *::after { box-sizing: border-box; }
+  .made-for-you-details :focus-visible { outline: 2px solid #2b2a28; outline-offset: 2px; }
+  .mfyd-container { margin: 0 auto; max-width: 1240px; padding: 0 clamp(24px, 5vw, 60px); }
+
+  /* ---- dusty-rose bands (How / Notes + FAQ) ---- */
+  .mfyd-band { background: var(--color-inner-dusty-rose, #c7a3a0); color: #2b2a28; padding: clamp(40px, 6vw, 64px) 0; }
+  .mfyd-band__title {
+    font-family: var(--tending-serif);
+    font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    margin: 0;
+  }
+
+  /* ---- How It Comes Together: three equal steps, flat wide images ---- */
+  .mfyd-how {
+    align-items: center;
+    display: grid;
+    gap: clamp(18px, 3vw, 36px);
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+    list-style: none;
+    margin: clamp(20px, 3vw, 32px) 0 0;
+    padding: 0;
+  }
+  .mfyd-how__step { min-width: 0; }
+  .mfyd-how__img { aspect-ratio: 16 / 9; display: block; height: auto; object-fit: cover; width: 100%; }
+  .mfyd-how__ph {
+    align-items: center;
+    aspect-ratio: 16 / 9;
+    background: rgba(247, 243, 236, 0.35);
+    border: 1px dashed rgba(43, 42, 40, 0.35);
+    color: rgba(43, 42, 40, 0.6);
+    display: flex;
+    font-size: 0.625rem;
+    font-weight: 700;
+    justify-content: center;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    width: 100%;
+  }
+  .mfyd-how__body { margin-top: 14px; text-align: center; }
+  .mfyd-how__num { font-family: var(--tending-serif); font-size: 1.25rem; font-style: italic; font-weight: 600; }
+  .mfyd-how__title { font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.01em; line-height: 1.5; margin: 4px 0 0; }
+  .mfyd-how__arrow { color: rgba(43, 42, 40, 0.55); font-family: var(--tending-serif); font-size: 1.375rem; font-style: italic; line-height: 1; }
+
+  /* ---- r140: About + Choose accordion (cream, two columns, one panel
+     open at a time via the shared details name) and the Story band ---- */
+  .mfyd-cfaq-zone { background: var(--color-page-ivory, #f7f3ec); padding: clamp(40px, 6vw, 64px) 0; }
+  .mfyd-cfaq { column-gap: clamp(48px, 5vw, 72px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .mfyd-cfaq__col { min-width: 0; }
+  .mfyd-cfaq__col + .mfyd-cfaq__col { border-left: 1px solid rgba(43, 42, 40, 0.2); padding-left: clamp(48px, 5vw, 72px); }
+  .mfyd-cfaq__col-title { color: #2b2a28; font-size: 0.875rem; font-weight: 800; letter-spacing: 0.12em; line-height: 1.4; margin: 0 0 16px; text-transform: uppercase; }
+  .mfyd-cfaq__item { border-top: 1px solid rgba(43, 42, 40, 0.2); }
+  .mfyd-cfaq__item:last-child { border-bottom: 1px solid rgba(43, 42, 40, 0.2); }
+  .mfyd-cfaq__q { align-items: center; color: #2b2a28; cursor: pointer; display: flex; font-size: 0.875rem; font-weight: 600; gap: 12px; justify-content: space-between; letter-spacing: 0.01em; line-height: 1.5; list-style: none; padding: 14px 0; }
+  .mfyd-cfaq__q::-webkit-details-marker { display: none; }
+  .mfyd-cfaq__q::after { color: #2b2a28; content: '+'; flex: 0 0 auto; font-size: 0.9375rem; font-weight: 600; }
+  .mfyd-cfaq__item[open] .mfyd-cfaq__q::after { content: '−'; }
+  .mfyd-cfaq__a { padding: 0 0 14px; }
+  .mfyd-cfaq__a.mfyd-prose { color: #5b5955; font-size: 0.875rem; }
+  .mfyd-how__sub { color: rgba(43, 42, 40, 0.72); font-size: 0.8125rem; line-height: 1.55; margin: 6px auto 0; max-width: 30ch; }
+  .mfyd-storyband { align-items: center; column-gap: clamp(40px, 5vw, 72px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  /* r141: a compact brand band, not a full module — tight vertical padding,
+     the image capped to a short cover crop, text vertically centered */
+  .mfyd-story-band { padding: clamp(24px, 2.4vw, 32px) 0; }
+  .mfyd-storyband__copy { min-width: 0; }
+  .mfyd-storyband__eyebrow { color: #9e5a54; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.16em; line-height: 1.4; margin: 0; text-transform: uppercase; }
+  .mfyd-storyband__title { color: #2b2a28; font-family: var(--tending-serif); font-size: clamp(1.625rem, 2.6vw, 2.25rem); font-style: italic; font-weight: 600; letter-spacing: 0.01em; line-height: 1.15; margin: 10px 0 0; }
+  .mfyd-storyband__body { color: #2b2a28; font-size: 0.9375rem; line-height: 1.7; margin: 14px 0 0; max-width: 46ch; }
+  .mfyd-storyband__cta { border-bottom: 1px solid currentColor; color: #2b2a28; display: inline-block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.18em; line-height: 1.4; margin-top: 18px; padding-bottom: 2px; text-decoration: none; text-transform: uppercase; }
+  .mfyd-storyband__cta:hover { color: #8a4f4a; }
+  .mfyd-storyband__media { min-width: 0; }
+  .mfyd-storyband__img { display: block; height: clamp(260px, 22vw, 300px); object-fit: cover; width: 100%; }
+  .mfyd-storyband__ph { align-items: center; aspect-ratio: 4 / 3; background: rgba(247, 243, 236, 0.35); border: 1px dashed rgba(43, 42, 40, 0.35); color: rgba(43, 42, 40, 0.6); display: flex; font-size: 0.625rem; font-weight: 700; justify-content: center; letter-spacing: 0.16em; text-transform: uppercase; width: 100%; }
+
+  @media (max-width: 820px) {
+    .mfyd-how { grid-template-columns: minmax(0, 1fr); gap: clamp(18px, 4vw, 26px); }
+    .mfyd-how__arrow { display: none; }
+    .mfyd-cfaq { column-gap: 0; grid-template-columns: minmax(0, 1fr); }
+    .mfyd-cfaq__col + .mfyd-cfaq__col { border-left: 0; margin-top: clamp(32px, 8vw, 44px); padding-left: 0; }
+    .mfyd-storyband { grid-template-columns: minmax(0, 1fr); row-gap: clamp(24px, 5vw, 32px); }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Made for you details",
+  "class": "section-wrapper",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "How it comes together"
+    },
+    { "type": "text", "id": "how_heading", "label": "Heading", "default": "How It Comes Together" },
+    { "type": "text", "id": "how_step_1", "label": "Step 1 title", "default": "Choose Your Details" },
+    { "type": "text", "id": "how_step_1_sub", "label": "Step 1 sub-line", "default": "Select your colors and optional finishing detail." },
+    { "type": "text", "id": "how_step_2", "label": "Step 2 title", "default": "We Make It by Hand" },
+    { "type": "text", "id": "how_step_2_sub", "label": "Step 2 sub-line", "default": "Your Formi is crocheted, shaped and finished by hand." },
+    { "type": "text", "id": "how_step_3", "label": "Step 3 title", "default": "Your Formi Comes Home" },
+    { "type": "text", "id": "how_step_3_sub", "label": "Step 3 sub-line", "default": "Your finished Formi is carefully packed and sent on its way." },
+    { "type": "image_picker", "id": "how_image_1", "label": "Step 1 image" },
+    { "type": "image_picker", "id": "how_image_2", "label": "Step 2 image" },
+    { "type": "image_picker", "id": "how_image_3", "label": "Step 3 image" },
+    {
+      "type": "header",
+      "content": "About + Choose accordion (r140)"
+    },
+    { "type": "text", "id": "cfaq_left_title", "label": "Left column title", "default": "About your custom Formi" },
+    { "type": "text", "id": "cfaq_right_title", "label": "Right column title", "default": "Questions to help you choose" },
+    { "type": "text", "id": "cfaq_l1_question", "label": "Left 1 question", "default": "What\u2019s included with my Custom Formi?" },
+    { "type": "textarea", "id": "cfaq_l1_answer", "label": "Left 1 answer", "default": "One finished crochet Formi, your selected skin tone, hair color, eye color and palette, one optional finishing detail if selected, Tending packaging, and a care card." },
+    { "type": "text", "id": "cfaq_l2_question", "label": "Left 2 question", "default": "How long will it take to make?" },
+    { "type": "textarea", "id": "cfaq_l2_answer", "label": "Left 2 answer", "default": "Each Custom Formi is made to order and usually ships within 1\u20133 business days. Delivery time begins after your order has been dispatched and varies by destination." },
+    { "type": "text", "id": "cfaq_l3_question", "label": "Left 3 question", "default": "What are Formi made from, and how should I care for mine?" },
+    { "type": "textarea", "id": "cfaq_l3_answer", "label": "Left 3 answer", "default": "Formi figures are crocheted with cotton yarn, filled with cotton, and assembled with sewn joins. Hardware and other attached parts vary by design. Your Formi can be spot-cleaned or gently hand-washed. Please look after its shape and joins as you would any handmade piece." },
+    { "type": "text", "id": "cfaq_l4_question", "label": "Left 4 question", "default": "Why might handmade Formi look slightly different?" },
+    { "type": "textarea", "id": "cfaq_l4_answer", "label": "Left 4 answer", "default": "Each Formi is crocheted and shaped by hand, so its outline, expression, stitching, and small details may vary slightly from the preview or another piece. These natural differences are part of what makes every Formi its own." },
+    { "type": "text", "id": "cfaq_l5_question", "label": "Left 5 question", "default": "How can I tell handmade variation from a quality problem?" },
+    { "type": "textarea", "id": "cfaq_l5_answer", "label": "Left 5 answer", "default": "A small visual difference in a stitch, outline, or expression can be part of handwork when your selected details are present and the piece is intact. An open seam, a visibly loose part, or a selected detail that is missing or incorrect deserves a closer look. Handmade variation does not explain away structural problems or an option that differs from your order." },
+    { "type": "text", "id": "cfaq_l6_question", "label": "Left 6 question", "default": "Can a customized order be cancelled, returned or exchanged?" },
+    { "type": "textarea", "id": "cfaq_l6_answer", "label": "Left 6 answer", "default": "Because each Custom Formi is made specifically to your selected combination, customized items cannot be cancelled, returned or exchanged. If your Formi arrives damaged, includes an option different from the one you selected, or has a quality issue, please contact us so we can make it right." },
+    { "type": "text", "id": "cfaq_r1_question", "label": "Right 1 question", "default": "Can you recreate a real person?" },
+    { "type": "textarea", "id": "cfaq_r1_answer", "label": "Right 1 answer", "default": "Custom Formi are not portrait replicas, and no photo upload is required. You can choose the skin tone, hair color, eye color, palette, and optional finishing detail that remind you of yourself or someone you love, while keeping the recognizable Formi shape and style." },
+    { "type": "text", "id": "cfaq_r2_question", "label": "Right 2 question", "default": "What choices do I need to make?" },
+    { "type": "textarea", "id": "cfaq_r2_answer", "label": "Right 2 answer", "default": "Choose a Skin Tone, Hair Color, Eye Color, and Palette. You may also add one optional Finishing Detail or select None. The preview updates as you make your choices, so review the complete combination before adding your Formi to your bag. No photo or written description is required." },
+    { "type": "text", "id": "cfaq_r3_question", "label": "Right 3 question", "default": "How many details should I personalize?" },
+    { "type": "textarea", "id": "cfaq_r3_answer", "label": "Right 3 answer", "default": "Start with one thing you recognize clearly about the person and choose the closest available option. The remaining choices can simply help the whole Formi feel right. If another change only makes the design busier without making it more recognizable, the simpler combination may be enough." },
+    { "type": "text", "id": "cfaq_r4_question", "label": "Right 4 question", "default": "How should I choose a finishing detail?" },
+    { "type": "textarea", "id": "cfaq_r4_answer", "label": "Right 4 answer", "default": "Choose a finishing detail that reminds you of something the person actually wears, a look they choose for themselves, or a reference you both recognize. If none of the available details points clearly to the person you have in mind, select None and let the other choices do the work." },
+    { "type": "text", "id": "cfaq_r5_question", "label": "Right 5 question", "default": "Can I request a color outside the available palettes?" },
+    { "type": "textarea", "id": "cfaq_r5_answer", "label": "Right 5 answer", "default": "At the moment, Custom Formi are made using the options shown on this page. We\u2019re always exploring new colors and details, and we\u2019d love to hear what you would like to see in the future." },
+    { "type": "text", "id": "cfaq_r6_question", "label": "Right 6 question", "default": "Will mine look exactly like the preview?" },
+    { "type": "textarea", "id": "cfaq_r6_answer", "label": "Right 6 answer", "default": "The preview is a visual guide to your selected combination. Your finished Formi will reflect the options you chose, while stitch tension, shaping, screen color, yarn color, and small handmade details may vary naturally." },
+    { "type": "text", "id": "cfaq_r7_question", "label": "Right 7 question", "default": "Can I change my choices after ordering?" },
+    { "type": "textarea", "id": "cfaq_r7_answer", "label": "Right 7 answer", "default": "Orders may enter production shortly after they are placed, so selected options cannot be changed once production has begun. Please review your combination carefully before checkout." },
+    {
+      "type": "header",
+      "content": "The Story Behind Formi (r140)"
+    },
+    { "type": "text", "id": "story_title", "label": "Story title", "default": "Made for Someone Specific" },
+    { "type": "text", "id": "story_kicker", "label": "Story eyebrow", "default": "The Story Behind Formi" },
+    { "type": "textarea", "id": "story_body", "label": "Story body", "default": "Before Formi had a name, there were more than a dozen of them\u2014each one made for someone specific." },
+    { "type": "text", "id": "story_read_label", "label": "Story CTA label", "default": "READ: TENDING FORMI" },
+    { "type": "article", "id": "journal_article", "label": "Story article", "info": "The Journal article the Story CTA links to." },
+    { "type": "image_picker", "id": "hand_image", "label": "Story image", "info": "Reused from the former Made by Hand module." }
+  ]
+}
+{% endschema %}

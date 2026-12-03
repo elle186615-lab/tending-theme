@@ -1,0 +1,63 @@
+<header class="tending-header">
+  <div class="tending-header__left">
+    <a class="tending-header__brand" href="{{ routes.root_url }}">Tending</a>
+    <div class="tending-header__social">
+      {% render 'tending-social-links' %}
+    </div>
+  </div>
+  <nav class="tending-header__nav" aria-label="Primary navigation">
+    <a href="{{ all_products['the-first-tending-gift-box'].url }}">Gifts</a>
+    <a href="/pages/studio">Studio</a>
+    <a href="/pages/journal">Journal</a>
+    <a href="/pages/about">About</a>
+  </nav>
+  <nav class="tending-header__utilities" aria-label="Store utilities">
+    <a href="{{ routes.search_url }}" aria-label="Search">Search</a>
+    <a href="{{ routes.account_url }}" aria-label="Account">Account</a>
+    <a href="{{ routes.cart_url }}" aria-label="Cart">Bag{% if cart.item_count > 0 %} ({{ cart.item_count }}){% endif %}</a>
+  </nav>
+</header>
+
+{% stylesheet %}
+  .tending-header {
+    align-items: center;
+    background: #f7f3ec;
+    border-bottom: 1px solid #d4d0c9;
+    color: #2b2a28;
+    display: grid;
+    font-family: var(--font-body--family);
+    gap: 24px;
+    grid-template-columns: 1fr auto 1fr;
+    min-height: 76px;
+    padding: 16px clamp(20px, 5vw, 72px);
+  }
+  .tending-header a { color: inherit; text-decoration: none; }
+  .tending-header a:hover, .tending-header a:focus-visible { text-decoration: underline; text-underline-offset: 5px; }
+  .tending-header__brand { font-family: var(--font-heading--family); font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 600; letter-spacing: -0.02em; }
+  .tending-header__nav, .tending-header__utilities { align-items: center; display: flex; flex-wrap: wrap; gap: clamp(14px, 2vw, 28px); }
+  .tending-header__nav { justify-content: center; }
+  .tending-header__utilities { font-size: 0.875rem; justify-content: flex-end; }
+  /* ---- social (r131): icons sit between the logo and the Gifts nav on wide
+     desktop only; hidden at narrower widths so the nav never crowds or wraps */
+  .tending-header__left { align-items: center; display: flex; gap: 24px; min-width: 0; }
+  .tending-header__social { display: none; }
+  @media (min-width: 1250px) {
+    .tending-header__social { display: block; }
+    .tending-header__social .tsnl { gap: 8px; }
+    .tending-header__social .tsnl__link { padding: 10px 8px; }
+    .tending-header__social .tsnl__icon { height: 20px; width: 20px; }
+  }
+  @media (max-width: 760px) {
+    .tending-header { gap: 12px; grid-template-columns: 1fr auto; padding: 14px 20px; }
+    .tending-header__nav { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; order: 3; overflow-x: auto; padding-bottom: 2px; white-space: nowrap; }
+    .tending-header__utilities { gap: clamp(10px, 3.5vw, 20px); white-space: nowrap; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Tending header",
+  "settings": [],
+  "presets": [{ "name": "Tending header" }]
+}
+{% endschema %}

@@ -1,0 +1,44 @@
+{% comment %}
+  Tending Shipping & Returns page — section wrapper for templates/page.shipping-returns.json.
+
+  All markup, styles and the scrollspy script live in snippets/tending-shipping-returns-content.liquid
+  (single source of truth) so the page router (templates/page.json -> sections/tending-page-router.liquid)
+  can render the exact same content for the live store page. The store page record was created in
+  admin on the Default page template because the admin template dropdown only lists templates from
+  the PUBLISHED theme; this template remains the spec'd one for the day the theme is published.
+
+  Launch note (kept here as a code comment, never rendered to customers):
+  before launch, confirm with the shipping provider that every order carries an
+  online-trackable tracking number — the Tracking section below stays customer
+  facing until that check is done.
+{% endcomment %}
+
+{% render 'tending-shipping-returns-content', settings: section.settings %}
+
+{% schema %}
+{
+  "name": "Tending shipping returns",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Hero background image",
+      "info": "Optional. A soft pink floral-and-ribbon image. Until one is set, the page shows a gentle blush gradient."
+    },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Customer care" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Shipping & Returns" },
+    { "type": "textarea", "id": "intro", "label": "Intro line", "default": "Each Tending gift box is prepared according to the cosmetic bag color and personalized details provided with the order. Below you’ll find everything you need to know about order preparation, delivery and support after your gift arrives." },
+    { "type": "text", "id": "card_1_title", "label": "Card 1 title", "default": "Standard shipping" },
+    { "type": "textarea", "id": "card_1_body", "label": "Card 1 text", "default": "Standard shipping is $5 for orders under $59 and free for orders of $59 or more." },
+    { "type": "text", "id": "card_2_title", "label": "Card 2 title", "default": "Made to order" },
+    { "type": "textarea", "id": "card_2_body", "label": "Card 2 text", "default": "Each gift box is personalized, assembled and checked before it leaves us." },
+    { "type": "text", "id": "card_3_title", "label": "Card 3 title", "default": "Estimated delivery" },
+    { "type": "textarea", "id": "card_3_body", "label": "Card 3 text", "default": "Orders are prepared within 2–3 business days. Estimated delivery is 10–15 business days from the date the order is placed." },
+    { "type": "text", "id": "help_title", "label": "Help card title", "default": "Still need help?" },
+    { "type": "textarea", "id": "help_body", "label": "Help card text", "default": "We're here to help with questions about your order, personalization or delivery. Please include your order number when contacting us. We aim to respond within 24 hours." },
+    { "type": "text", "id": "help_btn_text", "label": "Help button text", "default": "Contact us" },
+    { "type": "url", "id": "help_btn_url", "label": "Help button link" }
+  ],
+  "presets": [{ "name": "Shipping and Returns" }]
+}
+{% endschema %}

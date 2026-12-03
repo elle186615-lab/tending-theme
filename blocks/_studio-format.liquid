@@ -1,0 +1,30 @@
+{%- doc -%}
+  Renders one Tending Studio format cell (Learn / Make / Keep) on the homepage
+  dusty-rose band. Placed as a static block by sections/tending-homepage.liquid
+  (ids `studio-format-learn`, `studio-format-make`, `studio-format-keep`).
+
+  Settings are read from `block.settings`.
+{%- enddoc -%}
+
+{% if block.settings.title != blank %}
+  <div class="tending-studio__format">
+    <h3 class="tending-studio__format-title tending-display">{{ block.settings.title | escape }}</h3>
+    {% if block.settings.desc != blank %}<p class="tending-studio__format-desc">{{ block.settings.desc | escape }}</p>{% endif %}
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .tending-page .tending-studio__format-title { font-size: clamp(0.9375rem, 1vw, 1.0625rem); letter-spacing: 0.02em; line-height: 1.05; margin: 0 0 6px; text-transform: uppercase; }
+  /* r97: unified with the path desc (14.5px) and always below the 15px title */
+  .tending-studio__format-desc { font-size: clamp(0.90625rem, 0.95vw, 0.9375rem); line-height: 1.5; margin: 0; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Studio format cell",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Title" },
+    { "type": "text", "id": "desc", "label": "Description" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,41 @@
+{%- comment -%}
+  formi-underlying (astra r2 P1-01): the 13 UNLISTED formi products have no
+  public PDP of their own. Any direct product link lands here and is forwarded
+  to the aggregate studio view (12 zodiac individuals -> view=formi-zodiac,
+  the set -> view=formi-zodiac-set) so a stale link can never present the
+  wrong store identity. The current query string (e.g. preview_theme_id) is
+  kept so preview mode keeps working.
+{%- endcomment -%}
+{%- assign fu_handle = product.handle | downcase -%}
+{%- assign fu_target = '/pages/studio?view=formi-zodiac' -%}
+{%- if fu_handle == 'the-formi-zodiac-set-of-12-crochet-characters' -%}
+  {%- assign fu_target = '/pages/studio?view=formi-zodiac-set' -%}
+{%- endif -%}
+<div class="fu-redirect" data-fu-target="{{ fu_target }}">
+  <script>
+    (function () {
+      var el = document.querySelector('.fu-redirect');
+      if (!el) { return; }
+      var target = el.getAttribute('data-fu-target');
+      var search = window.location.search;
+      if (search) {
+        target += (target.indexOf('?') > -1 ? '&' : '?') + search.slice(1);
+      }
+      window.location.replace(target);
+    })();
+  </script>
+  <noscript>
+    <p><a href="{{ fu_target }}">Continue to the Studio</a></p>
+  </noscript>
+</div>
+
+{% schema %}
+{
+  "name": "Formi redirect",
+  "class": "section-wrapper",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": []
+}
+{% endschema %}

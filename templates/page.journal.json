@@ -1,0 +1,54 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "tending-journal",
+      "settings": {
+        "journal_newsletter_bg_image": "shopify://shop_images/journal-cta-desktop.png",
+        "journal_newsletter_bg_image_mobile": "shopify://shop_images/journal-cta-mobile.png"
+      },
+      "blocks": {
+        "journal_theme-1": {
+          "type": "journal_theme",
+          "settings": {
+            "theme_name": "Gifting Notes",
+            "theme_description": "Choosing with attention, not obligation.",
+            "theme_url": ""
+          }
+        },
+        "journal_theme-2": {
+          "type": "journal_theme",
+          "settings": {
+            "theme_name": "Everyday Rituals",
+            "theme_description": "Small comforts that continue after the occasion.",
+            "theme_url": ""
+          }
+        },
+        "journal_theme-3": {
+          "type": "journal_theme",
+          "settings": {
+            "theme_name": "From the Field",
+            "theme_description": "Notes on care, places and the work that stays with us.",
+            "theme_url": ""
+          }
+        }
+      },
+      "block_order": [
+        "journal_theme-1",
+        "journal_theme-2",
+        "journal_theme-3"
+      ]
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

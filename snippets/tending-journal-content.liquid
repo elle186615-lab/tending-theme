@@ -1,0 +1,503 @@
+{% comment %}
+  Tending Journal page (r53) — single source of truth for the Journal layout.
+
+  Rendered two ways:
+    * sections/tending-journal.liquid (templates/page.journal.json) passes its
+      section.settings / section.blocks — fully editable in the Theme Editor.
+    * sections/tending-page-router.liquid renders this snippet directly for
+      the Default-template page record (the admin template dropdown only lists
+      templates from the PUBLISHED theme) — the verbatim defaults below apply.
+{% endcomment %}
+
+{%- liquid
+  assign jnl_eyebrow = settings.hero_eyebrow | default: 'Tending Journal'
+  assign jnl_heading = settings.hero_heading | default: 'Stories for thoughtful giving.'
+  assign jnl_description = settings.hero_description | default: 'Gift guides, personal rituals, studio notes and thoughtful ideas for showing someone they matter.'
+  assign jnl_blog_handle = settings.journal_blog | default: 'journal'
+  assign jnl_limit = settings.latest_limit | default: 3
+  assign jnl_show_featured = settings.show_featured_story | default: true, allow_false: false
+  assign jnl_show_latest = settings.show_latest_notes | default: true, allow_false: false
+  assign jnl_show_themes = settings.show_browse_by_theme | default: true, allow_false: false
+  assign jnl_show_newsletter = settings.show_newsletter | default: true, allow_false: false
+  assign jnl_nl_heading = settings.newsletter_heading | default: 'A thoughtful note, now and then.'
+  assign jnl_nl_description = settings.newsletter_description | default: 'New stories, gift ideas and studio updates — sent occasionally, and only when we have something worth sharing.'
+  assign jnl_nl_note = settings.newsletter_note | default: 'No noise. Just considered notes from Tending.'
+  assign jnl_button_label = settings.button_label | default: 'Subscribe'
+  # r114v2: the newsletter block's own photo background (no separate band).
+  # Read straight from settings in the newsletter markup below.
+  assign jnl_nl_bg = settings.journal_newsletter_bg_image
+  assign jnl_blog = blogs[jnl_blog_handle]
+-%}
+
+{%- comment -%}
+  Featured story: the picked article wins; otherwise the newest published
+  article of the selected blog; otherwise a neutral empty state. Liquid only
+  ever exposes published articles, so nothing unpublished can surface here.
+{%- endcomment -%}
+{%- liquid
+  assign jnl_featured = settings.featured_article | default: blank
+  if jnl_featured == blank and jnl_blog != blank
+    assign jnl_featured = jnl_blog.articles | first
+  endif
+-%}
+
+<div class="tending-journal">
+  <!-- 1. hero: blush band, centered, deliberately short, the page's only h1 -->
+  <section class="tending-journal__hero" aria-labelledby="journal-hero-title">
+    <div class="tending-journal__container">
+      <p class="tending-journal__eyebrow">{{ jnl_eyebrow }}</p>
+      <h1 id="journal-hero-title">{{ jnl_heading }}</h1>
+      <p class="tending-journal__hero-desc">{{ jnl_description }}</p>
+    </div>
+  </section>
+
+  <!-- 2. featured story: 58/42, real article data only -->
+  {%- if jnl_show_featured -%}
+  <section class="tending-journal__featured" aria-labelledby="journal-featured-title">
+    <div class="tending-journal__container">
+      <h2 id="journal-featured-title" class="tending-journal__visually-hidden">Featured story</h2>
+      {%- if jnl_featured != blank -%}
+        {%- render 'tending-journal-card', article: jnl_featured, variant: 'featured', blog: jnl_blog -%}
+      {%- elsif request.design_mode -%}
+        <p class="tending-journal__hint">Featured story: pick an article under Content source → Featured article, or choose a blog and its newest story will appear automatically.</p>
+      {%- else -%}
+        <p class="tending-journal__hint">Stories are on the way.</p>
+      {%- endif -%}
+    </div>
+  </section>
+  {%- endif -%}
+
+  <!-- 3. latest notes: real articles only, the featured story is skipped -->
+  {%- if jnl_show_latest -%}
+    {%- assign jnl_count = 0 -%}
+    {%- if jnl_blog != blank and jnl_blog.articles != blank -%}
+      {%- assign jnl_count = jnl_blog.articles | size -%}
+    {%- endif -%}
+    {%- if jnl_count > 0 -%}
+    <section class="tending-journal__latest" aria-labelledby="journal-latest-title">
+      <div class="tending-journal__container">
+        <h2 id="journal-latest-title">Latest notes</h2>
+        <ul class="tending-journal__list">
+          {%- assign jnl_shown = 0 -%}
+          {%- for jnl_article in jnl_blog.articles -%}
+            {%- if jnl_featured != blank and jnl_article.id == jnl_featured.id -%}{%- continue -%}{%- endif -%}
+            {%- if jnl_shown >= jnl_limit -%}{%- break -%}{%- endif -%}
+            <li>
+              {%- render 'tending-journal-card', article: jnl_article, variant: 'latest', blog: jnl_blog -%}
+            </li>
+            {%- assign jnl_shown = jnl_shown | plus: 1 -%}
+          {%- endfor -%}
+        </ul>
+      </div>
+    </section>
+    {%- elsif request.design_mode -%}
+    <div class="tending-journal__hint-block">
+      <p class="tending-journal__hint">Latest notes: select a blog under Content source in the Theme Editor.</p>
+    </div>
+    {%- endif -%}
+  {%- endif -%}
+
+  <!-- 4. browse by theme: block-driven; no fake links, plain text without URL -->
+  {%- if jnl_show_themes -%}
+    {%- assign jnl_theme_count = blocks | size -%}
+    {%- assign jnl_use_defaults = false -%}
+    {%- if from_section != true -%}{%- assign jnl_use_defaults = true -%}{%- endif -%}
+    {%- if jnl_theme_count > 0 or jnl_use_defaults -%}
+    <section class="tending-journal__themes" aria-labelledby="journal-themes-title">
+      <div class="tending-journal__container">
+        <h2 id="journal-themes-title">Browse by theme</h2>
+        <div class="tending-journal__themes-grid">
+          {%- if jnl_theme_count > 0 -%}
+            {%- for jnl_block in blocks -%}
+              {%- assign jnl_theme_url = jnl_block.settings.theme_url -%}
+              <div class="tending-journal__theme">
+                {%- if jnl_theme_url != blank -%}
+                  <h3 class="tending-journal__theme-name"><a href="{{ jnl_theme_url }}">{{ jnl_block.settings.theme_name }}</a></h3>
+                {%- else -%}
+                  <h3 class="tending-journal__theme-name">{{ jnl_block.settings.theme_name }}</h3>
+                {%- endif -%}
+                {%- if jnl_block.settings.theme_description != blank -%}<p class="tending-journal__theme-desc">{{ jnl_block.settings.theme_description }}</p>{%- endif -%}
+              </div>
+            {%- endfor -%}
+          {%- else -%}
+            {%- comment -%}Router path (no blocks): the four verbatim themes.{%- endcomment -%}
+            <div class="tending-journal__theme">
+              <h3 class="tending-journal__theme-name">Gifting Notes</h3>
+              <p class="tending-journal__theme-desc">Choosing with attention, not obligation.</p>
+            </div>
+            <div class="tending-journal__theme">
+              <h3 class="tending-journal__theme-name">Studio Notes</h3>
+              <p class="tending-journal__theme-desc">Materials, making and the people behind the work.</p>
+            </div>
+            <div class="tending-journal__theme">
+              <h3 class="tending-journal__theme-name">Everyday Rituals</h3>
+              <p class="tending-journal__theme-desc">Small comforts that continue after the occasion.</p>
+            </div>
+            <div class="tending-journal__theme">
+              <h3 class="tending-journal__theme-name">From the Field</h3>
+              <p class="tending-journal__theme-desc">Notes on care, places and the work that stays with us.</p>
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+    </section>
+    {%- elsif request.design_mode -%}
+    <section class="tending-journal__themes" aria-labelledby="journal-themes-title">
+      <div class="tending-journal__container">
+        <h2 id="journal-themes-title">Browse by theme</h2>
+        <p class="tending-journal__hint">Browse by theme: add Theme blocks in the Theme Editor.</p>
+      </div>
+    </section>
+    {%- endif -%}
+  {%- endif -%}
+
+  <!-- 5. newsletter: the native Shopify customer form, the same pattern the
+       homepage signup uses (form tag with a class param), with its own
+       unique input id. NB: never write liquid tag syntax inside HTML
+       comments — Shopify's parser treats it as a real tag.
+       r114v2: the block keeps its position, structure, height, copy and the
+       native subscribe form; a cover photo background layer is added when a
+       background image is set (Elle's final direction). -->
+  {%- if jnl_show_newsletter -%}
+  <section class="tending-journal__newsletter{% if jnl_nl_bg != blank %} tending-journal__newsletter--photo{% endif %}" aria-labelledby="journal-newsletter-title">
+    {%- if jnl_nl_bg != blank -%}
+      <picture class="tending-journal__newsletter-bg" aria-hidden="true">
+        {%- if settings.journal_newsletter_bg_image_mobile != blank -%}
+          <source
+            media="(max-width: 749px)"
+            srcset="{{ settings.journal_newsletter_bg_image_mobile | image_url: width: 600 }} 600w, {{ settings.journal_newsletter_bg_image_mobile | image_url: width: 900 }} 900w, {{ settings.journal_newsletter_bg_image_mobile | image_url: width: 1200 }} 1200w"
+          >
+        {%- endif -%}
+        {{ jnl_nl_bg | image_url: width: 2400 | image_tag: class: 'tending-journal__newsletter-bg-img', widths: '900, 1200, 1600, 2000, 2400', sizes: '100vw', loading: 'lazy', decoding: 'async', alt: '' }}
+      </picture>
+    {%- endif -%}
+    <div class="tending-journal__container">
+      <div class="tending-journal__newsletter-grid">
+        <div class="tending-journal__newsletter-copy">
+          <h2 id="journal-newsletter-title">{{ jnl_nl_heading }}</h2>
+          <p class="tending-journal__newsletter-desc">{{ jnl_nl_description }}</p>
+        </div>
+        <div class="tending-journal__newsletter-formcol">
+          {% form 'customer', class: 'tending-journal__newsletter-form' %}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <label class="tending-journal__visually-hidden" for="TendingJournalEmail">Email address</label>
+            <div class="tending-journal__newsletter-row">
+              <input id="TendingJournalEmail" type="email" name="contact[email]" autocomplete="email" required placeholder="Email address">
+              <button type="submit">{{ jnl_button_label }}</button>
+            </div>
+            {%- if form.posted_successfully? -%}
+              <p class="tending-journal__form-success" role="status">Thank you for subscribing.</p>
+            {%- endif -%}
+            {%- if form.errors -%}
+              <div class="tending-journal__form-errors" role="alert">{{ form.errors | default_errors }}</div>
+            {%- endif -%}
+            <p class="tending-journal__newsletter-note">{{ jnl_nl_note }}</p>
+          {% endform %}
+        </div>
+      </div>
+    </div>
+  </section>
+  {%- endif -%}
+</div>
+
+<style>
+  .tending-journal {
+    --tending-serif: 'Tending Serif', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    background: var(--color-page-ivory);
+    color: var(--color-text-primary);
+    font-family: var(--font-body--family);
+  }
+  .tending-journal *, .tending-journal *::before, .tending-journal *::after { box-sizing: border-box; }
+  .tending-journal h1, .tending-journal h2, .tending-journal h3 {
+    font-family: var(--tending-serif);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    margin: 0;
+    text-wrap: pretty;
+  }
+  .tending-journal p { margin: 0; }
+  .tending-journal :focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 2px; }
+
+  /* same site container as About / S&R / FAQ / Contact */
+  .tending-journal__container { margin: 0 auto; max-width: 1240px; padding: 0 clamp(24px, 5vw, 60px); }
+  .tending-journal__visually-hidden { clip: rect(0 0 0 0); clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
+
+  /* small editorial eyebrow tier (dusty-rose emphasis, as on About/S&R) */
+  .tending-journal .tending-journal__eyebrow {
+    color: var(--color-inner-dusty-rose-hover);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+  .tending-journal .tending-journal__hint {
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.62;
+    text-align: center;
+  }
+  /* standalone design-mode hint (sits outside a section's padding) */
+  .tending-journal__hint-block { padding: 28px clamp(24px, 5vw, 60px); }
+
+  /* ---- 1. hero: blush band, centered, deliberately short ---- */
+  .tending-journal__hero {
+    background: var(--color-inner-blush-light);
+    padding: clamp(48px, 5vw, 60px) 0 clamp(44px, 4.5vw, 52px);
+    text-align: center;
+  }
+  .tending-journal__hero .tending-journal__eyebrow { margin: 0 0 14px; }
+  .tending-journal__hero h1 { font-size: clamp(2rem, 3.2vw, 3.125rem); line-height: 1.08; }
+  .tending-journal .tending-journal__hero-desc {
+    color: var(--color-text-secondary);
+    font-size: clamp(0.9375rem, 1vw, 1.0625rem);
+    line-height: 1.62;
+    margin: clamp(14px, 1.6vw, 18px) auto 0;
+    max-width: 56ch;
+  }
+
+  /* ---- shared article media slot: fixed ratio (no CLS), quiet neutral
+     placeholder, image alt handled by the card snippet ---- */
+  .tending-journal__media {
+    aspect-ratio: 4 / 3;
+    background: #dedbd5;
+    display: block;
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    width: 100%;
+  }
+  .tending-journal__img { display: block; height: 100%; object-fit: cover; transition: opacity 200ms ease; width: 100%; }
+  .tending-journal__media:hover .tending-journal__img { opacity: 0.92; }
+  .tending-journal__placeholder { background: #dedbd5; display: block; height: 100%; width: 100%; }
+  @media (prefers-reduced-motion: reduce) {
+    .tending-journal__img { transition: none; }
+  }
+
+  /* uppercase metadata tier (date + reading time, small and quiet) */
+  .tending-journal .tending-journal__meta {
+    color: var(--color-text-secondary);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+  .tending-journal .tending-journal__meta-cat { color: var(--color-inner-dusty-rose-hover); }
+
+  /* ---- 2. featured story: 58/42, no card chrome. The hairline between it
+     and what follows is the border-top on the next section, so the rhythm
+     stays a single rule whether Latest notes is present or not. ---- */
+  .tending-journal__featured { padding: clamp(40px, 4vw, 52px) 0 clamp(44px, 4.5vw, 56px); }
+  .tending-journal__feature {
+    align-items: center;
+    display: grid;
+    grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+    column-gap: clamp(48px, 5vw, 72px);
+  }
+  .tending-journal__feature .tending-journal__media { aspect-ratio: 16 / 10; }
+  .tending-journal__feature-copy { min-width: 0; }
+  .tending-journal__feature-copy .tending-journal__eyebrow { margin: 0 0 14px; }
+  .tending-journal__feature-title { font-size: clamp(1.75rem, 2.4vw, 2.5rem); line-height: 1.1; }
+  .tending-journal__feature-title a { color: inherit; text-decoration: none; }
+  .tending-journal__feature-title a:hover, .tending-journal__feature-title a:focus-visible { color: var(--color-inner-dusty-rose-hover); text-decoration: underline; }
+  .tending-journal .tending-journal__feature-excerpt {
+    color: var(--color-text-secondary);
+    font-size: clamp(0.9375rem, 0.9vw, 1rem);
+    line-height: 1.62;
+    margin: clamp(12px, 1.4vw, 16px) 0 0;
+    max-width: 62ch;
+  }
+  .tending-journal__feature .tending-journal__meta { margin: clamp(16px, 1.8vw, 22px) 0 0; }
+  .tending-journal .tending-journal__readlink {
+    color: var(--color-inner-dusty-rose-hover);
+    display: inline-block;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    margin: clamp(18px, 2vw, 24px) 0 0;
+    padding: 8px 4px 8px 0;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  .tending-journal__readlink:hover, .tending-journal__readlink:focus-visible { text-decoration: underline; }
+
+  /* ---- 3. latest notes: three equal columns, no shadows, no white cards ---- */
+  .tending-journal__latest {
+    border-top: 1px solid var(--color-border-soft);
+    padding: clamp(28px, 3vw, 36px) 0 clamp(44px, 4.5vw, 56px);
+  }
+  .tending-journal__latest h2, .tending-journal__themes h2, .tending-journal__newsletter h2 { font-size: clamp(1.75rem, 2.45vw, 2.625rem); line-height: 1.12; }
+  .tending-journal__latest h2 { margin: 0 0 clamp(24px, 2.6vw, 32px); }
+  .tending-journal__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: clamp(24px, 3vw, 44px);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .tending-journal__card { min-width: 0; }
+  .tending-journal__card-media { display: block; margin: 0 0 clamp(16px, 1.8vw, 20px); }
+  .tending-journal .tending-journal__card-cat {
+    color: var(--color-inner-dusty-rose-hover);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+  .tending-journal__card-title { font-size: clamp(1.375rem, 1.6vw, 1.625rem); line-height: 1.2; margin: 10px 0 0; }
+  .tending-journal__card-title a { color: inherit; text-decoration: none; }
+  .tending-journal__card-title a:hover, .tending-journal__card-title a:focus-visible { color: var(--color-inner-dusty-rose-hover); text-decoration: underline; }
+  .tending-journal .tending-journal__card-excerpt {
+    color: var(--color-text-secondary);
+    display: -webkit-box;
+    font-size: 0.9375rem;
+    line-height: 1.62;
+    margin: 10px 0 0;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+  .tending-journal__card .tending-journal__meta { margin: 12px 0 0; }
+
+  /* ---- 4. browse by theme: title left, themes right, vertical hairlines ---- */
+  .tending-journal__themes {
+    border-bottom: 1px solid var(--color-border-soft);
+    border-top: 1px solid var(--color-border-soft);
+    padding: clamp(32px, 3.5vw, 40px) 0;
+  }
+  .tending-journal__themes .tending-journal__container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+    column-gap: clamp(32px, 4vw, 56px);
+    align-items: start;
+  }
+  .tending-journal__themes-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: clamp(20px, 2vw, 28px);
+  }
+  .tending-journal__theme { min-width: 0; padding-left: clamp(16px, 1.6vw, 24px); }
+  .tending-journal__theme + .tending-journal__theme { border-left: 1px solid var(--color-border-soft); }
+  /* theme names are body-font subheads, not serif titles — keeps the serif
+     tier reserved for the page and article headings */
+  .tending-journal .tending-journal__theme-name {
+    font-family: var(--font-body--family);
+    font-size: 0.9375rem;
+    font-style: normal;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.4;
+  }
+  .tending-journal__theme-name a { color: inherit; text-decoration: none; }
+  .tending-journal__theme-name a:hover, .tending-journal__theme-name a:focus-visible { color: var(--color-inner-dusty-rose-hover); text-decoration: underline; }
+  .tending-journal .tending-journal__theme-desc {
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    margin: 8px 0 0;
+  }
+
+  /* ---- 5. newsletter: deeper blush band (hero is the lighter tier), a
+     balanced copy/form row, native customer form ---- */
+  .tending-journal__newsletter { background: var(--color-inner-blush-surface); padding: clamp(44px, 4.5vw, 56px) 0; position: relative; }
+  /* r114v2: cover photo background layer behind the existing newsletter
+     content. The block's height stays content-driven; the photo only fills
+     the same box. No filter, no mask — a soft ivory text-shadow on the copy
+     keeps readability over the photo (Elle). */
+  .tending-journal__newsletter-bg { inset: 0; position: absolute; z-index: 0; }
+  .tending-journal__newsletter-bg-img { display: block; height: 100%; object-fit: cover; object-position: center; width: 100%; }
+  .tending-journal__newsletter > .tending-journal__container { position: relative; z-index: 1; }
+  .tending-journal__newsletter--photo .tending-journal__newsletter-copy h2,
+  .tending-journal__newsletter--photo .tending-journal__newsletter-desc,
+  .tending-journal__newsletter--photo .tending-journal__newsletter-note { text-shadow: 0 1px 14px rgba(247, 243, 236, 0.55); }
+  .tending-journal__newsletter-grid {
+    align-items: center;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(48px, 6vw, 88px);
+  }
+  .tending-journal .tending-journal__newsletter-desc {
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.62;
+    margin: clamp(12px, 1.4vw, 16px) 0 0;
+    max-width: 52ch;
+  }
+  .tending-journal__newsletter-row { display: flex; gap: 12px; }
+  .tending-journal__newsletter-row input {
+    background: var(--color-page-ivory);
+    border: 1px solid var(--color-border-soft);
+    color: var(--color-text-primary);
+    flex: 1 1 auto;
+    font-family: inherit;
+    font-size: 0.9375rem;
+    min-height: 52px;
+    min-width: 0;
+    padding: 12px 16px;
+  }
+  .tending-journal__newsletter-row input::placeholder { color: #8a8782; }
+  .tending-journal__newsletter-row button {
+    background: var(--color-inner-dusty-rose);
+    border: 0;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    min-height: 52px;
+    padding: 14px 28px;
+    text-transform: uppercase;
+  }
+  .tending-journal__newsletter-row button:hover, .tending-journal__newsletter-row button:active { background: var(--color-inner-dusty-rose-hover); color: var(--color-page-ivory); }
+  .tending-journal .tending-journal__form-success { color: var(--color-text-primary); font-size: 0.875rem; line-height: 1.5; margin: 14px 0 0; }
+  .tending-journal .tending-journal__form-errors { color: var(--color-inner-dusty-rose-hover); font-size: 0.8125rem; line-height: 1.5; margin: 14px 0 0; }
+  .tending-journal .tending-journal__form-errors ul { margin: 0; padding: 0 0 0 18px; }
+  .tending-journal .tending-journal__newsletter-note {
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+    margin: 14px 0 0;
+  }
+
+  /* ---- mobile (the theme's single breakpoint): single columns, compact ---- */
+  @media (max-width: 820px) {
+    .tending-journal__hero { padding: clamp(36px, 10vw, 44px) 0 clamp(32px, 8vw, 40px); }
+    .tending-journal__hero h1 { font-size: clamp(1.875rem, 7vw, 2.375rem); }
+    .tending-journal__featured { padding: clamp(32px, 8vw, 40px) 0 clamp(36px, 9vw, 44px); }
+    .tending-journal__feature { grid-template-columns: minmax(0, 1fr); row-gap: clamp(20px, 5vw, 28px); }
+    .tending-journal__feature .tending-journal__media { aspect-ratio: 16 / 10; }
+    .tending-journal__feature-title { font-size: clamp(1.625rem, 6.8vw, 2.25rem); }
+    .tending-journal__latest { padding: clamp(28px, 7vw, 36px) 0 clamp(36px, 9vw, 44px); }
+    .tending-journal__latest h2, .tending-journal__themes h2, .tending-journal__newsletter h2 { font-size: clamp(1.625rem, 6.8vw, 2.25rem); }
+    .tending-journal__latest h2 { margin: 0 0 clamp(20px, 5vw, 24px); }
+    .tending-journal__list { grid-template-columns: minmax(0, 1fr); }
+    .tending-journal__list > li { padding: clamp(18px, 5vw, 22px) 0; }
+    .tending-journal__list > li:first-child { padding-top: 0; }
+    .tending-journal__list > li + li { border-top: 1px solid var(--color-border-soft); }
+    .tending-journal__card {
+      align-items: center;
+      display: grid;
+      grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
+      column-gap: clamp(14px, 4vw, 20px);
+    }
+    .tending-journal__card-media { margin: 0; }
+    .tending-journal__card-cat { margin: 0; }
+    .tending-journal__card-title { font-size: clamp(1.25rem, 4.6vw, 1.5rem); margin: 8px 0 0; }
+    .tending-journal .tending-journal__card-excerpt { display: none; }
+    .tending-journal__card .tending-journal__meta { margin: 8px 0 0; }
+    .tending-journal__themes { padding: clamp(28px, 7vw, 36px) 0; }
+    .tending-journal__themes .tending-journal__container { grid-template-columns: minmax(0, 1fr); row-gap: clamp(18px, 5vw, 22px); }
+    .tending-journal__themes-grid { grid-template-columns: minmax(0, 1fr); }
+    .tending-journal__theme { padding: clamp(14px, 4vw, 18px) 0; }
+    .tending-journal__theme + .tending-journal__theme { border-left: 0; border-top: 1px solid var(--color-border-soft); }
+    .tending-journal__newsletter-grid { grid-template-columns: minmax(0, 1fr); row-gap: clamp(24px, 6vw, 32px); }
+    .tending-journal__newsletter-row { flex-direction: column; }
+    .tending-journal__newsletter-row input, .tending-journal__newsletter-row button { width: 100%; }
+    .tending-journal__newsletter-row button { min-height: 48px; }
+  }
+</style>

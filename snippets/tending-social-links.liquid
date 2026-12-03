@@ -1,0 +1,77 @@
+{% comment %}
+  Tending social links — the single sitewide source for social profile URLs.
+  Reads the global "Social media" settings group (config/settings_schema.json;
+  values live in config/settings_data.json) so the Footer, the Header and the
+  Contact page share the same links instead of hardcoding them per page.
+  A platform whose URL is empty is simply skipped. Icons only — no labels:
+  each link carries title + aria-label ("Visit Tending on …"), opens in a new
+  tab, uses rel="noopener noreferrer", stays keyboard focusable and keeps a
+  >=40px touch target.
+{% endcomment %}
+
+{%- if settings.social_instagram_url != blank or settings.social_facebook_url != blank or settings.social_tiktok_url != blank or settings.social_youtube_url != blank or settings.social_x_url != blank -%}
+  {%- capture tsnl_raw -%}
+    {%- if settings.social_instagram_url != blank -%}instagram|{{ settings.social_instagram_url }}@@{%- endif -%}
+    {%- if settings.social_facebook_url != blank -%}facebook|{{ settings.social_facebook_url }}@@{%- endif -%}
+    {%- if settings.social_tiktok_url != blank -%}tiktok|{{ settings.social_tiktok_url }}@@{%- endif -%}
+    {%- if settings.social_youtube_url != blank -%}youtube|{{ settings.social_youtube_url }}@@{%- endif -%}
+    {%- if settings.social_x_url != blank -%}x|{{ settings.social_x_url }}@@{%- endif -%}
+  {%- endcapture -%}
+  {%- assign tsnl_items = tsnl_raw | split: '@@' -%}
+
+  <ul class="tsnl">
+    {%- for tsnl_item in tsnl_items -%}
+      {%- assign tsnl_parts = tsnl_item | split: '|' -%}
+      {%- assign tsnl_platform = tsnl_parts[0] -%}
+      {%- assign tsnl_url = tsnl_parts[1] -%}
+      {%- if tsnl_url != blank -%}
+        {%- case tsnl_platform -%}
+          {%- when 'instagram' -%}{%- assign tsnl_name = 'Instagram' -%}
+          {%- when 'facebook' -%}{%- assign tsnl_name = 'Facebook' -%}
+          {%- when 'tiktok' -%}{%- assign tsnl_name = 'TikTok' -%}
+          {%- when 'youtube' -%}{%- assign tsnl_name = 'YouTube' -%}
+          {%- when 'x' -%}{%- assign tsnl_name = 'X' -%}
+        {%- endcase -%}
+        {%- capture tsnl_svg -%}
+          {%- case tsnl_platform -%}
+            {%- when 'instagram' -%}
+              <rect x="2.7" y="2.7" width="14.6" height="14.6" rx="4.4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <circle cx="10" cy="10" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <circle cx="14.2" cy="5.8" r="1.05" fill="currentColor"/>
+            {%- when 'facebook' -%}
+              <path fill="currentColor" d="M10.85 19v-6.6h2.22l.33-2.58h-2.55V8.17c0-.75.21-1.26 1.28-1.26h1.37V4.66c-.24-.03-1.05-.1-1.99-.1-1.97 0-3.32 1.2-3.32 3.41v1.85H5.97v2.58h2.22V19h2.66Z"/>
+            {%- when 'tiktok' -%}
+              <path fill="currentColor" d="M14.7 3.4c.25 1.47 1.2 2.58 2.85 2.79v2.24c-1.03.1-1.98-.15-2.85-.75v4.68c0 2.86-1.94 4.49-4.04 4.49-1.74 0-3.3-1.3-3.3-3.28 0-1.92 1.55-3.26 3.55-3.26.23 0 .46.02.68.07v2.3c-.19-.06-.4-.09-.62-.09-.98 0-1.55.59-1.55 1.24 0 .74.65 1.21 1.44 1.21.98 0 1.66-.77 1.66-2.34V3.4h2.18Z"/>
+            {%- when 'youtube' -%}
+              <rect x="2.3" y="4.9" width="15.4" height="10.6" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <path fill="currentColor" d="M9.05 8.4 12.3 10.2l-3.25 1.8V8.4Z"/>
+            {%- when 'x' -%}
+              <path fill="currentColor" d="M2.9 2.9h3.3l4.03 5.56L14.6 2.9h2.2l-5.83 6.9 6.33 8.3h-3.3l-4.4-6.2-5.2 6.2H2.35l6.16-7.3L2.9 2.9Z"/>
+          {%- endcase -%}
+        {%- endcapture -%}
+        <li class="tsnl__item">
+          <a class="tsnl__link" href="{{ tsnl_url }}" target="_blank" rel="noopener noreferrer" title="Visit Tending on {{ tsnl_name }}" aria-label="Visit Tending on {{ tsnl_name }}">
+            <svg class="tsnl__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">{{ tsnl_svg }}</svg>
+          </a>
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+
+  <style>
+    .tsnl { align-items: center; display: flex; flex-wrap: wrap; gap: 16px; list-style: none; margin: 0; padding: 0; }
+    .tsnl__item { display: flex; }
+    .tsnl__link {
+      align-items: center;
+      border-radius: 6px;
+      color: #2b2a28;
+      display: inline-flex;
+      justify-content: center;
+      padding: 10px;
+      text-decoration: none;
+    }
+    .tsnl__link:hover { color: #a06b64; text-decoration: none; }
+    .tsnl__link:focus-visible { outline: 2px solid #2b2a28; outline-offset: 2px; }
+    .tsnl__icon { display: block; flex-shrink: 0; height: 21px; width: 21px; }
+  </style>
+{%- endif -%}
